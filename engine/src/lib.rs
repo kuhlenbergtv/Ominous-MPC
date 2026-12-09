@@ -1,0 +1,735 @@
+//! TETRA engine root — Phase 1 foundation.
+//!
+//! An original Omnisphere-class instrument for MPC standalone: one Patch
+//! of 4 Layers, a 24-slot mod matrix, Orb + Quadzone, a 32-step arp, a
+//! performance stack of 4 patches with 8 live slots, a 6-slot FX rack +
+//! 4-slot Master rack + 2 send buses, and six adaptive macros.
+//!
+//! This foundation wires the REAL architecture around silence:
+//! * the frozen 566-parameter surface (params_gen, from the Phase 0
+//!   spike enumeration — see design/gen_params.py);
+//! * program handling over 1200 program slots;
+//! * chunk state save/restore ("state" key, QDRA1 format);
+//! * the two instance-level allocators (alloc.rs) enforced on every
+//!   note: 32 voices per instance (stack overlaps included), granular
+//!   voices capped at 8, 512 concurrent grains patch-wide with density
+//!   scaling;
+//! * every subsystem module called through its frozen interface
+//!   (oscillators / filters / modulation / orbzone / arp / stack / fx /
+//!   macros / mutation) — the subsystem children fill those files only.
+//!
+//! The voice path renders silence in this foundation; DSP lands per
+//! subsystem. Released voices are retired after one tail block here —
+//! the envelope subsystem takes over retirement when it lands.
+
+mod alloc;
+mod arp;
+mod filters;
+mod fx;
+mod macros;
+mod modulation;
+mod mutation;
+mod orbzone;
+mod oscillators;
+mod params_gen;
+mod stack;
+
+use alloc::{GrainAllocator, VoiceAllocator, VoiceState, MAX_GRAINS_PER_VOICE};
+use arp::Arp;
+use filters::{DualFilter, MasterFilter};
+use fx::FxRack;
+use macros::MacroEngine;
+use modulation::{ModEngine, VoiceMod};
+use orbzone::{Orb, QuadZone};
+use oscillators::LayerOsc;
+use params_gen::*;
+use stack::StackState;
+use std::ffi::{c_char, c_void, CStr};
+
+pub const SAMPLE_RATE: f32 = 44100.0;
+const MAX_BLOCK: usize = 128;
+const LAYERS: usize = 4;
+const LAYER_STRIDE: usize = 67; // params per layer in the frozen surface
+
+struct VoiceDsp {
+    oscs: [LayerOsc; LAYERS],
+    filters: [DualFilter; LAYERS],
+    vmod: VoiceMod,
+}
+
+impl VoiceDsp {
+    fn new(seed: u32) -> VoiceDsp {
+        VoiceDsp {
+            oscs: [
+                LayerOsc::new(seed),
+                LayerOsc::new(seed.wrapping_add(1)),
+                LayerOsc::new(seed.wrapping_add(2)),
+                LayerOsc::new(seed.wrapping_add(3)),
+            ],
+            filters: [DualFilter::new(), DualFilter::new(), DualFilter::new(), DualFilter::new()],
+            vmod: VoiceMod::new(),
+        }
+    }
+
+    fn reset(&mut self, note: u8) {
+        for o in self.oscs.iter_mut() {
+            o.reset(note);
+        }
+        for f in self.filters.iter_mut() {
+            f.reset();
+        }
+        self.vmod = VoiceMod::new();
+        self.vmod.note_on();
+    }
+}
+
+pub struct Engine {
+    p: [f32; NP],
+    /// modulated params: base + matrix offsets + macros (per block)
+    mp: [f32; NP],
+    program: usize,
+    voices: VoiceAllocator,
+    grains: GrainAllocator,
+    dsp: Vec<VoiceDsp>,
+    mod_engine: ModEngine,
+    orb: Orb,
+    quad: QuadZone,
+    arp: Arp,
+    stack: StackState,
+    fx: FxRack,
+    master_filter: MasterFilter,
+    macros: MacroEngine,
+    display_rev: u64,
+    ppq: f64,
+    bpm: f32,
+    playing: bool,
+    mutate_counter: u64,
+    layer_scratch: [f32; MAX_BLOCK],
+    sum_l: [f32; MAX_BLOCK],
+    sum_r: [f32; MAX_BLOCK],
+    send_l: [f32; MAX_BLOCK],
+    send_r: [f32; MAX_BLOCK],
+}
+
+impl Engine {
+    fn new() -> Engine {
+        let mut dsp = Vec::with_capacity(alloc::MAX_VOICES);
+        for i in 0..alloc::MAX_VOICES {
+            dsp.push(VoiceDsp::new(0x7E7A_0000 + (i as u32) * 7919));
+        }
+        let mut e = Engine {
+            p: DEFAULTS,
+            mp: DEFAULTS,
+            program: 0,
+            voices: VoiceAllocator::new(),
+            grains: GrainAllocator::new(),
+            dsp,
+            mod_engine: ModEngine::new(),
+            orb: Orb::new(),
+            quad: QuadZone::new(),
+            arp: Arp::new(),
+            stack: StackState::new(),
+            fx: FxRack::new(),
+            master_filter: MasterFilter::new(),
+            macros: MacroEngine::new(),
+            display_rev: 1,
+            ppq: -1.0,
+            bpm: 0.0,
+            playing: false,
+            mutate_counter: 0,
+            layer_scratch: [0.0; MAX_BLOCK],
+            sum_l: [0.0; MAX_BLOCK],
+            sum_r: [0.0; MAX_BLOCK],
+            send_l: [0.0; MAX_BLOCK],
+            send_r: [0.0; MAX_BLOCK],
+        };
+        e.load_program(0);
+        e
+    }
+
+    // ------------------------------------------------------------ programs
+    /// Load one of the 1200 program slots. Foundation programs are the
+    /// Init patch; the library phase authors per-program values, loaded
+    /// through this same entry point.
+    fn load_program(&mut self, idx: usize) {
+        self.program = idx.min(NUM_PROGRAMS - 1);
+        self.p = DEFAULTS;
+        self.p[P_NOW_PATCH] = self.program as f32;
+        self.stack = StackState::new();
+        self.macros.load_patch(&[]);
+        self.display_rev += 1;
+    }
+
+    fn program_name(&self, idx: usize) -> Option<&'static str> {
+        PARAMS[P_NOW_PATCH].names.get(idx).copied()
+    }
+
+    // ------------------------------------------------------------ voices
+    fn patch_is_granular(&self) -> bool {
+        (0..LAYERS).any(|l| LayerOsc::layer_is_granular(&self.p, l))
+    }
+
+    fn note_on(&mut self, note: u8, velocity: u8) {
+        if self.p[P_ARP_ON] > 0.5 {
+            self.arp.note_on(note);
+        }
+        let granular = self.patch_is_granular();
+        let idx = self.voices.note_on(note, velocity, 0, granular);
+        self.dsp[idx].reset(note);
+        // stack overlaps draw from the SAME pool (slot = 1..=4)
+        let slots = self.stack.slots_for_note(&self.p, note, velocity);
+        for (slot, gain) in slots {
+            if gain > 0.0 && slot > 0 {
+                let sidx = self.voices.note_on(note, velocity, slot, granular);
+                self.dsp[sidx].reset(note);
+            }
+        }
+    }
+
+    fn note_off(&mut self, note: u8) {
+        if self.p[P_ARP_ON] > 0.5 {
+            self.arp.note_off(note);
+        }
+        for slot in 0..=4u8 {
+            self.voices.note_off(note, slot);
+        }
+        for i in 0..alloc::MAX_VOICES {
+            let v = self.voices.voice(i);
+            if v.state == VoiceState::Released && v.note == note {
+                self.dsp[i].vmod.note_off();
+            }
+        }
+    }
+
+    fn all_notes_off(&mut self) {
+        self.arp.all_notes_off();
+        for slot in 0..=4u8 {
+            self.voices.all_notes_off(slot);
+        }
+    }
+
+    // ------------------------------------------------------------ midi
+    fn midi(&mut self, status: u8, d1: u8, d2: u8) {
+        match status & 0xF0 {
+            0x90 if d2 > 0 => self.note_on(d1, d2),
+            0x80 | 0x90 => self.note_off(d1),
+            0xB0 => {
+                match d1 {
+                    123 | 120 => self.all_notes_off(),
+                    _ => {}
+                }
+            }
+            _ => {}
+        }
+    }
+
+    // ------------------------------------------------------------ render
+    fn render(&mut self, out: &mut [i16]) {
+        let frames_total = out.len() / 2;
+        let mut done = 0usize;
+        while done < frames_total {
+            let frames = (frames_total - done).min(MAX_BLOCK);
+            self.render_block(frames, &mut out[done * 2..(done + frames) * 2]);
+            done += frames;
+        }
+    }
+
+    fn render_block(&mut self, frames: usize, out: &mut [i16]) {
+        // --- per-block subsystem evaluation (frozen call order) ---
+        self.mp = self.p;
+        self.mod_engine.process_block(&self.p, SAMPLE_RATE, frames, self.bpm);
+        self.macros.apply(&self.p, &mut self.mp);
+        self.orb.process_block(&mut self.mp, frames, SAMPLE_RATE);
+        self.quad.process_block(&self.mp, self.orb.x * 0.5 + 0.5);
+        self.stack.process_block(&self.p, frames);
+        let mut events = Vec::new();
+        self.arp.process_block(&self.p, self.ppq, self.bpm, self.playing, frames, &mut events);
+        for ev in events {
+            match ev {
+                arp::ArpEvent::NoteOn { note, velocity } => {
+                    let granular = self.patch_is_granular();
+                    let idx = self.voices.note_on(note, velocity, 0, granular);
+                    self.dsp[idx].reset(note);
+                }
+                arp::ArpEvent::NoteOff { note } => self.voices.note_off(note, 0),
+            }
+        }
+
+        // --- grain allocator: rebalance grants for sounding granular voices ---
+        let gvoices: Vec<usize> = self.voices.granular_voices().collect();
+        let mut ask = 0u32;
+        for l in 0..LAYERS {
+            if LayerOsc::layer_is_granular(&self.mp, l) {
+                let d = self.mp[P_L1_GRAIN_DENSITY + l * LAYER_STRIDE];
+                ask = ask.max((d * MAX_GRAINS_PER_VOICE as f32).round() as u32);
+            }
+        }
+        self.grains.rebalance(&gvoices, ask);
+
+        // --- voice path: oscillators -> dual filters -> strip -> sum ---
+        self.sum_l[..frames].fill(0.0);
+        self.sum_r[..frames].fill(0.0);
+        self.send_l[..frames].fill(0.0);
+        self.send_r[..frames].fill(0.0);
+        let quad_gains = self.quad.layer_gains(60, 100); // per-note in the subsystem; block-level here
+        for vi in 0..alloc::MAX_VOICES {
+            if !self.voices.is_active(vi) {
+                continue;
+            }
+            let v = *self.voices.voice(vi);
+            self.mod_engine.apply_matrix(&self.p, &mut self.dsp[vi].vmod, frames);
+            for l in 0..LAYERS {
+                let base = l * LAYER_STRIDE;
+                if self.mp[P_L1_MUTE + base] > 0.5 {
+                    continue;
+                }
+                let ctx = oscillators::VoiceCtx {
+                    sample_rate: SAMPLE_RATE,
+                    note: v.note,
+                    velocity: v.velocity as f32 / 127.0,
+                    grain_grant: self.grains.granted(vi),
+                    drift: 0.0,
+                };
+                self.dsp[vi].filters[l].prepare_block(
+                    &self.mp,
+                    l,
+                    SAMPLE_RATE,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                );
+                self.dsp[vi].oscs[l].render(
+                    &self.mp,
+                    l,
+                    &ctx,
+                    &mut self.layer_scratch[..frames],
+                );
+                let level = self.mp[P_L1_LEVEL + base] * quad_gains[l];
+                let pan = self.mp[P_L1_PAN + base] * 2.0 - 1.0;
+                let gl = level * (1.0 - pan).sqrt() * std::f32::consts::FRAC_1_SQRT_2 * 1.4142135;
+                let gr = level * (1.0 + pan).sqrt() * std::f32::consts::FRAC_1_SQRT_2 * 1.4142135;
+                let send_v = self.mp[P_L1_SEND_VERB + base];
+                let send_d = self.mp[P_L1_SEND_DELAY + base];
+                for f in 0..frames {
+                    let s = self.dsp[vi].filters[l].process(self.layer_scratch[f]);
+                    self.sum_l[f] += s * gl;
+                    self.sum_r[f] += s * gr;
+                    self.send_l[f] += s * level * send_v.max(send_d);
+                    self.send_r[f] += s * level * send_v.max(send_d);
+                }
+            }
+        }
+
+        // --- master filter + FX rack (send buses + inserts + master rack) ---
+        self.master_filter.prepare_block(&self.mp, SAMPLE_RATE, 0.0, 0.0);
+        for f in 0..frames {
+            self.sum_l[f] = self.master_filter.process(self.sum_l[f]);
+            self.sum_r[f] = self.master_filter.process(self.sum_r[f]);
+        }
+        self.fx.process_block(
+            &self.mp,
+            &mut self.sum_l[..frames],
+            &mut self.sum_r[..frames],
+            &self.send_l[..frames],
+            &self.send_r[..frames],
+            SAMPLE_RATE,
+        );
+
+        let vol = self.mp[P_MASTER_VOLUME];
+        for f in 0..frames {
+            out[f * 2] = (self.sum_l[f] * vol * 32767.0).clamp(-32768.0, 32767.0) as i16;
+            out[f * 2 + 1] = (self.sum_r[f] * vol * 32767.0).clamp(-32768.0, 32767.0) as i16;
+        }
+
+        // foundation retirement: released voices free after one tail
+        // block (the envelope subsystem owns this when it lands)
+        for vi in 0..alloc::MAX_VOICES {
+            if self.voices.voice(vi).state == VoiceState::Released {
+                self.voices.release_done(vi);
+                self.grains.release_voice(vi);
+            }
+        }
+    }
+
+    fn song_pos(&mut self, ppq: f64, bpm: f64, playing: bool) {
+        self.ppq = ppq;
+        self.bpm = bpm as f32;
+        self.playing = playing;
+    }
+
+    // ------------------------------------------------------------ params / state
+    fn set_param(&mut self, key: &str, val: &str) {
+        if key == "state" {
+            self.apply_state(val);
+            return;
+        }
+        if key == "mutate" {
+            self.mutate_counter += 1;
+            let seed = (self.program as u64) << 32 | self.mutate_counter;
+            let mut out = self.p;
+            mutation::mutate(&self.p, seed, &mut out);
+            self.p = out;
+            self.display_rev += 1;
+            return;
+        }
+        let idx = match key_index(key) {
+            Some(i) => i,
+            None => return,
+        };
+        let v: f32 = match val.parse() {
+            Ok(v) => v,
+            Err(_) => return,
+        };
+        let (lo, hi) = RANGES[idx];
+        let v = v.clamp(lo, hi);
+        if idx == P_NOW_PATCH {
+            let n = v as usize;
+            if n != self.program {
+                self.load_program(n);
+            }
+            return;
+        }
+        self.p[idx] = v;
+        if idx == P_STACK_SLOT_SELECT || idx == P_STACK_PATCH_STEP {
+            self.stack.apply_editor(&self.p);
+        }
+    }
+
+    fn state_string(&self) -> String {
+        let mut s = String::with_capacity(NP * 10 + 256);
+        s.push_str("QDRA1;");
+        for i in 0..NP {
+            s.push_str(&format!("{:.6},", self.p[i]));
+        }
+        s.push_str(";stack;");
+        for sl in self.stack.slots.iter() {
+            s.push_str(&format!("{},", sl.patch));
+        }
+        s.push_str(";live;");
+        for lp in self.stack.live_patch.iter() {
+            s.push_str(&format!("{},", lp));
+        }
+        s.push_str(&format!(";prog;{}", self.program));
+        s
+    }
+
+    fn apply_state(&mut self, s: &str) {
+        let mut parts = s.split(';');
+        if parts.next() != Some("QDRA1") {
+            return;
+        }
+        let body = match parts.next() {
+            Some(b) => b,
+            None => return,
+        };
+        let mut vals = body.split(',').filter(|t| !t.is_empty());
+        for i in 0..NP {
+            if let Some(tok) = vals.next() {
+                if let Ok(v) = tok.parse::<f32>() {
+                    let (lo, hi) = RANGES[i];
+                    self.p[i] = v.clamp(lo, hi);
+                }
+            }
+        }
+        self.program = (self.p[P_NOW_PATCH] as usize).min(NUM_PROGRAMS - 1);
+        let rest: Vec<&str> = parts.collect();
+        let mut j = 0;
+        while j < rest.len() {
+            match rest[j] {
+                "stack" => {
+                    if let Some(b) = rest.get(j + 1) {
+                        for (k, tok) in b.split(',').filter(|t| !t.is_empty()).enumerate() {
+                            if k < stack::STACK_SLOTS {
+                                if let Ok(v) = tok.parse::<usize>() {
+                                    self.stack.slots[k].patch = v.min(stack::NUM_PATCHES - 1);
+                                    self.stack.slots[k].enabled = v != 0;
+                                }
+                            }
+                        }
+                    }
+                    j += 2;
+                }
+                "live" => {
+                    if let Some(b) = rest.get(j + 1) {
+                        for (k, tok) in b.split(',').filter(|t| !t.is_empty()).enumerate() {
+                            if k < stack::LIVE_SLOTS {
+                                if let Ok(v) = tok.parse::<usize>() {
+                                    self.stack.live_patch[k] = v.min(stack::NUM_PATCHES - 1);
+                                }
+                            }
+                        }
+                    }
+                    j += 2;
+                }
+                _ => j += 1,
+            }
+        }
+        self.display_rev += 1;
+    }
+
+    fn get_param(&mut self, key: &str, buf: &mut [u8]) -> Option<usize> {
+        let write = |s: &str, buf: &mut [u8]| -> Option<usize> {
+            let b = s.as_bytes();
+            let n = b.len().min(buf.len().saturating_sub(1));
+            buf[..n].copy_from_slice(&b[..n]);
+            buf[n] = 0;
+            Some(n)
+        };
+        if key == "state" {
+            let s = self.state_string();
+            return write(&s, buf);
+        }
+        if key == "display_rev" {
+            return write(&self.display_rev.to_string(), buf);
+        }
+        if let Some(rest) = key.strip_prefix("now_patch:") {
+            if let Ok(n) = rest.parse::<usize>() {
+                if let Some(name) = self.program_name(n) {
+                    return write(name, buf);
+                }
+            }
+            return None;
+        }
+        if key == "now_patch_name" || key == "now_patch_display" {
+            let name = self.program_name(self.program).unwrap_or("Init");
+            return write(name, buf);
+        }
+        if key == "active_voices" {
+            return write(&self.voices.active_count().to_string(), buf);
+        }
+        if key == "active_grains" {
+            return write(&self.grains.total().to_string(), buf);
+        }
+        if let Some(idx) = key_index(key) {
+            let v = if idx == P_NOW_PATCH {
+                self.program as f32
+            } else {
+                self.p[idx]
+            };
+            return write(&format!("{:.6}", v), buf);
+        }
+        None
+    }
+}
+
+// ------------------------------------------------------------ FFI
+fn cstr<'a>(p: *const c_char) -> Option<&'a str> {
+    if p.is_null() {
+        return None;
+    }
+    unsafe { CStr::from_ptr(p) }.to_str().ok()
+}
+
+#[no_mangle]
+pub extern "C" fn tetra_create(_data_dir: *const c_char) -> *mut c_void {
+    Box::into_raw(Box::new(Engine::new())) as *mut c_void
+}
+
+#[no_mangle]
+pub extern "C" fn tetra_destroy(inst: *mut c_void) {
+    if inst.is_null() {
+        return;
+    }
+    unsafe {
+        drop(Box::from_raw(inst as *mut Engine));
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn tetra_midi(inst: *mut c_void, msg: *const u8, len: i32) {
+    if inst.is_null() || msg.is_null() || len <= 0 {
+        return;
+    }
+    let eng = unsafe { &mut *(inst as *mut Engine) };
+    let bytes = unsafe { std::slice::from_raw_parts(msg, len as usize) };
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let mut i = 0usize;
+        let mut status = 0u8;
+        while i < bytes.len() {
+            let b = bytes[i];
+            if b & 0x80 != 0 {
+                if b >= 0xF0 {
+                    i += 1;
+                    continue;
+                }
+                status = b;
+                i += 1;
+                if i >= bytes.len() {
+                    break;
+                }
+            }
+            if status == 0 {
+                break;
+            }
+            let hi = status & 0xF0;
+            let dlen = if hi == 0xC0 || hi == 0xD0 { 1 } else { 2 };
+            if i + dlen > bytes.len() {
+                break;
+            }
+            let d1 = bytes[i];
+            let d2 = if dlen == 2 { bytes[i + 1] } else { 0 };
+            eng.midi(status, d1, d2);
+            i += dlen;
+        }
+    }));
+}
+
+#[no_mangle]
+pub extern "C" fn tetra_set_param(inst: *mut c_void, key: *const c_char, val: *const c_char) {
+    if inst.is_null() {
+        return;
+    }
+    let (k, v) = match (cstr(key), cstr(val)) {
+        (Some(k), Some(v)) => (k, v),
+        _ => return,
+    };
+    let eng = unsafe { &mut *(inst as *mut Engine) };
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        eng.set_param(k, v);
+    }));
+}
+
+#[no_mangle]
+pub extern "C" fn tetra_get_param(
+    inst: *mut c_void,
+    key: *const c_char,
+    buf: *mut c_char,
+    buf_len: i32,
+) -> i32 {
+    if inst.is_null() || buf.is_null() || buf_len <= 0 {
+        return 0;
+    }
+    let k = match cstr(key) {
+        Some(k) => k,
+        None => return 0,
+    };
+    let eng = unsafe { &mut *(inst as *mut Engine) };
+    let out = unsafe { std::slice::from_raw_parts_mut(buf as *mut u8, buf_len as usize) };
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| eng.get_param(k, out))) {
+        Ok(Some(n)) => n as i32,
+        _ => 0,
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn tetra_render(inst: *mut c_void, out: *mut i16, frames: i32) {
+    if inst.is_null() || out.is_null() || frames <= 0 {
+        return;
+    }
+    let eng = unsafe { &mut *(inst as *mut Engine) };
+    let buf = unsafe { std::slice::from_raw_parts_mut(out, frames as usize * 2) };
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        eng.render(buf);
+    }));
+}
+
+#[no_mangle]
+pub extern "C" fn tetra_song_pos(inst: *mut c_void, ppq: f64, bpm: f64, playing: i32, _frames: i32) {
+    if inst.is_null() {
+        return;
+    }
+    let eng = unsafe { &mut *(inst as *mut Engine) };
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        eng.song_pos(ppq, bpm, playing != 0);
+    }));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn surface_is_frozen_566_and_inside_rules() {
+        assert_eq!(NP, 566);
+        assert_eq!(PARAMS.len(), 566);
+        for (i, p) in PARAMS.iter().enumerate() {
+            match p.kind {
+                Kind::Float => {
+                    assert_eq!(p.steps, 0);
+                    assert_eq!(RANGES[i], (0.0, 1.0));
+                }
+                Kind::Int | Kind::Name => {
+                    if i == P_NOW_PATCH {
+                        assert_eq!(p.steps, 1200, "Now Patch is the single allowed exceedance");
+                    } else {
+                        assert!(p.steps <= 942, "{} has {} steps", p.name, p.steps);
+                    }
+                }
+            }
+            if p.kind == Kind::Name {
+                assert_eq!(p.names.len() as i32, p.steps, "{} name list size", p.name);
+            }
+            let (lo, hi) = RANGES[i];
+            assert!(p.def >= lo && p.def <= hi, "{} default out of range", p.name);
+        }
+        // patch-name displays fit the proven shape (<= 26 chars)
+        let maxlen = PARAMS[P_NOW_PATCH].names.iter().map(|n| n.len()).max().unwrap();
+        assert!(maxlen <= 26, "patch name max len {}", maxlen);
+        // keys unique + key_index round-trips
+        for (i, p) in PARAMS.iter().enumerate() {
+            assert_eq!(key_index(p.key), Some(i));
+        }
+    }
+
+    #[test]
+    fn program_slots_1200() {
+        let mut e = Engine::new();
+        e.load_program(1199);
+        assert_eq!(e.program, 1199);
+        assert_eq!(e.p[P_NOW_PATCH], 1199.0);
+        e.load_program(5000); // clamped, never out of the library
+        assert_eq!(e.program, 1199);
+        assert!(e.program_name(0).is_some());
+        assert!(e.program_name(1199).is_some());
+        assert!(e.program_name(1200).is_none());
+    }
+
+    #[test]
+    fn state_roundtrip() {
+        let mut e = Engine::new();
+        e.set_param("l1_f1_cutoff", "0.25");
+        e.set_param("mod_01_amount", "0.75");
+        e.set_param("stack_slot_select", "2");
+        e.set_param("stack_patch_step", "1");
+        assert_eq!(e.stack.slots[1].patch, 1);
+        let s = e.state_string();
+        let mut e2 = Engine::new();
+        e2.apply_state(&s);
+        assert_eq!(e2.p, e.p);
+        assert_eq!(e2.stack.slots[1].patch, 1);
+        assert_eq!(e2.program, e.program);
+    }
+
+    #[test]
+    fn midi_voice_cap_and_silence_render() {
+        let mut e = Engine::new();
+        for n in 0..40u8 {
+            e.midi(0x90, n, 100);
+        }
+        assert_eq!(e.voices.active_count(), 32, "instance cap enforced via MIDI path");
+        let mut out = vec![7i16; 256 * 2];
+        e.render(&mut out);
+        assert!(out.iter().all(|&s| s == 0), "foundation renders silence");
+        for n in 0..40u8 {
+            e.midi(0x80, n, 0);
+        }
+        e.render(&mut out);
+        assert_eq!(e.voices.active_count(), 0);
+    }
+
+    #[test]
+    fn granular_voice_cap_via_midi() {
+        let mut e = Engine::new();
+        e.set_param("l1_osc_mode", "2"); // Granular
+        for n in 0..16u8 {
+            e.midi(0x90, n, 100);
+        }
+        assert_eq!(e.voices.granular_count(), 8, "granular structural cap via MIDI path");
+        assert!(e.grains.total() <= 512);
+        let mut out = vec![0i16; 128 * 2];
+        e.render(&mut out);
+        // 8 granular voices at density 0.5 -> ask 32 -> 32*8 = 256 grains
+        assert_eq!(e.grains.total(), 256);
+    }
+}

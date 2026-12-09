@@ -1,0 +1,10 @@
+# Mini-workspace for the TETRA MPC build.
+# The engine is dependency-free Rust: the whole plugin is the engine
+# crate in engine/ plus the C contract shim in vst/src/, wrapped by
+# mpc-vst-plugins' gen_vst.py VST2 wrapper (the fleet Rust route).
+[workspace]
+resolver = "2"
+members = ["engine"]
+
+[profile.release]
+lto = false

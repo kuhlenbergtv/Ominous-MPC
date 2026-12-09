@@ -1,0 +1,10 @@
+[package]
+name = "tetra-engine"
+version = "1.0.0"
+edition = "2021"
+description = "TETRA by AC3 Technologies — original Omnisphere-class 4-layer synthesis instrument for MPC standalone (wavetable/sample/granular/FM oscillators, dual filters, 24-slot mod matrix, Orb + Quadzone, arp, stack/live, FX racks, adaptive macros) behind the Open MPC engine contract"
+license = "MIT"
+
+[lib]
+name = "tetra_engine"
+crate-type = ["staticlib", "rlib"]
