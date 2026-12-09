@@ -100,6 +100,9 @@ pub struct Engine {
     master_filter: MasterFilter,
     macros: MacroEngine,
     display_rev: u64,
+    /// normalised MIDI pitch bend (-1..+1, centre 0), fed to every
+    /// voice's VoiceCtx each block
+    pitch_bend: f32,
     ppq: f64,
     bpm: f32,
     playing: bool,
@@ -133,6 +136,7 @@ impl Engine {
             master_filter: MasterFilter::new(),
             macros: MacroEngine::new(),
             display_rev: 1,
+            pitch_bend: 0.0,
             ppq: -1.0,
             bpm: 0.0,
             playing: false,
@@ -219,6 +223,11 @@ impl Engine {
                     _ => {}
                 }
             }
+            0xE0 => {
+                // pitch bend: 14-bit, centre 8192 -> normalised -1..+1
+                let raw = ((d2 as u16) << 7) | (d1 as u16 & 0x7F);
+                self.pitch_bend = ((raw as f32 - 8192.0) / 8192.0).clamp(-1.0, 1.0);
+            }
             _ => {}
         }
     }
@@ -289,6 +298,7 @@ impl Engine {
                     velocity: v.velocity as f32 / 127.0,
                     grain_grant: self.grains.granted(vi),
                     drift: 0.0,
+                    bend: self.pitch_bend,
                 };
                 self.dsp[vi].filters[l].prepare_block(
                     &self.mp,
@@ -359,9 +369,26 @@ impl Engine {
     }
 
     // ------------------------------------------------------------ params / state
+    /// Load the oscillator bank (wavetables + soundsources) from a
+    /// directory laid out like `tetra-library-data/` (`wavetables/*.wtb`,
+    /// `soundsources/<Slug>/*.wav`). Missing files are skipped by the
+    /// loader and the engine's synthesized fallbacks cover them, so a
+    /// failed or partial load never silences the instrument.
+    fn load_bank(&mut self, dir: &str) {
+        if dir.is_empty() {
+            return;
+        }
+        let _ = oscillators::load_bank_from_dir(std::path::Path::new(dir));
+        self.display_rev += 1;
+    }
+
     fn set_param(&mut self, key: &str, val: &str) {
         if key == "state" {
             self.apply_state(val);
+            return;
+        }
+        if key == "bank_dir" {
+            self.load_bank(val);
             return;
         }
         if key == "mutate" {
@@ -495,6 +522,10 @@ impl Engine {
             let name = self.program_name(self.program).unwrap_or("Init");
             return write(name, buf);
         }
+        if key == "bank_stats" {
+            let (wt, sm, fl) = oscillators::bank_stats();
+            return write(&format!("{},{},{}", wt, sm, fl), buf);
+        }
         if key == "active_voices" {
             return write(&self.voices.active_count().to_string(), buf);
         }
@@ -522,8 +553,17 @@ fn cstr<'a>(p: *const c_char) -> Option<&'a str> {
 }
 
 #[no_mangle]
-pub extern "C" fn tetra_create(_data_dir: *const c_char) -> *mut c_void {
-    Box::into_raw(Box::new(Engine::new())) as *mut c_void
+pub extern "C" fn tetra_create(data_dir: *const c_char) -> *mut c_void {
+    let mut e = Engine::new();
+    // Bank wire-up: the wrapper passes the plug-in's data dir (vst.json
+    // MODULE_SUBDIR "engine" -> <plugin dir>/engine, the family pattern);
+    // the bank lives there in the tetra-library-data layout. A missing
+    // or partial bank is not an error — render falls back per-table /
+    // per-source to the synthesized sources.
+    if let Some(dir) = cstr(data_dir) {
+        e.load_bank(dir);
+    }
+    Box::into_raw(Box::new(e)) as *mut c_void
 }
 
 #[no_mangle]
@@ -702,20 +742,88 @@ mod tests {
     }
 
     #[test]
-    fn midi_voice_cap_and_silence_render() {
+    fn midi_voice_cap_and_sound_render() {
+        // Was `..._silence_render` in the foundation, when the voice path
+        // rendered silence by design. The merged Phase 1 oscillators
+        // render real audio, so the stale silence assertion is replaced:
+        // the cap assertions stand, and the render must now be AUDIBLE.
         let mut e = Engine::new();
         for n in 0..40u8 {
             e.midi(0x90, n, 100);
         }
         assert_eq!(e.voices.active_count(), 32, "instance cap enforced via MIDI path");
-        let mut out = vec![7i16; 256 * 2];
+        let mut out = vec![0i16; 256 * 2];
         e.render(&mut out);
-        assert!(out.iter().all(|&s| s == 0), "foundation renders silence");
+        let peak = out.iter().map(|s| s.unsigned_abs()).max().unwrap();
+        assert!(peak > 1000, "merged oscillators must render audible sound, peak {}", peak);
         for n in 0..40u8 {
             e.midi(0x80, n, 0);
         }
         e.render(&mut out);
         assert_eq!(e.voices.active_count(), 0);
+    }
+
+    #[test]
+    fn centred_semitone_defaults_are_zero() {
+        // Integration fix: Coarse Tune and the Harmonia intervals are
+        // ±24 st centred controls; their defaults are 0, not the -24
+        // range minimum the Int-offset default rule first produced.
+        for l in 0..4 {
+            let b = l * LAYER_STRIDE;
+            assert_eq!(DEFAULTS[P_L1_COARSE_TUNE + b], 0.0, "layer {} coarse tune", l + 1);
+            for h in 0..4 {
+                let idx = [P_L1_HARM_1_INTERVAL, P_L1_HARM_2_INTERVAL, P_L1_HARM_3_INTERVAL, P_L1_HARM_4_INTERVAL][h] + b;
+                assert_eq!(DEFAULTS[idx], 0.0, "layer {} harm {} interval", l + 1, h + 1);
+            }
+        }
+    }
+
+    #[test]
+    fn pitch_bend_midi_sets_engine_state() {
+        let mut e = Engine::new();
+        assert_eq!(e.pitch_bend, 0.0);
+        e.midi(0xE0, 0x00, 0x40); // centre: lsb 0, msb 64 -> 8192
+        assert_eq!(e.pitch_bend, 0.0);
+        e.midi(0xE0, 0x7F, 0x7F); // full up: 16383
+        assert!(e.pitch_bend > 0.999, "full-up bend {}", e.pitch_bend);
+        e.midi(0xE0, 0x00, 0x00); // full down: 0
+        assert_eq!(e.pitch_bend, -1.0);
+    }
+
+    #[test]
+    fn bank_dir_wires_the_library_layout() {
+        // the bank is process-wide: serialise against the oscillator
+        // tests that install/clear it
+        let _lk = oscillators::BANK_LOCK.lock().unwrap();
+        // Build a minimal bank in the tetra-library-data layout (one real
+        // wavetable, no soundsources) and prove the lib.rs wire-up loads
+        // it through both entry points: set_param "bank_dir" and
+        // tetra_create's data dir. Skips when the library data is absent.
+        let lib = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tetra-library-data");
+        let src_wt = lib.join("wavetables").join("WT001_additive_01.wtb");
+        if !src_wt.exists() {
+            return;
+        }
+        let tmp = std::env::temp_dir().join(format!("tetra-bank-test-{}", std::process::id()));
+        let wt_dir = tmp.join("wavetables");
+        std::fs::create_dir_all(&wt_dir).unwrap();
+        std::fs::copy(&src_wt, wt_dir.join("WT001_additive_01.wtb")).unwrap();
+        oscillators::clear_bank();
+        let mut e = Engine::new();
+        e.set_param("bank_dir", tmp.to_str().unwrap());
+        let (wt, sm, _) = oscillators::bank_stats();
+        assert_eq!(wt, 1, "one wavetable installed via bank_dir");
+        assert_eq!(sm, 0, "missing soundsource files are skipped, not errors");
+        // and via tetra_create(data_dir)
+        oscillators::clear_bank();
+        let dir_c = std::ffi::CString::new(tmp.to_str().unwrap()).unwrap();
+        let inst = tetra_create(dir_c.as_ptr());
+        assert!(!inst.is_null());
+        let (wt, _, _) = oscillators::bank_stats();
+        assert_eq!(wt, 1, "one wavetable installed via tetra_create data_dir");
+        tetra_destroy(inst);
+        oscillators::clear_bank();
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 
     #[test]

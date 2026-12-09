@@ -50,13 +50,15 @@
 //! Parameter reads are per block; per-sample inner loops are
 //! allocation-free (all state lives in fixed arrays in [`LayerOsc`]).
 //!
-//! Bank loading: the frozen layout provides no separate bank module and
-//! `lib.rs` hands this module no bank path, so the loaders live here:
-//! [`load_bank_from_dir`] / [`install_wavetable`] / [`install_sample`]
-//! populate a process-wide bank that `render` reads. Until a bank is
-//! installed, render falls back to a deterministic in-code wavetable /
-//! synthesized source so the engine is never silent for a missing bank
-//! (the coordinator wires the on-device bank load in `lib.rs`).
+//! Bank loading: the frozen layout provides no separate bank module,
+//! so the loaders live here: [`load_bank_from_dir`] /
+//! [`install_wavetable`] / [`install_sample`] populate a process-wide
+//! bank that `render` reads. `lib.rs` wires the load: `tetra_create`'s
+//! data dir (the wrapper's MODULE_SUBDIR "engine" folder) and the
+//! `bank_dir` set_param verb both call [`load_bank_from_dir`]. Until a
+//! bank is installed, render falls back to a deterministic in-code
+//! wavetable / synthesized source so the engine is never silent for a
+//! missing bank.
 
 use crate::params_gen::NP;
 use std::sync::{Arc, OnceLock, RwLock};
@@ -111,6 +113,10 @@ pub struct VoiceCtx {
     pub grain_grant: u32,
     /// drift amount for this voice (from the drift source, 0..1)
     pub drift: f32,
+    /// normalised pitch bend for this voice (-1..+1, from the engine's
+    /// MIDI pitch-bend state); applied per layer through Bend Up/Down
+    /// via [`bend_offset`]
+    pub bend: f32,
 }
 
 // ------------------------------------------------------------------ bank
@@ -498,8 +504,7 @@ pub fn fm_ratio(p: f32) -> f32 {
 }
 
 /// Bend Up/Down offset in semitones for a normalised bend value
-/// (-1..+1). (VoiceCtx carries no bend field in the frozen interface;
-/// this is the mapping the engine will apply once it does.)
+/// (-1..+1), applied to `ctx.bend` in `render`.
 pub fn bend_offset(params: &[f32; NP], layer: usize, bend: f32) -> f32 {
     let base = layer * 67;
     if bend >= 0.0 {
@@ -756,6 +761,8 @@ impl LayerOsc {
         self.drift_state = self.drift_state.clamp(-1.0, 1.0);
         let drift_semi = self.drift_state * ctx.drift.clamp(0.0, 1.0) * 0.5;
         eff_pitch += drift_semi;
+        // ---- pitch bend: per-layer Bend Up/Down ranges ----
+        eff_pitch += bend_offset(params, layer, ctx.bend);
 
         let hz = midi_hz(eff_pitch) as f64;
         let inc = hz / sr as f64; // cycles per sample
@@ -1212,17 +1219,18 @@ fn fallback_source_arc(source: usize) -> Arc<SampleData> {
     all[source % BANK_SOURCE_COUNT].clone()
 }
 
+/// Bank state is process-wide; serialise every test (in any module)
+/// that installs a bank or renders — render output depends on the
+/// installed bank. Integration: lib.rs tests take this lock too.
+#[cfg(test)]
+pub(crate) static BANK_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 // ------------------------------------------------------------------ tests
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::params_gen::*;
-    use std::sync::Mutex;
-
-    /// Bank state is process-wide; serialise every test that installs a
-    /// bank or renders (render output depends on the installed bank).
-    static BANK_LOCK: Mutex<()> = Mutex::new(());
 
     fn lib_dir() -> Option<std::path::PathBuf> {
         if let Ok(d) = std::env::var("TETRA_LIBRARY_DIR") {
@@ -1236,9 +1244,10 @@ mod tests {
         }
     }
 
-    /// DEFAULTS with layer 0 normalised for oscillator tests: tune at
-    /// concert pitch (the frozen DEFAULTS store the Int offset, -24),
-    /// no glide, full osc level, single unison voice, no freq shift.
+    /// DEFAULTS with layer 0 normalised for oscillator tests: no glide,
+    /// full osc level, single unison voice, no freq shift. (Coarse Tune
+    /// defaults to 0 in the surface since the integration fix — the
+    /// explicit write below is kept as belt-and-braces.)
     fn test_params() -> [f32; NP] {
         let mut p = DEFAULTS;
         for l in 0..4 {
@@ -1256,7 +1265,11 @@ mod tests {
     }
 
     fn ctx(note: u8, vel: f32, grant: u32) -> VoiceCtx {
-        VoiceCtx { sample_rate: 44100.0, note, velocity: vel, grain_grant: grant, drift: 0.0 }
+        VoiceCtx { sample_rate: 44100.0, note, velocity: vel, grain_grant: grant, drift: 0.0, bend: 0.0 }
+    }
+
+    fn ctx_bend(note: u8, vel: f32, bend: f32) -> VoiceCtx {
+        VoiceCtx { bend, ..ctx(note, vel, 0) }
     }
 
     fn render_blocks(osc: &mut LayerOsc, p: &[f32; NP], c: &VoiceCtx, blocks: usize, block: usize) -> Vec<f32> {
@@ -1691,6 +1704,30 @@ mod tests {
         assert_eq!(bend_offset(&p, 0, 0.5), 1.0);
         assert_eq!(bend_offset(&p, 0, -0.5), -2.0);
         assert_eq!(bend_offset(&p, 0, 0.0), 0.0);
+    }
+
+    #[test]
+    fn bend_field_moves_rendered_pitch() {
+        let _lk = BANK_LOCK.lock().unwrap();
+        clear_bank();
+        let mut p = test_params();
+        p[P_L1_OSC_MODE] = 3.0; // Synth (pure sine carrier)
+        p[P_L1_BEND_UP] = 12.0;
+        p[P_L1_BEND_DOWN] = 12.0;
+        // full bend up: note 60 sounds at 72
+        let mut osc = LayerOsc::new(41);
+        osc.reset(60);
+        let out = render_blocks(&mut osc, &p, &ctx_bend(60, 0.9, 1.0), 128, 128);
+        let up = goertzel(&out, 44100.0, midi_hz(72.0));
+        let orig = goertzel(&out, 44100.0, midi_hz(60.0));
+        assert!(up > 5.0 * orig, "bent-up energy at wrong pitch: up {} orig {}", up, orig);
+        // full bend down: note 60 sounds at 48
+        let mut osc = LayerOsc::new(43);
+        osc.reset(60);
+        let out = render_blocks(&mut osc, &p, &ctx_bend(60, 0.9, -1.0), 128, 128);
+        let down = goertzel(&out, 44100.0, midi_hz(48.0));
+        let orig = goertzel(&out, 44100.0, midi_hz(60.0));
+        assert!(down > 5.0 * orig, "bent-down energy at wrong pitch: down {} orig {}", down, orig);
     }
 
     #[test]

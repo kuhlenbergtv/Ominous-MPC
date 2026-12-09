@@ -42,8 +42,12 @@ def addf(n, lab=""):
     add(n, FLOAT, label=lab, defn=0.5)
 
 
-def addi(n, steps, off):
-    add(n, INT, steps=steps, offset=off)
+def addi(n, steps, off, defn=None):
+    # defn: explicit default in real units. Without one an Int parameter
+    # defaults to its offset (the range minimum) — correct for counters
+    # and zone bounds, wrong for centred semitone controls (see the
+    # Coarse Tune / Harmonia Interval defaults below).
+    add(n, INT, steps=steps, offset=off, defn=defn)
 
 
 def addn(n, steps, names):
@@ -124,7 +128,7 @@ def build_surface():
         addn("L%d Wavetable" % l, 220, wtPtr)
         addf("L%d WT Position" % l)
         addn("L%d Soundsource" % l, 140, srcPtr)
-        addi("L%d Coarse Tune" % l, 49, -24)
+        addi("L%d Coarse Tune" % l, 49, -24, defn=0.0)  # ±24 st, centred: default 0 (concert pitch)
         addf("L%d Fine Tune" % l, "ct")
         addf("L%d Osc Level" % l, "%")
         # granular (6)
@@ -150,7 +154,7 @@ def build_surface():
         # harmonia (13)
         addn("L%d Harmonia On" % l, 2, onOff)
         for hh in range(1, 5):
-            addi("L%d Harm %d Interval" % (l, hh), 49, -24)
+            addi("L%d Harm %d Interval" % (l, hh), 49, -24, defn=0.0)  # ±24 st, centred: default 0 (unison)
             addf("L%d Harm %d Level" % (l, hh), "%")
             addf("L%d Harm %d Detune" % (l, hh), "ct")
         # glide (4)
@@ -301,6 +305,8 @@ def real_default(p):
     if p["kind"] == FLOAT:
         return 0.5
     if p["kind"] == INT:
+        if p["defn"] is not None:
+            return float(p["defn"])
         return float(p["offset"])
     return 0.0
 
@@ -326,7 +332,7 @@ def main():
                 d["unit"] = p["label"]
         elif p["kind"] == INT:
             d = {"key": p["key"], "name": p["name"], "min": p["offset"],
-                 "max": p["offset"] + p["steps"] - 1, "default": p["offset"],
+                 "max": p["offset"] + p["steps"] - 1, "default": int(real_default(p)),
                  "display": "int"}
         else:
             d = {"key": p["key"], "name": p["name"], "options": p["names"], "default": 0}

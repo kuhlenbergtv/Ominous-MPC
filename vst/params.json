@@ -398,7 +398,7 @@
    "name": "L1 Coarse Tune",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -570,7 +570,7 @@
    "name": "L1 Harm 1 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -594,7 +594,7 @@
    "name": "L1 Harm 2 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -618,7 +618,7 @@
    "name": "L1 Harm 3 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -642,7 +642,7 @@
    "name": "L1 Harm 4 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -1339,7 +1339,7 @@
    "name": "L2 Coarse Tune",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -1511,7 +1511,7 @@
    "name": "L2 Harm 1 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -1535,7 +1535,7 @@
    "name": "L2 Harm 2 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -1559,7 +1559,7 @@
    "name": "L2 Harm 3 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -1583,7 +1583,7 @@
    "name": "L2 Harm 4 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -2280,7 +2280,7 @@
    "name": "L3 Coarse Tune",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -2452,7 +2452,7 @@
    "name": "L3 Harm 1 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -2476,7 +2476,7 @@
    "name": "L3 Harm 2 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -2500,7 +2500,7 @@
    "name": "L3 Harm 3 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -2524,7 +2524,7 @@
    "name": "L3 Harm 4 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -3221,7 +3221,7 @@
    "name": "L4 Coarse Tune",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -3393,7 +3393,7 @@
    "name": "L4 Harm 1 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -3417,7 +3417,7 @@
    "name": "L4 Harm 2 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -3441,7 +3441,7 @@
    "name": "L4 Harm 3 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
@@ -3465,7 +3465,7 @@
    "name": "L4 Harm 4 Interval",
    "min": -24,
    "max": 24,
-   "default": -24,
+   "default": 0,
    "display": "int"
   },
   {
