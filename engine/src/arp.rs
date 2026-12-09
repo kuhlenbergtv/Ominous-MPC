@@ -119,6 +119,9 @@ pub struct Arp {
     /// free-running beat clock used when the host gives no position
     clock: f64,
     sounding: Option<u8>,
+    /// all pitches of the current chord-mode strike (release set)
+    chord: [u8; 32],
+    chord_count: usize,
     off_beat: f64,
     /// position inside the mode's note sequence
     seq_pos: usize,
@@ -146,6 +149,8 @@ impl Arp {
             next_on_beat: 0.0,
             clock: 0.0,
             sounding: None,
+            chord: [0; 32],
+            chord_count: 0,
             off_beat: 0.0,
             seq_pos: 0,
             seq_dir: 1,
@@ -340,31 +345,24 @@ impl Arp {
             return; // rest step: no attack, sequence does not advance
         }
         if mode == 5 {
-            // Chord: every held note attacks together. The engine
-            // allocates/releases per note; `sounding` tracks one note
-            // for the scheduled off — chord offs for the remaining
-            // notes are the allocator's release of the same pitches
-            // when the next step retriggers or the arp stops, so the
-            // full chord is re-struck/released as a unit here by
-            // emitting offs for every held pitch on release.
-            if let Some(prev) = self.sounding.take() {
-                events.push(ArpEvent::NoteOff { note: prev });
-            }
+            // Chord: every held note attacks together; the whole
+            // strike set is tracked so the scheduled release (and any
+            // stop) releases every pitch, not just one.
+            self.release_sounding(events);
             let vel = ((step.velocity * 127.0).round() as i32).clamp(1, 127) as u8;
-            let mut last = None;
+            self.chord_count = 0;
             for i in 0..self.held_count {
                 let n = (self.held[i] as i32 + step.transpose as i32).clamp(0, 127) as u8;
                 events.push(ArpEvent::NoteOn { note: n, velocity: vel });
-                last = Some(n);
+                self.chord[self.chord_count] = n;
+                self.chord_count += 1;
+                self.sounding = Some(n);
             }
-            self.sounding = last;
             self.off_beat = at_beat + self.note_duration(step_beats, gate, step.length, mode);
             return;
         }
         if let Some(base) = self.pick_note(mode, octaves) {
-            if let Some(prev) = self.sounding.take() {
-                events.push(ArpEvent::NoteOff { note: prev });
-            }
+            self.release_sounding(events);
             let note = (base as i32 + step.transpose as i32).clamp(0, 127) as u8;
             let mut vel = step.velocity;
             if mode == 7 {
@@ -386,7 +384,13 @@ impl Arp {
     }
 
     fn release_sounding(&mut self, events: &mut Vec<ArpEvent>) {
-        if let Some(n) = self.sounding.take() {
+        if self.chord_count > 0 {
+            for i in 0..self.chord_count {
+                events.push(ArpEvent::NoteOff { note: self.chord[i] });
+            }
+            self.chord_count = 0;
+            self.sounding = None;
+        } else if let Some(n) = self.sounding.take() {
             events.push(ArpEvent::NoteOff { note: n });
         }
     }
@@ -709,6 +713,37 @@ mod tests {
         arp.sync_editor(&p);
         assert_eq!(arp.steps[1].transpose, 5);
         assert_eq!(arp.steps[0].transpose, 0);
+    }
+
+    #[test]
+    fn chord_mode_releases_every_pitch() {
+        let mut p = params();
+        p[P_ARP_MODE] = 5.0; // Chord
+        let mut arp = Arp::new();
+        for n in [60, 64, 67] {
+            arp.note_on(n);
+        }
+        let mut ev = Vec::new();
+        arp.process_block(&p, 0.0, 120.0, true, FRAMES, &mut ev);
+        let struck: Vec<u8> = ev
+            .iter()
+            .filter_map(|e| match e {
+                ArpEvent::NoteOn { note, .. } => Some(*note),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(struck, vec![60, 64, 67]);
+        ev.clear();
+        arp.process_block(&p, 0.01, 120.0, false, FRAMES, &mut ev);
+        let mut released: Vec<u8> = ev
+            .iter()
+            .filter_map(|e| match e {
+                ArpEvent::NoteOff { note } => Some(*note),
+                _ => None,
+            })
+            .collect();
+        released.sort_unstable();
+        assert_eq!(released, vec![60, 64, 67], "no chord pitch left hanging");
     }
 
     #[test]
