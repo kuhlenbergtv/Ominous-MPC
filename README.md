@@ -17,11 +17,12 @@ authored in-house.
 
 ## Status
 
-Phase 1 foundation (see `FOUNDATION.md`): the frozen 566-parameter
-surface, the real voice/grain allocators (32 voices per instance,
-512-grain patch budget), program handling over 1,200 slots, chunk state,
-and the frozen subsystem interfaces. The voice path renders silence
-until the DSP subsystems land module by module.
+Package A engine integration (see `PACKAGE-A.md`): every subsystem
+merged and sounding on the 467-parameter surface (matrix slots and
+LFO configurations are patch state behind editor parameters), with
+the View/browser/trigger surface and full stored-state round-trips.
+Library authoring, UI and packaging are the remaining phases;
+nothing has shipped yet.
 
 ## Build
 

@@ -6,8 +6,9 @@
 //! 4-slot Master rack + 2 send buses, and six adaptive macros.
 //!
 //! This foundation wires the REAL architecture around silence:
-//! * the frozen 566-parameter surface (params_gen, from the Phase 0
-//!   spike enumeration — see design/gen_params.py);
+//! * the Package A 467-parameter surface (params_gen — see
+//!   design/gen_params.py and PACKAGE-A.md; matrix slots and LFO
+//!   configurations are patch state behind editor parameters);
 //! * program handling over 1200 program slots;
 //! * chunk state save/restore ("state" key, QDRA1 format);
 //! * the two instance-level allocators (alloc.rs) enforced on every
@@ -18,9 +19,11 @@
 //!   (oscillators / filters / modulation / orbzone / arp / stack / fx /
 //!   macros / mutation) — the subsystem children fill those files only.
 //!
-//! The voice path renders silence in this foundation; DSP lands per
-//! subsystem. Released voices are retired after one tail block here —
-//! the envelope subsystem takes over retirement when it lands.
+//! Integration (Package A, Dec 10 2026): every subsystem is merged
+//! and sounding — per-layer amp/filter envelopes, matrix offsets into
+//! the filters, solo, per-note quadzone gains, stack slot gain/pan,
+//! separate verb/delay send buses, amp-envelope voice retirement, the
+//! View/browser/trigger surface, and full stored-state round-trips.
 
 mod alloc;
 mod arp;
@@ -49,7 +52,7 @@ use std::ffi::{c_char, c_void, CStr};
 pub const SAMPLE_RATE: f32 = 44100.0;
 const MAX_BLOCK: usize = 128;
 const LAYERS: usize = 4;
-const LAYER_STRIDE: usize = 67; // params per layer in the frozen surface
+const LAYER_STRIDE: usize = 66; // Package A: Harmonia On dropped 
 
 struct VoiceDsp {
     oscs: [LayerOsc; LAYERS],
@@ -57,6 +60,8 @@ struct VoiceDsp {
     vmod: VoiceMod,
     /// patch curve applied once at note-on (zones stay raw)
     curved: f32,
+    /// stack slot zone gain for this voice (1 for the patch itself)
+    slot_gain: f32,
 }
 
 impl VoiceDsp {
@@ -71,11 +76,13 @@ impl VoiceDsp {
             filters: [DualFilter::new(), DualFilter::new(), DualFilter::new(), DualFilter::new()],
             vmod: VoiceMod::new(),
             curved: 1.0,
+            slot_gain: 1.0,
         }
     }
 
     fn reset_with(&mut self, note: u8, velocity: u8, voice_idx: usize, curved: f32) {
         self.curved = curved;
+        self.slot_gain = 1.0;
         for o in self.oscs.iter_mut() {
             o.reset(note);
         }
@@ -124,6 +131,10 @@ pub struct Engine {
     sum_r: [f32; MAX_BLOCK],
     send_l: [f32; MAX_BLOCK],
     send_r: [f32; MAX_BLOCK],
+    dly_l: [f32; MAX_BLOCK],
+    dly_r: [f32; MAX_BLOCK],
+    /// previous block's output peak, the Env Follower source feed
+    last_peak: f32,
 }
 
 impl Engine {
@@ -163,6 +174,9 @@ impl Engine {
             sum_r: [0.0; MAX_BLOCK],
             send_l: [0.0; MAX_BLOCK],
             send_r: [0.0; MAX_BLOCK],
+            dly_l: [0.0; MAX_BLOCK],
+            dly_r: [0.0; MAX_BLOCK],
+            last_peak: 0.0,
         };
         e.load_program(0);
         e
@@ -174,11 +188,68 @@ impl Engine {
     /// through this same entry point.
     fn load_program(&mut self, idx: usize) {
         self.program = idx.min(NUM_PROGRAMS - 1);
+        let view = self.p[P_VIEW]; // the page you are on survives a load
         self.p = DEFAULTS;
+        self.p[P_VIEW] = view;
         self.p[P_NOW_PATCH] = self.program as f32;
+        self.p[P_BROWSER_DIRECTORY] = (self.program / 12 + 1) as f32;
+        // stored patch state resets with the patch (library patches will
+        // load their own matrix/LFO sections through this same path)
+        self.mod_engine.matrix = [modulation::DEFAULT_MATRIX_SLOT; modulation::MATRIX_SLOTS];
+        self.mod_engine.lfo_cfg = [modulation::DEFAULT_LFO_CFG; modulation::LFO_COUNT];
+        self.sync_editors();
         self.stack = StackState::new();
         self.macros.load_patch(&[]);
         self.display_rev += 1;
+    }
+
+    // ------------------------------------------------------------ editors
+    /// Load the selected stored slot/LFO into the editor parameters.
+    /// Called on every selection change, load and state restore, so the
+    /// editor never shows (or stomps with) another slot's values; the
+    /// wrapper's display_rev poll moves the host controls to match.
+    fn sync_editors(&mut self) {
+        let m = ((self.p[P_MOD_SELECT] as usize).saturating_sub(1)).min(modulation::MATRIX_SLOTS - 1);
+        let slot = self.mod_engine.matrix[m];
+        self.p[P_MOD_SOURCE] = slot[0];
+        self.p[P_MOD_TARGET] = slot[1];
+        self.p[P_MOD_AMOUNT] = slot[2];
+        self.p[P_MOD_INVERT] = slot[3];
+        self.p[P_MOD_SMOOTH] = slot[4];
+        let l = ((self.p[P_LFO_SELECT] as usize).saturating_sub(1)).min(modulation::LFO_COUNT - 1);
+        let cfg = self.mod_engine.lfo_cfg[l];
+        self.p[P_LFO_SHAPE] = cfg[0];
+        self.p[P_LFO_RATE] = cfg[1];
+        self.p[P_LFO_RATE_SYNC] = cfg[2];
+        self.p[P_LFO_DELAY] = cfg[3];
+        self.p[P_LFO_FADE] = cfg[4];
+        self.p[P_LFO_AMOUNT] = cfg[5];
+    }
+
+    /// Write one edited field back into the selected stored slot/LFO.
+    fn editor_write(&mut self, idx: usize) {
+        let m = ((self.p[P_MOD_SELECT] as usize).saturating_sub(1)).min(modulation::MATRIX_SLOTS - 1);
+        let l = ((self.p[P_LFO_SELECT] as usize).saturating_sub(1)).min(modulation::LFO_COUNT - 1);
+        match idx {
+            P_MOD_SOURCE => self.mod_engine.matrix[m][0] = self.p[idx],
+            P_MOD_TARGET => self.mod_engine.matrix[m][1] = self.p[idx],
+            P_MOD_AMOUNT => self.mod_engine.matrix[m][2] = self.p[idx],
+            P_MOD_INVERT => self.mod_engine.matrix[m][3] = self.p[idx],
+            P_MOD_SMOOTH => self.mod_engine.matrix[m][4] = self.p[idx],
+            P_LFO_SHAPE => self.mod_engine.lfo_cfg[l][0] = self.p[idx],
+            P_LFO_RATE => self.mod_engine.lfo_cfg[l][1] = self.p[idx],
+            P_LFO_RATE_SYNC => self.mod_engine.lfo_cfg[l][2] = self.p[idx],
+            P_LFO_DELAY => self.mod_engine.lfo_cfg[l][3] = self.p[idx],
+            P_LFO_FADE => self.mod_engine.lfo_cfg[l][4] = self.p[idx],
+            P_LFO_AMOUNT => self.mod_engine.lfo_cfg[l][5] = self.p[idx],
+            _ => {}
+        }
+    }
+
+    /// The patch a browser row (0..12) shows in the current directory.
+    fn browser_row_patch(&self, row: usize) -> usize {
+        let dir = ((self.p[P_BROWSER_DIRECTORY] as usize).saturating_sub(1)).min(99);
+        (dir * 12 + row).min(NUM_PROGRAMS - 1)
     }
 
     fn program_name(&self, idx: usize) -> Option<&'static str> {
@@ -204,6 +275,7 @@ impl Engine {
             if gain > 0.0 && slot > 0 {
                 let sidx = self.voices.note_on(note, velocity, slot, granular);
                 self.dsp[sidx].reset_with(note, velocity, sidx, curved);
+                self.dsp[sidx].slot_gain = gain;
             }
         }
     }
@@ -287,6 +359,8 @@ impl Engine {
         self.mod_engine.breath = self.breath;
         self.mod_engine.pedal = self.pedal;
         self.mod_engine.quad_fader = self.orb.x * 0.5 + 0.5;
+        self.mod_engine.arp_step = self.arp.current_step as f32 / 31.0;
+        self.mod_engine.input_level = self.last_peak;
         self.mod_engine.process_block(&self.p, SAMPLE_RATE, frames, self.bpm);
         // global matrix pass: shared sources onto the global targets
         // (80..=149: FX mixes, Orb Depth, Arp Swing, Master, Macros)
@@ -334,7 +408,9 @@ impl Engine {
         self.sum_r[..frames].fill(0.0);
         self.send_l[..frames].fill(0.0);
         self.send_r[..frames].fill(0.0);
-        let quad_gains = self.quad.layer_gains(60, 100); // per-note in the subsystem; block-level here
+        self.dly_l[..frames].fill(0.0);
+        self.dly_r[..frames].fill(0.0);
+        let any_solo = (0..LAYERS).any(|l| self.mp[P_L1_SOLO + l * LAYER_STRIDE] > 0.5);
         for vi in 0..alloc::MAX_VOICES {
             if !self.voices.is_active(vi) {
                 continue;
@@ -344,9 +420,12 @@ impl Engine {
             // this voice's modulated params: shared mp + its own offsets
             let mut vmp = self.mp;
             modulation::apply_to_params(&self.dsp[vi].vmod, &mut vmp);
+            let quad_gains = self.quad.layer_gains(v.note, v.velocity);
             for l in 0..LAYERS {
                 let base = l * LAYER_STRIDE;
-                if vmp[P_L1_MUTE + base] > 0.5 {
+                if vmp[P_L1_MUTE + base] > 0.5
+                    || (any_solo && vmp[P_L1_SOLO + base] <= 0.5)
+                {
                     continue;
                 }
                 let ctx = oscillators::VoiceCtx {
@@ -357,7 +436,7 @@ impl Engine {
                     drift: 0.0,
                     bend: self.pitch_bend,
                 };
-                let (curved, fenv) = (self.dsp[vi].curved, self.dsp[vi].vmod.filt_env.value);
+                let (curved, fenv) = (self.dsp[vi].curved, self.dsp[vi].vmod.filt_envs[l].value);
                 self.dsp[vi].filters[l].prepare_voice(&vmp, l, SAMPLE_RATE, v.note, curved, fenv);
                 self.dsp[vi].oscs[l].render(
                     &vmp,
@@ -365,9 +444,18 @@ impl Engine {
                     &ctx,
                     &mut self.layer_scratch[..frames],
                 );
+                // the layer's own amp envelope, velocity depth, quadzone
+                // and stack-slot zone gain all bite here
                 let level = vmp[P_L1_LEVEL + base] * quad_gains[l]
+                    * self.dsp[vi].vmod.amp_envs[l].value
+                    * self.dsp[vi].slot_gain
                     * filters::env_depth(vmp[P_L1_AMP_VEL_AMT + base], self.dsp[vi].curved);
-                let pan = vmp[P_L1_PAN + base] * 2.0 - 1.0;
+                let stack_pan = if v.slot > 0 {
+                    (vmp[P_STACK_1_PAN + (v.slot as usize - 1) * 7] - 0.5) * 2.0
+                } else {
+                    0.0
+                };
+                let pan = (vmp[P_L1_PAN + base] * 2.0 - 1.0 + stack_pan).clamp(-1.0, 1.0);
                 let gl = level * (1.0 - pan).sqrt() * std::f32::consts::FRAC_1_SQRT_2 * 1.4142135;
                 let gr = level * (1.0 + pan).sqrt() * std::f32::consts::FRAC_1_SQRT_2 * 1.4142135;
                 let send_v = vmp[P_L1_SEND_VERB + base];
@@ -377,8 +465,10 @@ impl Engine {
                     let (sl, sr) = self.dsp[vi].filters[l].process_stereo(x, x);
                     self.sum_l[f] += sl * gl;
                     self.sum_r[f] += sr * gr;
-                    self.send_l[f] += sl * level * send_v.max(send_d);
-                    self.send_r[f] += sr * level * send_v.max(send_d);
+                    self.send_l[f] += sl * level * send_v;
+                    self.send_r[f] += sr * level * send_v;
+                    self.dly_l[f] += sl * level * send_d;
+                    self.dly_r[f] += sr * level * send_d;
                 }
             }
         }
@@ -396,19 +486,28 @@ impl Engine {
             &mut self.sum_r[..frames],
             &self.send_l[..frames],
             &self.send_r[..frames],
+            &self.dly_l[..frames],
+            &self.dly_r[..frames],
             SAMPLE_RATE,
         );
 
         let vol = self.mp[P_MASTER_VOLUME];
+        self.last_peak = self.sum_l[..frames]
+            .iter()
+            .chain(self.sum_r[..frames].iter())
+            .fold(0.0f32, |m, x| m.max(x.abs()))
+            .clamp(0.0, 1.0);
         for f in 0..frames {
             out[f * 2] = (self.sum_l[f] * vol * 32767.0).clamp(-32768.0, 32767.0) as i16;
             out[f * 2 + 1] = (self.sum_r[f] * vol * 32767.0).clamp(-32768.0, 32767.0) as i16;
         }
 
-        // foundation retirement: released voices free after one tail
-        // block (the envelope subsystem owns this when it lands)
+        // amp-envelope retirement: a released voice frees when every
+        // layer's amp envelope has finished its release
         for vi in 0..alloc::MAX_VOICES {
-            if self.voices.voice(vi).state == VoiceState::Released {
+            if self.voices.voice(vi).state == VoiceState::Released
+                && self.dsp[vi].vmod.amp_idle()
+            {
                 self.voices.release_done(vi);
                 self.grains.release_voice(vi);
             }
@@ -444,15 +543,7 @@ impl Engine {
             self.load_bank(val);
             return;
         }
-        if key == "mutate" {
-            self.mutate_counter += 1;
-            let seed = (self.program as u64) << 32 | self.mutate_counter;
-            let mut out = self.p;
-            mutation::mutate(&self.p, seed, &mut out);
-            self.p = out;
-            self.display_rev += 1;
-            return;
-        }
+        // "mutate" is the momentary Mutate trigger parameter now (below)
         let idx = match key_index(key) {
             Some(i) => i,
             None => return,
@@ -470,7 +561,62 @@ impl Engine {
             }
             return;
         }
+        // momentary triggers: act only on ON, always self-reset
+        if (P_MUTATE..=P_NEXT_PATCH).contains(&idx) {
+            self.p[idx] = 0.0;
+            if v > 0.5 {
+                match idx {
+                    P_MUTATE => {
+                        self.mutate_counter += 1;
+                        let seed = (self.program as u64) << 32 | self.mutate_counter;
+                        let mut out = self.p;
+                        mutation::mutate(&self.p, seed, &mut out);
+                        self.p = out;
+                        self.p[idx] = 0.0;
+                    }
+                    P_CLEAR => {
+                        self.orb.clear();
+                        self.p[P_ORB_X] = 0.5;
+                        self.p[P_ORB_Y] = 0.5;
+                    }
+                    P_PREV_PATCH => {
+                        let n = (self.program + NUM_PROGRAMS - 1) % NUM_PROGRAMS;
+                        self.load_program(n);
+                    }
+                    _ => {
+                        let n = (self.program + 1) % NUM_PROGRAMS;
+                        self.load_program(n);
+                    }
+                }
+                self.display_rev += 1;
+            }
+            return;
+        }
+        // browser rows: tapping a row ON loads its patch; the row's
+        // stored value stays 0 (its text/selection are engine-driven)
+        if (P_BROWSER_ROW_1..=P_BROWSER_ROW_12).contains(&idx) {
+            self.p[idx] = 0.0;
+            if v > 0.5 {
+                let n = self.browser_row_patch(idx - P_BROWSER_ROW_1);
+                if n != self.program {
+                    self.load_program(n);
+                }
+                self.display_rev += 1;
+            }
+            return;
+        }
         self.p[idx] = v;
+        if idx == P_MOD_SELECT || idx == P_LFO_SELECT {
+            self.sync_editors(); // show the newly selected stored values
+            self.display_rev += 1;
+        } else if (P_MOD_SOURCE..=P_MOD_SMOOTH).contains(&idx)
+            || (P_LFO_SHAPE..=P_LFO_AMOUNT).contains(&idx)
+        {
+            self.editor_write(idx);
+        }
+        if idx == P_VIEW || idx == P_BROWSER_DIRECTORY {
+            self.display_rev += 1; // page / browser window moved
+        }
         if idx == P_VCURVE_PRESET {
             filters::apply_vcurve_preset(&mut self.p);
         } else if (P_VCURVE_POINT_X..=P_VCURVE_OFFSET).contains(&idx) {
@@ -494,6 +640,20 @@ impl Engine {
         s.push_str(";live;");
         for lp in self.stack.live_patch.iter() {
             s.push_str(&format!("{},", lp));
+        }
+        // Package A stored patch state: ALL 24 matrix slots and ALL 6
+        // LFO configurations, not just the selected editor fields
+        s.push_str(";matrix;");
+        for m in self.mod_engine.matrix.iter() {
+            for v in m {
+                s.push_str(&format!("{:.6},", v));
+            }
+        }
+        s.push_str(";lfo;");
+        for c in self.mod_engine.lfo_cfg.iter() {
+            for v in c {
+                s.push_str(&format!("{:.6},", v));
+            }
         }
         s.push_str(&format!(";prog;{}", self.program));
         s
@@ -547,9 +707,49 @@ impl Engine {
                     }
                     j += 2;
                 }
+                "matrix" => {
+                    if let Some(b) = rest.get(j + 1) {
+                        let vals: Vec<f32> = b
+                            .split(',')
+                            .filter_map(|t| t.parse::<f32>().ok())
+                            .collect();
+                        for (k, m) in self.mod_engine.matrix.iter_mut().enumerate() {
+                            for (f, slot) in m.iter_mut().enumerate() {
+                                if let Some(v) = vals.get(k * 5 + f) {
+                                    // clamp each field to its editor range
+                                    let (lo, hi) = RANGES[P_MOD_SOURCE + f];
+                                    *slot = v.clamp(lo, hi);
+                                }
+                            }
+                        }
+                    }
+                    j += 2;
+                }
+                "lfo" => {
+                    if let Some(b) = rest.get(j + 1) {
+                        let vals: Vec<f32> = b
+                            .split(',')
+                            .filter_map(|t| t.parse::<f32>().ok())
+                            .collect();
+                        for (k, c) in self.mod_engine.lfo_cfg.iter_mut().enumerate() {
+                            for (f, slot) in c.iter_mut().enumerate() {
+                                if let Some(v) = vals.get(k * 6 + f) {
+                                    let (lo, hi) = RANGES[P_LFO_SHAPE + f];
+                                    *slot = v.clamp(lo, hi);
+                                }
+                            }
+                        }
+                    }
+                    j += 2;
+                }
                 _ => j += 1,
             }
         }
+        // triggers/rows never restore latched; editors show stored state
+        for i in P_MUTATE..=P_BROWSER_ROW_12 {
+            self.p[i] = 0.0;
+        }
+        self.sync_editors();
         self.display_rev += 1;
     }
 
@@ -589,6 +789,26 @@ impl Engine {
         }
         if key == "active_grains" {
             return write(&self.grains.total().to_string(), buf);
+        }
+        // browser row text + selection, driven by the patch list itself
+        if let Some(rest) = key.strip_prefix("browser_row_") {
+            let (num, on) = match rest.strip_suffix("_on") {
+                Some(n) => (n, true),
+                None => (rest, false),
+            };
+            if let Ok(r) = num.parse::<usize>() {
+                if (1..=12).contains(&r) {
+                    let patch = self.browser_row_patch(r - 1);
+                    if on {
+                        return write(if patch == self.program { "1" } else { "0" }, buf);
+                    }
+                    let name = self.program_name(patch).unwrap_or("Init");
+                    // name only: the host display field is 23 chars and patch
+                    // names already use it (a number prefix truncated them)
+                    return write(name, buf);
+                }
+            }
+            return None;
         }
         if let Some(idx) = key_index(key) {
             let v = if idx == P_NOW_PATCH {
@@ -738,14 +958,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn surface_is_frozen_566_plus_appended_34() {
-        // 0..=565 frozen; 566..=599 appended Dec 10, 2026 (velocity
-        // curves + filter zoom). Count is the unproven hardware
-        // dimension and grew 566 -> 600: first Live III load settles it.
-        assert_eq!(NP, 600);
-        assert_eq!(PARAMS.len(), 600);
-        assert_eq!(PARAMS[565].key, "master_res");
-        assert_eq!(PARAMS[566].key, "vcurve_preset");
+    fn surface_is_package_a_467() {
+        // Wallace, Dec 10 2026: "Do package A, 467 parameters".
+        // 600 -114 matrix editor -29 LFO editor -8 free +18 integration.
+        assert_eq!(NP, 467);
+        assert_eq!(PARAMS.len(), 467);
+        assert_eq!(P_VIEW, 449, "449 before the 18 integration params");
+        assert_eq!(PARAMS[466].key, "browser_row_12");
+        assert!(key_index("l1_harmonia_on").is_none());
+        assert!(key_index("l1_filter_power").is_none());
+        assert!(key_index("mod_24_amount").is_none());
+        assert!(key_index("lfo_6_rate").is_none());
         for (i, p) in PARAMS.iter().enumerate() {
             match p.kind {
                 Kind::Float => {
@@ -792,7 +1015,7 @@ mod tests {
     fn state_roundtrip() {
         let mut e = Engine::new();
         e.set_param("l1_f1_cutoff", "0.25");
-        e.set_param("mod_01_amount", "0.75");
+        e.set_param("mod_amount", "0.75");
         e.set_param("stack_slot_select", "2");
         e.set_param("stack_patch_step", "1");
         assert_eq!(e.stack.slots[1].patch, 1);
@@ -822,7 +1045,12 @@ mod tests {
         for n in 0..40u8 {
             e.midi(0x80, n, 0);
         }
+        // amp-envelope retirement (integration): voices live through
+        // their release, then free — not the old one-tail-block rule
         e.render(&mut out);
+        assert!(e.voices.active_count() > 0, "release tail still sounding");
+        let mut tail = vec![0i16; 44100 * 2];
+        e.render(&mut tail);
         assert_eq!(e.voices.active_count(), 0);
     }
 
@@ -937,12 +1165,14 @@ mod tests {
         // route slot 1: Pitch Bend -> L1 Pitch (target 5), full amount, no smoothing;
         // silence the other 23 default slots so only this route speaks
         for slot in 1..=24 {
-            e.set_param(&format!("mod_{:02}_amount", slot), "0");
-            e.set_param(&format!("mod_{:02}_smooth", slot), "0");
+            e.set_param("mod_select", &slot.to_string());
+            e.set_param("mod_amount", "0");
+            e.set_param("mod_smooth", "0");
         }
-        e.set_param("mod_01_source", "28");
-        e.set_param("mod_01_target", "5");
-        e.set_param("mod_01_amount", "1");
+        e.set_param("mod_select", "1");
+        e.set_param("mod_source", "28");
+        e.set_param("mod_target", "5");
+        e.set_param("mod_amount", "1");
         e.midi(0xE0, 0x7F, 0x7F); // full-up bend
         e.midi(0x90, 60, 100);
         let mut out = vec![0i16; 128 * 2];
@@ -969,5 +1199,193 @@ mod tests {
         e.midi(0xB0, 1, 0);
         e.render(&mut out);
         assert_eq!(e.mod_engine.sources[modulation::SRC_MOD_WHEEL], 0.0);
+    }
+    fn get(e: &mut Engine, k: &str) -> String {
+        let mut buf = vec![0u8; 512];
+        let n = e.get_param(k, &mut buf).unwrap_or(0);
+        String::from_utf8_lossy(&buf[..n]).into_owned()
+    }
+
+    #[test]
+    fn package_a_editors_switch_without_data_loss() {
+        let mut e = Engine::new();
+        // author every matrix slot and LFO through the editors alone
+        for slot in 1..=24usize {
+            e.set_param("mod_select", &slot.to_string());
+            e.set_param("mod_source", &(slot % 40).to_string());
+            e.set_param("mod_target", &((slot * 7) % 150).to_string());
+            e.set_param("mod_amount", &format!("{:.3}", slot as f32 / 25.0));
+            e.set_param("mod_invert", &(slot % 2).to_string());
+            e.set_param("mod_smooth", "0.125");
+        }
+        for l in 1..=6usize {
+            e.set_param("lfo_select", &l.to_string());
+            e.set_param("lfo_shape", &(l % 8).to_string());
+            e.set_param("lfo_rate", &format!("{:.3}", l as f32 / 10.0));
+            e.set_param("lfo_rate_sync", &(l % 13).to_string());
+            e.set_param("lfo_delay", "0");
+            e.set_param("lfo_fade", "0.25");
+            e.set_param("lfo_amount", "0.75");
+        }
+        // switching back shows each stored slot, and edits elsewhere
+        // never stomp it
+        e.set_param("mod_select", "3");
+        assert_eq!(e.p[P_MOD_SOURCE], 3.0);
+        assert_eq!(e.p[P_MOD_TARGET], 21.0);
+        assert!((e.p[P_MOD_AMOUNT] - 0.12).abs() < 1e-6);
+        e.set_param("mod_select", "24");
+        e.set_param("mod_amount", "0.5");
+        e.set_param("mod_select", "3");
+        assert!((e.p[P_MOD_AMOUNT] - 0.12).abs() < 1e-6, "slot 3 intact");
+        e.set_param("lfo_select", "2");
+        assert_eq!(e.p[P_LFO_SHAPE], 2.0);
+        assert!((e.p[P_LFO_RATE] - 0.2).abs() < 1e-6);
+        // full state round-trip: ALL slots/LFOs, not just the selected
+        let s = e.state_string();
+        let mut e2 = Engine::new();
+        e2.apply_state(&s);
+        assert_eq!(e2.mod_engine.matrix, e.mod_engine.matrix);
+        assert_eq!(e2.mod_engine.lfo_cfg, e.mod_engine.lfo_cfg);
+        assert_eq!(e2.p, e.p);
+    }
+
+    #[test]
+    fn package_a_triggers_browser_and_view() {
+        let mut e = Engine::new();
+        // triggers act only on ON and self-reset
+        e.set_param("next_patch", "0");
+        assert_eq!(e.program, 0, "OFF is a no-op");
+        e.set_param("next_patch", "1");
+        assert_eq!(e.program, 1);
+        assert_eq!(e.p[P_NEXT_PATCH], 0.0, "self-reset");
+        e.set_param("prev_patch", "1");
+        e.set_param("prev_patch", "1");
+        assert_eq!(e.program, 1199, "prev wraps");
+        assert_eq!(e.p[P_BROWSER_DIRECTORY], 100.0, "directory follows");
+        e.set_param("next_patch", "1");
+        assert_eq!(e.program, 0);
+        // mutate changes only mutable params; clear centres the Orb
+        let before = e.p;
+        e.set_param("mutate", "1");
+        assert_eq!(e.p[P_MUTATE], 0.0);
+        assert!(e.p != before, "mutate actually varies the patch");
+        for i in 0..NP {
+            if e.p[i] != before[i] {
+                assert!(mutation::is_mutable(i), "param {} mutated", PARAMS[i].key);
+            }
+        }
+        e.set_param("orb_x", "1");
+        e.set_param("orb_y", "0");
+        e.set_param("clear", "1");
+        assert_eq!((e.p[P_ORB_X], e.p[P_ORB_Y], e.orb.x), (0.5, 0.5, 0.0));
+        // browser rows are the patch list: directory 2 = patches 13..24
+        e.set_param("browser_directory", "2");
+        assert_eq!(get(&mut e, "browser_row_1"), e.program_name(12).unwrap());
+        assert_eq!(get(&mut e, "browser_row_12"), e.program_name(23).unwrap());
+        assert_eq!(get(&mut e, "browser_row_1_on"), "0");
+        e.set_param("browser_row_3", "1"); // tap loads patch 15
+        assert_eq!(e.program, 14);
+        assert_eq!(get(&mut e, "browser_row_3_on"), "1");
+        // View is real page state, survives loads, round-trips
+        e.set_param("view", "2"); // Browse
+        e.set_param("next_patch", "1");
+        assert_eq!(e.p[P_VIEW], 2.0);
+        let s = e.state_string();
+        let mut e2 = Engine::new();
+        e2.apply_state(&s);
+        assert_eq!(e2.p[P_VIEW], 2.0);
+        assert_eq!(e2.program, e.program);
+    }
+
+    #[test]
+    fn package_a_musical_defaults_and_live_envelopes() {
+        for l in 0..4 {
+            let b = l * LAYER_STRIDE;
+            assert_eq!(DEFAULTS[P_L1_BEND_UP + b], 2.0);
+            assert_eq!(DEFAULTS[P_L1_BEND_DOWN + b], 2.0);
+            assert_eq!(DEFAULTS[P_L1_HARM_1_LEVEL + b], 0.0, "harmonia off by level");
+        }
+        assert_eq!(DEFAULTS[P_ARP_STEP_TRANSPOSE], 0.0);
+        for slot in 0..4 {
+            assert_eq!(DEFAULTS[P_STACK_1_KEY_HI + slot * 7], 127.0);
+            assert_eq!(DEFAULTS[P_STACK_1_VEL_HI + slot * 7], 127.0);
+        }
+        // amp envelope bites: sustain 0 with a fast decay goes quiet
+        // while held; sustain 1 keeps sounding (same patch otherwise)
+        let held_rms = |sustain: f32| {
+            let mut e = Engine::new();
+            for l in 0..4 {
+                let b = l * LAYER_STRIDE;
+                e.p[P_L1_AMP_ATTACK + b] = 0.0;
+                e.p[P_L1_AMP_DECAY + b] = 0.0;
+                e.p[P_L1_AMP_SUSTAIN + b] = sustain;
+                e.p[P_L1_SEND_VERB + b] = 0.0;
+                e.p[P_L1_SEND_DELAY + b] = 0.0;
+            }
+            for s in 0..6 { e.p[P_FX_1_MIX + s * 6] = 0.0; }
+            for s in 0..4 { e.p[P_MST_1_MIX + s * 4] = 0.0; }
+            e.midi(0x90, 60, 110);
+            let mut out = vec![0i16; 22050 * 2];
+            e.render(&mut out);
+            let tail = &out[out.len() / 2..];
+            (tail.iter().map(|v| (*v as f64).powi(2)).sum::<f64>() / tail.len() as f64).sqrt()
+        };
+        assert!(held_rms(1.0) > 100.0, "sustained");
+        assert!(held_rms(0.0) < 1.0, "decayed to silence while held");
+    }
+
+    #[test]
+    fn package_a_matrix_cutoff_reaches_the_filter() {
+        // Constant -> L1 Cutoff 1 through a stored slot must change the
+        // rendered sound (the filters seam: vmp feeds prepare_voice)
+        let run = |amt: &str| {
+            let mut e = Engine::new();
+            for slot in 1..=24 {
+                e.set_param("mod_select", &slot.to_string());
+                e.set_param("mod_amount", "0");
+                e.set_param("mod_smooth", "0");
+            }
+            e.set_param("mod_select", "1");
+            e.set_param("mod_source", "26"); // Constant
+            e.set_param("mod_target", "0");  // L1 Cutoff 1
+            e.set_param("mod_amount", amt);
+            e.p[P_L1_F1_CUTOFF] = 0.25;
+            e.p[P_L1_AMP_ATTACK] = 0.0;
+            e.p[P_L1_AMP_SUSTAIN] = 1.0;
+            for l in 1..4 { e.p[P_L1_MUTE + l * LAYER_STRIDE] = 1.0; }
+            e.midi(0x90, 60, 110);
+            let mut out = vec![0i16; 8192 * 2];
+            e.render(&mut out);
+            (out.iter().map(|v| (*v as f64).powi(2)).sum::<f64>() / out.len() as f64).sqrt()
+        };
+        assert!(run("0.7") > run("0") * 1.2, "matrix opens the cutoff audibly");
+    }
+
+    #[test]
+    #[ignore = "timing print, run with --ignored"]
+    fn cpu_engine_worst_and_typical() {
+        let run = |label: &str, setup: &dyn Fn(&mut Engine)| {
+            let mut e = Engine::new();
+            setup(&mut e);
+            let mut out = vec![0i16; 44100 * 2];
+            let t = std::time::Instant::now();
+            e.render(&mut out);
+            println!("CPU {}: {:.3} s per 1 s audio (peak {})", label,
+                     t.elapsed().as_secs_f64(),
+                     out.iter().map(|s| s.unsigned_abs()).max().unwrap());
+        };
+        run("typical 8 notes, defaults", &|e| {
+            for n in [48u8, 52, 55, 60, 64, 67, 72, 76] { e.midi(0x90, n, 100); }
+        });
+        run("worst 32 voices x 4 layers, dual 24dB, FX on", &|e| {
+            for l in 0..4 {
+                let b = l * LAYER_STRIDE;
+                e.p[P_L1_F1_TYPE + b] = 7.0;
+                e.p[P_L1_F2_TYPE + b] = 7.0;
+                e.p[P_L1_F1_ENV_AMT + b] = 1.0;
+                e.p[P_L1_AMP_SUSTAIN + b] = 1.0;
+            }
+            for n in 36..68u8 { e.midi(0x90, n, 110); }
+        });
     }
 }

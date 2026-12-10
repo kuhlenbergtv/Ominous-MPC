@@ -1065,9 +1065,14 @@ impl FxRack {
         sum_r: &mut [f32],
         send_l: &[f32],
         send_r: &[f32],
+        dly_l: &[f32],
+        dly_r: &[f32],
         sample_rate: f32,
     ) {
-        let n = sum_l.len().min(sum_r.len()).min(send_l.len()).min(send_r.len());
+        // integration: the verb and delay buses are fed separately
+        // (per-layer Send Verb / Send Delay), not one combined max()
+        let n = sum_l.len().min(sum_r.len()).min(send_l.len()).min(send_r.len())
+            .min(dly_l.len()).min(dly_r.len());
         if n == 0 { return; }
 
         // ---- send buses: combined send signal -> verb + delay returns
@@ -1089,8 +1094,8 @@ impl FxRack {
             sum_r[i] += self.scr_r[i] * verb_lvl;
         }
         // delay bus (feedback delay, fixed musical settings, wet return)
-        self.scr_l[..n].copy_from_slice(&send_l[..n]);
-        self.scr_r[..n].copy_from_slice(&send_r[..n]);
+        self.scr_l[..n].copy_from_slice(&dly_l[..n]);
+        self.scr_r[..n].copy_from_slice(&dly_r[..n]);
         self.dly.process_block(
             &mut self.scr_l[..n], &mut self.scr_r[..n],
             0.42, 0.38, 0.4, 0.75, 1.0, sample_rate,
@@ -1350,7 +1355,7 @@ mod tests {
         let (mut l, mut r) = sine_block(128, 220.0, 0.5, 0);
         let (ol, orr) = (l.clone(), r.clone());
         let send = vec![0.0; 128];
-        rack.process_block(&p, &mut l, &mut r, &send, &send, SR);
+        rack.process_block(&p, &mut l, &mut r, &send, &send, &send, &send, SR);
         assert_eq!(l, ol);
         assert_eq!(r, orr);
     }
@@ -1371,7 +1376,7 @@ mod tests {
             let mut sl = vec![0.0; 128];
             let mut sr_ = vec![0.0; 128];
             if blk == 0 { sl[0] = 1.0; sr_[0] = 1.0; }
-            rack.process_block(&p, &mut l, &mut r, &sl, &sr_, SR);
+            rack.process_block(&p, &mut l, &mut r, &sl, &sr_, &sl, &sr_, SR);
             assert_sane(&l, &r, "rack send verb");
             total += peak(&l, &r);
         }
@@ -1399,7 +1404,7 @@ mod tests {
         let send = vec![0.0; 256];
         for blk in 0..20 {
             let (mut l, mut r) = sine_block(256, 110.0, 0.9, blk * 256);
-            rack.process_block(&p, &mut l, &mut r, &send, &send, SR);
+            rack.process_block(&p, &mut l, &mut r, &send, &send, &send, &send, SR);
             assert_sane(&l, &r, "rack ordering");
             let pk = peak(&l, &r);
             assert!(pk <= 0.56, "master limiter after insert drive: peak {pk} over ceiling");
@@ -1415,7 +1420,7 @@ mod tests {
             p[P_FX_1_TYPE] = ty as f32;
             for blk in 0..5 {
                 let (mut l, mut r) = sine_block(128, 220.0, 0.5, blk * 128);
-                rack.process_block(&p, &mut l, &mut r, &send, &send, SR);
+                rack.process_block(&p, &mut l, &mut r, &send, &send, &send, &send, SR);
                 assert_sane(&l, &r, &format!("type switch to {ty}"));
             }
         }

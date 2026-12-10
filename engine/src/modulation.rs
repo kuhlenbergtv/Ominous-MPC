@@ -1,8 +1,12 @@
 //! Envelopes, LFOs and the mod matrix — Phase 1 MODULATION subsystem.
 //!
-//! Owns params 52..=60, 119..=127, 186..=194, 253..=261 (per Layer ×4:
-//! Amp Env A/D/S/R + Vel Amt, Filter Env A/D/S/R) and 268..=451 (shared:
-//! 4 Mod Envelopes ×7, 6 LFOs ×6, the 24-slot mod matrix ×5).
+//! Owns the per-Layer Amp/Filter envelopes, the 4 Mod Envelopes, and
+//! the Package A editors (LFO Select + 6 fields, Mod Select + 5
+//! fields). All 6 LFO configurations and all 24 matrix slots are
+//! PATCH STATE in [`ModEngine::lfo_cfg`] / [`ModEngine::matrix`],
+//! edited one at a time through the editor parameters (lib.rs owns
+//! the editor settle law and the state sections) — no slot or LFO was
+//! lost in the 467-parameter reduction.
 //!
 //! Model (DESIGN.md §4): sources are evaluated PER BLOCK; the matrix is
 //! applied as offset sums on target parameters; per-slot smoothing is a
@@ -71,7 +75,14 @@ pub const LFO_COUNT: usize = 6;
 pub const MATRIX_SLOTS: usize = 24;
 pub const SOURCE_COUNT: usize = 40;
 pub const TARGET_COUNT: usize = 150;
-const LAYER_STRIDE: usize = 67;
+const LAYER_STRIDE: usize = 66; // Package A: Harmonia On dropped
+
+/// One matrix slot as patch state: [source, target, amount, invert, smooth],
+/// in the editor parameters' own units and defaults.
+pub const DEFAULT_MATRIX_SLOT: [f32; 5] = [0.0, 0.0, 0.5, 0.0, 0.5];
+/// One LFO configuration as patch state:
+/// [shape, rate, rate sync, delay, fade, amount], editor units/defaults.
+pub const DEFAULT_LFO_CFG: [f32; 6] = [0.0, 0.5, 0.0, 0.5, 0.5, 0.5];
 
 // Source indices (MOD_SOURCES order in params_gen).
 pub const SRC_LFO_1: usize = 0;
@@ -419,19 +430,19 @@ impl Lfo {
     /// advances phase by `frames`. Shape/rate/sync come from params.
     pub fn process_block(
         &mut self,
-        params: &[f32; NP],
+        cfg: &[f32; 6],
         lfo: usize,
         sample_rate: f32,
         frames: usize,
         bpm: f32,
     ) -> f32 {
         let sr = if sample_rate > 0.0 { sample_rate } else { 44100.0 };
-        let base = P_LFO_1_SHAPE + lfo.min(LFO_COUNT - 1) * 6;
-        let shape = params[base] as usize;
-        let sync = params[base + 2] as usize;
-        let delay_ms = params[base + 3].clamp(0.0, 1.0).powi(2) * 2000.0;
-        let fade_ms = params[base + 4].clamp(0.0, 1.0).powi(2) * 2000.0;
-        let amount = params[base + 5].clamp(0.0, 1.0);
+        let _ = lfo.min(LFO_COUNT - 1);
+        let shape = cfg[0] as usize;
+        let sync = cfg[2] as usize;
+        let delay_ms = cfg[3].clamp(0.0, 1.0).powi(2) * 2000.0;
+        let fade_ms = cfg[4].clamp(0.0, 1.0).powi(2) * 2000.0;
+        let amount = cfg[5].clamp(0.0, 1.0);
 
         if !self.started {
             self.started = true;
@@ -466,7 +477,7 @@ impl Lfo {
         // rate: synced division when a tempo exists, else free
         let hz = match sync_beats(sync) {
             Some(beats) if bpm > 0.0 => (bpm / 60.0) / beats,
-            _ => lfo_hz(params[base + 1]),
+            _ => lfo_hz(cfg[1]),
         };
 
         // value at block start
@@ -506,8 +517,10 @@ impl Default for Lfo {
 /// Per-voice modulation state: the layer envelopes + shared mod
 /// envelopes and LFOs as this voice hears them, and the matrix offsets.
 pub struct VoiceMod {
-    pub amp_env: Envelope,
-    pub filt_env: Envelope,
+    /// per-Layer amp envelopes (integration: every layer's ADSR bites,
+    /// not just Layer 1's)
+    pub amp_envs: [Envelope; 4],
+    pub filt_envs: [Envelope; 4],
     pub mod_envs: [Envelope; MOD_ENV_COUNT],
     /// smoothed matrix offsets, one per target index
     pub offsets: [f32; TARGET_COUNT],
@@ -527,8 +540,8 @@ pub struct VoiceMod {
 impl VoiceMod {
     pub fn new() -> VoiceMod {
         VoiceMod {
-            amp_env: Envelope::new(),
-            filt_env: Envelope::new(),
+            amp_envs: [Envelope::new(), Envelope::new(), Envelope::new(), Envelope::new()],
+            filt_envs: [Envelope::new(), Envelope::new(), Envelope::new(), Envelope::new()],
             mod_envs: [Envelope::new(), Envelope::new(), Envelope::new(), Envelope::new()],
             offsets: [0.0; TARGET_COUNT],
             slot_state: [0.0; MATRIX_SLOTS],
@@ -562,8 +575,9 @@ impl VoiceMod {
 
     pub fn note_on(&mut self) {
         self.gate = true;
-        self.amp_env.trigger();
-        self.filt_env.trigger();
+        for e in self.amp_envs.iter_mut().chain(self.filt_envs.iter_mut()) {
+            e.trigger();
+        }
         for e in self.mod_envs.iter_mut() {
             e.trigger();
         }
@@ -571,8 +585,9 @@ impl VoiceMod {
 
     pub fn note_off(&mut self) {
         self.gate = false;
-        self.amp_env.release();
-        self.filt_env.release();
+        for e in self.amp_envs.iter_mut().chain(self.filt_envs.iter_mut()) {
+            e.release();
+        }
         for e in self.mod_envs.iter_mut() {
             e.release();
         }
@@ -580,40 +595,58 @@ impl VoiceMod {
 
     /// Advance this voice's envelopes by one block (per-sample steps
     /// internally, so segment shapes are block-size independent).
-    /// Amp/Filt envs read Layer 1's ADSR — the frozen VoiceMod carries
-    /// one pair per voice (see INTERFACES.md); Mod Envs read their own
-    /// params, Loop and Chaos included.
+    /// Each Layer's Amp/Filter pair reads that layer's own ADSR; Mod
+    /// Envs read their own params, Loop and Chaos included. Segment
+    /// times are mapped once per block, never per sample.
     pub fn advance_envs(&mut self, params: &[f32; NP], frames: usize, sample_rate: f32) {
         let sr = if sample_rate > 0.0 { sample_rate } else { 44100.0 };
         let inv_sr = 1.0 / sr;
-        let (aa, ad, asus, ar) = (
-            env_seconds(params[P_L1_AMP_ATTACK]),
-            env_seconds(params[P_L1_AMP_DECAY]),
-            params[P_L1_AMP_SUSTAIN],
-            env_seconds(params[P_L1_AMP_RELEASE]),
-        );
-        let (fa, fd, fs, fr) = (
-            env_seconds(params[P_L1_FENV_ATTACK]),
-            env_seconds(params[P_L1_FENV_DECAY]),
-            params[P_L1_FENV_SUSTAIN],
-            env_seconds(params[P_L1_FENV_RELEASE]),
-        );
+        let mut amp = [(0.0, 0.0, 0.0, 0.0); 4];
+        let mut filt = [(0.0, 0.0, 0.0, 0.0); 4];
+        for l in 0..4 {
+            let b = l * LAYER_STRIDE;
+            amp[l] = (
+                env_seconds(params[P_L1_AMP_ATTACK + b]),
+                env_seconds(params[P_L1_AMP_DECAY + b]),
+                params[P_L1_AMP_SUSTAIN + b],
+                env_seconds(params[P_L1_AMP_RELEASE + b]),
+            );
+            filt[l] = (
+                env_seconds(params[P_L1_FENV_ATTACK + b]),
+                env_seconds(params[P_L1_FENV_DECAY + b]),
+                params[P_L1_FENV_SUSTAIN + b],
+                env_seconds(params[P_L1_FENV_RELEASE + b]),
+            );
+        }
+        let mut menv = [(0.0, 0.0, 0.0, 0.0, 0.0); MOD_ENV_COUNT];
+        for i in 0..MOD_ENV_COUNT {
+            let b = P_MODENV_1_ATTACK + i * 7;
+            self.mod_envs[i].loop_mode = params[b + 4] as u8;
+            menv[i] = (
+                env_seconds(params[b]),
+                env_seconds(params[b + 1]),
+                params[b + 2],
+                env_seconds(params[b + 3]),
+                params[b + 5],
+            );
+        }
         for _ in 0..frames {
-            self.amp_env.process(aa, ad, asus, ar, 0.0, inv_sr);
-            self.filt_env.process(fa, fd, fs, fr, 0.0, inv_sr);
+            for l in 0..4 {
+                let (a, d, sus, r) = amp[l];
+                self.amp_envs[l].process(a, d, sus, r, 0.0, inv_sr);
+                let (a, d, sus, r) = filt[l];
+                self.filt_envs[l].process(a, d, sus, r, 0.0, inv_sr);
+            }
             for i in 0..MOD_ENV_COUNT {
-                let b = P_MODENV_1_ATTACK + i * 7;
-                self.mod_envs[i].loop_mode = params[b + 4] as u8;
-                self.mod_envs[i].process(
-                    env_seconds(params[b]),
-                    env_seconds(params[b + 1]),
-                    params[b + 2],
-                    env_seconds(params[b + 3]),
-                    params[b + 5],
-                    inv_sr,
-                );
+                let (a, d, sus, r, chaos) = menv[i];
+                self.mod_envs[i].process(a, d, sus, r, chaos, inv_sr);
             }
         }
+    }
+
+    /// Every layer's amp envelope has finished (voice retirement).
+    pub fn amp_idle(&self) -> bool {
+        self.amp_envs.iter().all(|e| e.is_idle())
     }
 }
 
@@ -626,6 +659,10 @@ impl Default for VoiceMod {
 /// Patch-shared modulation engine: LFO bank + matrix evaluation.
 pub struct ModEngine {
     pub lfos: [Lfo; LFO_COUNT],
+    /// PATCH STATE: all 24 matrix slots (see DEFAULT_MATRIX_SLOT)
+    pub matrix: [[f32; 5]; MATRIX_SLOTS],
+    /// PATCH STATE: all 6 LFO configurations (see DEFAULT_LFO_CFG)
+    pub lfo_cfg: [[f32; 6]; LFO_COUNT],
     /// source values for the current block, indexed by MOD_SOURCES
     pub sources: [f32; SOURCE_COUNT],
     // ---- external performance / engine inputs (fed by lib.rs) ----
@@ -655,6 +692,8 @@ impl ModEngine {
     pub fn new() -> ModEngine {
         ModEngine {
             lfos: [Lfo::new(), Lfo::new(), Lfo::new(), Lfo::new(), Lfo::new(), Lfo::new()],
+            matrix: [DEFAULT_MATRIX_SLOT; MATRIX_SLOTS],
+            lfo_cfg: [DEFAULT_LFO_CFG; LFO_COUNT],
             sources: [0.0; SOURCE_COUNT],
             bend: 0.0,
             mod_wheel: 0.0,
@@ -684,7 +723,8 @@ impl ModEngine {
         self.sample_rate = if sample_rate > 0.0 { sample_rate } else { 44100.0 };
         let s = &mut self.sources;
         for i in 0..LFO_COUNT {
-            s[i] = self.lfos[i].process_block(params, i, self.sample_rate, frames, bpm);
+            let cfg = self.lfo_cfg[i];
+            s[i] = self.lfos[i].process_block(&cfg, i, self.sample_rate, frames, bpm);
         }
         s[SRC_LFO_1_INV] = -s[0];
         s[SRC_LFO_2_INV] = -s[1];
@@ -706,8 +746,10 @@ impl ModEngine {
         // performance / global sources
         s[SRC_MOD_WHEEL] = self.mod_wheel.clamp(0.0, 1.0);
         s[SRC_AFTERTOUCH] = self.channel_pressure.clamp(0.0, 1.0);
-        s[SRC_ORB_X] = params[P_ORB_X].clamp(0.0, 1.0) * 2.0 - 1.0;
-        s[SRC_ORB_Y] = params[P_ORB_Y].clamp(0.0, 1.0) * 2.0 - 1.0;
+        // Orb Depth scales how far the cursor can push its sources
+        let depth = params[P_ORB_DEPTH].clamp(0.0, 1.0);
+        s[SRC_ORB_X] = (params[P_ORB_X].clamp(0.0, 1.0) * 2.0 - 1.0) * depth;
+        s[SRC_ORB_Y] = (params[P_ORB_Y].clamp(0.0, 1.0) * 2.0 - 1.0) * depth;
         for m in 0..6 {
             s[SRC_MACRO_1 + m] = params[P_MACRO_TONE + m].clamp(0.0, 1.0);
         }
@@ -745,8 +787,10 @@ impl ModEngine {
             let amt = params[P_MODENV_1_AMOUNT + i * 7].clamp(0.0, 1.0);
             src[SRC_MODENV_1 + i] = voice.mod_envs[i].value * amt;
         }
-        src[SRC_AMP_ENV] = voice.amp_env.value;
-        src[SRC_FILT_ENV] = voice.filt_env.value;
+        // the shared Amp/Filt Env sources carry Layer 1's pair; every
+        // layer's own pair still drives its own gain and filter
+        src[SRC_AMP_ENV] = voice.amp_envs[0].value;
+        src[SRC_FILT_ENV] = voice.filt_envs[0].value;
         src[SRC_VELOCITY] = voice.velocity;
         src[SRC_KEY_TRACK] = ((voice.note as f32 - 60.0) / 60.0).clamp(-1.0, 1.0);
         src[SRC_POLY_AT] = voice.poly_at.clamp(0.0, 1.0);
@@ -758,12 +802,12 @@ impl ModEngine {
         let block_ms = frames as f32 / self.sample_rate * 1000.0;
         let mut sums = [0.0f32; TARGET_COUNT];
         for slot in 0..MATRIX_SLOTS {
-            let b = P_MOD_01_SOURCE + slot * 5;
-            let src_idx = (params[b] as usize).min(SOURCE_COUNT - 1);
-            let tgt_idx = (params[b + 1] as usize).min(TARGET_COUNT - 1);
-            let amount = params[b + 2].clamp(0.0, 1.0);
-            let invert = params[b + 3] > 0.5;
-            let smooth = params[b + 4].clamp(0.0, 1.0);
+            let m = self.matrix[slot];
+            let src_idx = (m[0] as usize).min(SOURCE_COUNT - 1);
+            let tgt_idx = (m[1] as usize).min(TARGET_COUNT - 1);
+            let amount = m[2].clamp(0.0, 1.0);
+            let invert = m[3] > 0.5;
+            let smooth = m[4].clamp(0.0, 1.0);
             let raw = src[src_idx] * amount * if invert { -1.0 } else { 1.0 };
             let coeff = if smooth <= 0.001 || block_ms <= 0.0 {
                 1.0
@@ -791,24 +835,22 @@ mod tests {
 
     const SR: f32 = 44100.0;
 
-    /// DEFAULTS with every matrix slot neutralised (amount 0, smooth 0).
     fn cleared_params() -> [f32; NP] {
-        let mut p = DEFAULTS;
-        for s in 0..MATRIX_SLOTS {
-            let b = P_MOD_01_SOURCE + s * 5;
-            p[b + 2] = 0.0; // amount
-            p[b + 4] = 0.0; // smooth = instant
-        }
-        p
+        DEFAULTS
     }
 
-    fn set_slot(p: &mut [f32; NP], slot: usize, src: usize, tgt: usize, amt: f32, invert: bool) {
-        let b = P_MOD_01_SOURCE + slot * 5;
-        p[b] = src as f32;
-        p[b + 1] = tgt as f32;
-        p[b + 2] = amt;
-        p[b + 3] = if invert { 1.0 } else { 0.0 };
-        p[b + 4] = 0.0;
+    /// An engine with every stored matrix slot neutralised.
+    fn cleared_engine() -> ModEngine {
+        let mut e = ModEngine::new();
+        for m in e.matrix.iter_mut() {
+            m[2] = 0.0; // amount
+            m[4] = 0.0; // smooth = instant
+        }
+        e
+    }
+
+    fn set_slot(e: &mut ModEngine, slot: usize, src: usize, tgt: usize, amt: f32, invert: bool) {
+        e.matrix[slot] = [src as f32, tgt as f32, amt, if invert { 1.0 } else { 0.0 }, 0.0];
     }
 
     // ------------------------------------------------ envelopes
@@ -897,15 +939,8 @@ mod tests {
     }
 
     // ------------------------------------------------ LFOs
-    fn lfo_params(shape: usize, rate_p: f32, sync: usize) -> [f32; NP] {
-        let mut p = DEFAULTS;
-        p[P_LFO_1_SHAPE] = shape as f32;
-        p[P_LFO_1_RATE] = rate_p;
-        p[P_LFO_1_RATE_SYNC] = sync as f32;
-        p[P_LFO_1_DELAY] = 0.0;
-        p[P_LFO_1_FADE] = 0.0;
-        p[P_LFO_1_AMOUNT] = 1.0;
-        p
+    fn lfo_params(shape: usize, rate_p: f32, sync: usize) -> [f32; 6] {
+        [shape as f32, rate_p, sync as f32, 0.0, 0.0, 1.0]
     }
 
     #[test]
@@ -970,8 +1005,8 @@ mod tests {
     #[test]
     fn lfo_delay_then_fade() {
         let mut p = lfo_params(0, 0.5, 0);
-        p[P_LFO_1_DELAY] = 0.5; // 0.25 * 2000 = 500 ms
-        p[P_LFO_1_FADE] = 0.5; // 500 ms fade
+        p[3] = 0.5; // 0.25 * 2000 = 500 ms
+        p[4] = 0.5; // 500 ms fade
         let mut l = Lfo::new();
         for _ in 0..40 {
             let v = l.process_block(&p, 0, SR, 441, 0.0); // 400 ms: still in delay
@@ -1006,30 +1041,30 @@ mod tests {
     // ------------------------------------------------ matrix
     #[test]
     fn matrix_constant_source_scaling_and_polarity() {
-        let mut eng = ModEngine::new();
+        let mut eng = cleared_engine();
         eng.process_block(&cleared_params(), SR, 128, 0.0);
         assert_eq!(eng.sources[SRC_CONSTANT], 1.0);
 
         // Constant (1.0) × amount 0.5 → +0.5 on L1 Cutoff 1 (target 0)
         let mut p = cleared_params();
-        set_slot(&mut p, 0, SRC_CONSTANT, 0, 0.5, false);
+        set_slot(&mut eng, 0, SRC_CONSTANT, 0, 0.5, false);
         let mut v = VoiceMod::new();
         eng.apply_matrix(&p, &mut v, 128);
         assert!((v.offsets[0] - 0.5).abs() < 1e-6, "offset {}", v.offsets[0]);
         assert!(v.offsets[1..].iter().all(|o| *o == 0.0), "no other target moves");
 
         // invert flips polarity exactly
-        set_slot(&mut p, 0, SRC_CONSTANT, 0, 0.5, true);
+        set_slot(&mut eng, 0, SRC_CONSTANT, 0, 0.5, true);
         let mut v2 = VoiceMod::new();
         eng.apply_matrix(&p, &mut v2, 128);
         assert!((v2.offsets[0] + 0.5).abs() < 1e-6, "inverted {}", v2.offsets[0]);
 
         // amount 0 silences the slot; amount 1 is full scale
-        set_slot(&mut p, 0, SRC_CONSTANT, 0, 0.0, false);
+        set_slot(&mut eng, 0, SRC_CONSTANT, 0, 0.0, false);
         let mut v3 = VoiceMod::new();
         eng.apply_matrix(&p, &mut v3, 128);
         assert_eq!(v3.offsets[0], 0.0);
-        set_slot(&mut p, 0, SRC_CONSTANT, 0, 1.0, false);
+        set_slot(&mut eng, 0, SRC_CONSTANT, 0, 1.0, false);
         let mut v4 = VoiceMod::new();
         eng.apply_matrix(&p, &mut v4, 128);
         assert_eq!(v4.offsets[0], 1.0);
@@ -1037,13 +1072,13 @@ mod tests {
 
     #[test]
     fn matrix_sums_slots_and_keeps_targets_independent() {
-        let mut eng = ModEngine::new();
+        let mut eng = cleared_engine();
         let mut p = cleared_params();
         eng.process_block(&p, SR, 128, 0.0); // evaluates the Constant source
         // two slots onto target 0 (0.3 + 0.4), one onto target 21 (L2 Cutoff 2)
-        set_slot(&mut p, 0, SRC_CONSTANT, 0, 0.3, false);
-        set_slot(&mut p, 1, SRC_CONSTANT, 0, 0.4, false);
-        set_slot(&mut p, 2, SRC_CONSTANT, 21, 0.25, false);
+        set_slot(&mut eng, 0, SRC_CONSTANT, 0, 0.3, false);
+        set_slot(&mut eng, 1, SRC_CONSTANT, 0, 0.4, false);
+        set_slot(&mut eng, 2, SRC_CONSTANT, 21, 0.25, false);
         let mut v = VoiceMod::new();
         eng.apply_matrix(&p, &mut v, 128);
         assert!((v.offsets[0] - 0.7).abs() < 1e-6, "summed {}", v.offsets[0]);
@@ -1068,12 +1103,11 @@ mod tests {
 
     #[test]
     fn matrix_smoothing_lags_then_settles() {
-        let mut eng = ModEngine::new();
+        let mut eng = cleared_engine();
         let mut p = cleared_params();
         eng.process_block(&p, SR, 128, 0.0); // evaluates the Constant source
-        set_slot(&mut p, 0, SRC_CONSTANT, 0, 1.0, false);
-        let b = P_MOD_01_SOURCE;
-        p[b + 4] = 1.0; // smooth max: τ = 250 ms
+        set_slot(&mut eng, 0, SRC_CONSTANT, 0, 1.0, false);
+        eng.matrix[0][4] = 1.0; // smooth max: τ = 250 ms
         let mut v = VoiceMod::new();
         eng.apply_matrix(&p, &mut v, 128);
         assert!(v.offsets[0] > 0.0 && v.offsets[0] < 0.05, "first block lags: {}", v.offsets[0]);
@@ -1085,7 +1119,7 @@ mod tests {
 
     #[test]
     fn pitch_bend_source_tracks_the_wired_bend_value() {
-        let mut eng = ModEngine::new();
+        let mut eng = cleared_engine();
         let p = cleared_params();
         for bend in [-1.0f32, -0.5, 0.0, 0.25, 1.0] {
             eng.bend = bend;
@@ -1096,7 +1130,7 @@ mod tests {
         eng.bend = 0.8;
         eng.process_block(&p, SR, 128, 0.0);
         let mut p2 = cleared_params();
-        set_slot(&mut p2, 0, SRC_PITCH_BEND, 5, 0.5, false);
+        set_slot(&mut eng, 0, SRC_PITCH_BEND, 5, 0.5, false);
         let mut v = VoiceMod::new();
         eng.apply_matrix(&p2, &mut v, 128);
         assert!((v.offsets[5] - 0.4).abs() < 1e-6, "bend offset {}", v.offsets[5]);
@@ -1104,7 +1138,7 @@ mod tests {
         // …and negative bend with invert goes positive
         eng.bend = -0.8;
         eng.process_block(&p, SR, 128, 0.0);
-        set_slot(&mut p2, 0, SRC_PITCH_BEND, 5, 0.5, true);
+        set_slot(&mut eng, 0, SRC_PITCH_BEND, 5, 0.5, true);
         let mut v2 = VoiceMod::new();
         eng.apply_matrix(&p2, &mut v2, 128);
         assert!((v2.offsets[5] - 0.4).abs() < 1e-6, "inverted bend {}", v2.offsets[5]);
@@ -1112,12 +1146,12 @@ mod tests {
 
     #[test]
     fn per_voice_sources_velocity_keytrack_gate_random() {
-        let eng = ModEngine::new();
+        let mut eng = cleared_engine();
         let mut p = cleared_params();
-        set_slot(&mut p, 0, SRC_VELOCITY, 0, 1.0, false);
-        set_slot(&mut p, 1, SRC_KEY_TRACK, 1, 1.0, false);
-        set_slot(&mut p, 2, SRC_NOTE_GATE, 2, 1.0, false);
-        set_slot(&mut p, 3, SRC_RANDOM, 3, 1.0, false);
+        set_slot(&mut eng, 0, SRC_VELOCITY, 0, 1.0, false);
+        set_slot(&mut eng, 1, SRC_KEY_TRACK, 1, 1.0, false);
+        set_slot(&mut eng, 2, SRC_NOTE_GATE, 2, 1.0, false);
+        set_slot(&mut eng, 3, SRC_RANDOM, 3, 1.0, false);
         let mut v = VoiceMod::new();
         v.note_on_ctx(72, 0.5, 3); // note 72, vel 0.5
         eng.apply_matrix(&p, &mut v, 128);
@@ -1138,19 +1172,19 @@ mod tests {
     #[test]
     fn mod_env_and_lfo_sources_reach_the_matrix() {
         // Mod Env 1 → target, with fast env params and full Amount
+        let mut eng = cleared_engine();
         let mut p = cleared_params();
         p[P_MODENV_1_ATTACK] = 0.0; // 1 ms
         p[P_MODENV_1_DECAY] = 0.0;
         p[P_MODENV_1_SUSTAIN] = 1.0;
         p[P_MODENV_1_AMOUNT] = 1.0;
-        set_slot(&mut p, 0, SRC_MODENV_1, 0, 1.0, false);
+        set_slot(&mut eng, 0, SRC_MODENV_1, 0, 1.0, false);
         // LFO 1 (sine, amount 1, no delay/fade) → target 1; inverted LFO → target 2
-        p[P_LFO_1_DELAY] = 0.0;
-        p[P_LFO_1_FADE] = 0.0;
-        p[P_LFO_1_AMOUNT] = 1.0;
-        set_slot(&mut p, 1, SRC_LFO_1, 1, 1.0, false);
-        set_slot(&mut p, 2, SRC_LFO_1_INV, 2, 1.0, false);
-        let mut eng = ModEngine::new();
+        eng.lfo_cfg[0][3] = 0.0;
+        eng.lfo_cfg[0][4] = 0.0;
+        eng.lfo_cfg[0][5] = 1.0;
+        set_slot(&mut eng, 1, SRC_LFO_1, 1, 1.0, false);
+        set_slot(&mut eng, 2, SRC_LFO_1_INV, 2, 1.0, false);
         eng.process_block(&p, SR, 128, 0.0);
         let mut v = VoiceMod::new();
         v.note_on();
@@ -1166,9 +1200,10 @@ mod tests {
 
     #[test]
     fn global_sources_orb_macros_wheel_constant() {
-        let mut eng = ModEngine::new();
+        let mut eng = cleared_engine();
         eng.mod_wheel = 0.7;
         let mut p = cleared_params();
+        p[P_ORB_DEPTH] = 1.0;
         p[P_ORB_X] = 1.0; // bipolar +1
         p[P_ORB_Y] = 0.0; // bipolar −1
         p[P_MACRO_TONE] = 0.3; // Macro 1
@@ -1180,7 +1215,7 @@ mod tests {
         assert!((eng.sources[SRC_MACRO_1 + 5] - 0.9).abs() < 1e-6);
         assert!((eng.sources[SRC_MOD_WHEEL] - 0.7).abs() < 1e-6);
         // macro source routed through the matrix (Adaptive Globals as sources)
-        set_slot(&mut p, 0, SRC_MACRO_1, 0, 1.0, false);
+        set_slot(&mut eng, 0, SRC_MACRO_1, 0, 1.0, false);
         let mut v = VoiceMod::new();
         eng.apply_matrix(&p, &mut v, 128);
         assert!((v.offsets[0] - 0.3).abs() < 1e-6, "macro → cutoff {}", v.offsets[0]);
@@ -1188,12 +1223,12 @@ mod tests {
 
     #[test]
     fn amp_env_source_follows_the_voice_envelope() {
+        let mut eng = cleared_engine();
         let mut p = cleared_params();
         p[P_L1_AMP_ATTACK] = 0.0; // 1 ms
         p[P_L1_AMP_DECAY] = 0.0;
         p[P_L1_AMP_SUSTAIN] = 0.8;
-        set_slot(&mut p, 0, SRC_AMP_ENV, 6, 1.0, false); // → L1 Level target
-        let eng = ModEngine::new();
+        set_slot(&mut eng, 0, SRC_AMP_ENV, 6, 1.0, false); // → L1 Level target
         let mut v = VoiceMod::new();
         v.note_on();
         for _ in 0..20 {
@@ -1205,6 +1240,6 @@ mod tests {
             eng.apply_matrix(&p, &mut v, 128);
         }
         assert!(v.offsets[6] < 0.05, "amp env released {}", v.offsets[6]);
-        assert!(v.amp_env.is_idle());
+        assert!(v.amp_envs[0].is_idle());
     }
 }

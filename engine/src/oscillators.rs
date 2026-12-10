@@ -506,7 +506,7 @@ pub fn fm_ratio(p: f32) -> f32 {
 /// Bend Up/Down offset in semitones for a normalised bend value
 /// (-1..+1), applied to `ctx.bend` in `render`.
 pub fn bend_offset(params: &[f32; NP], layer: usize, bend: f32) -> f32 {
-    let base = layer * 67;
+    let base = layer * 66;
     if bend >= 0.0 {
         bend * params[crate::params_gen::P_L1_BEND_UP + base]
     } else {
@@ -658,13 +658,13 @@ impl LayerOsc {
 
     /// The layer's oscillator mode under the current params.
     pub fn mode(params: &[f32; NP], layer: usize) -> OscMode {
-        OscMode::from_index(params[crate::params_gen::P_L1_OSC_MODE + layer * 67] as usize)
+        OscMode::from_index(params[crate::params_gen::P_L1_OSC_MODE + layer * 66] as usize)
     }
 
     /// True when this layer contributes granular voices to the pool
     /// (Osc Mode == Granular, or Sample mode with Granular On).
     pub fn layer_is_granular(params: &[f32; NP], layer: usize) -> bool {
-        let base = layer * 67;
+        let base = layer * 66;
         let mode = Self::mode(params, layer);
         mode == OscMode::Granular
             || (mode == OscMode::Sample
@@ -700,7 +700,7 @@ impl LayerOsc {
         out: &mut [f32],
     ) {
         use crate::params_gen::*;
-        let base = layer * 67;
+        let base = layer * 66;
         let g = |c: usize| params[c + base];
         let sr = ctx.sample_rate.max(1.0);
         let n = out.len();
@@ -796,7 +796,10 @@ impl LayerOsc {
         }
 
         // ---- harmonia plan (per block) ----
-        let harm_on = g(P_L1_HARMONIA_ON) > 0.5;
+        // Package A: no Harmonia On switch — any level above zero is on,
+        // all levels at zero is exactly the old off (and the default).
+        let harm_on = [P_L1_HARM_1_LEVEL, P_L1_HARM_2_LEVEL, P_L1_HARM_3_LEVEL, P_L1_HARM_4_LEVEL]
+            .iter().any(|&i| g(i) > 0.0);
         let mut harm_ratio = [1.0f64; HARMONIA_OSCS];
         let mut harm_level = [0.0f32; HARMONIA_OSCS];
         if harm_on {
@@ -1027,7 +1030,7 @@ impl LayerOsc {
         hz: f64,
     ) {
         use crate::params_gen::*;
-        let base = layer * 67;
+        let base = layer * 66;
         let g = |c: usize| params[c + base];
         let sr = ctx.sample_rate.max(1.0);
         let grant = ctx.grain_grant.min(MAX_GRAINS as u32);
@@ -1251,7 +1254,7 @@ mod tests {
     fn test_params() -> [f32; NP] {
         let mut p = DEFAULTS;
         for l in 0..4 {
-            let b = l * 67;
+            let b = l * 66;
             p[P_L1_COARSE_TUNE + b] = 0.0;
             p[P_L1_GLIDE_TIME + b] = 0.0;
             p[P_L1_OSC_LEVEL + b] = 1.0;
@@ -1602,7 +1605,6 @@ mod tests {
         clear_bank();
         let mut p = test_params();
         p[P_L1_OSC_MODE] = 3.0; // Synth (pure sine carrier)
-        p[P_L1_HARMONIA_ON] = 1.0;
         p[P_L1_HARM_1_INTERVAL] = 12.0;
         p[P_L1_HARM_1_LEVEL] = 0.8;
         p[P_L1_HARM_2_LEVEL] = 0.0;
@@ -1614,8 +1616,8 @@ mod tests {
         let f0 = goertzel(&out, 44100.0, midi_hz(60.0));
         let f1 = goertzel(&out, 44100.0, midi_hz(72.0));
         assert!(f1 > 0.3 * f0, "harmonia octave weak: {} vs {}", f1, f0);
-        // control: harmonia off → no octave energy
-        p[P_L1_HARMONIA_ON] = 0.0;
+        // control: levels at zero = off (Package A) → no octave energy
+        p[P_L1_HARM_1_LEVEL] = 0.0;
         let mut osc2 = LayerOsc::new(37);
         osc2.reset(60);
         let plain = render_blocks(&mut osc2, &p, &ctx(60, 0.9, 0), 128, 128);

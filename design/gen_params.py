@@ -3,8 +3,18 @@
 
 This is a faithful port of the Phase 0 spike enumeration in
 ~/workspace/omnisphere-study/spikes/tetra_surface.c (build_surface()).
-Indices are FROZEN exactly as enumerated there: do not reorder, insert or
-remove parameters without a new surface A/B (PHASE0.md §4).
+PACKAGE A (Wallace, Dec 10, 2026: "Do package A, 467 parameters"):
+nothing had shipped, so indices were re-laid cleanly once — 600
+- mod-matrix editor 114 (120 -> 6; all 24 slots are patch state)
+- LFO editor 29 (36 -> 7; all 6 LFOs are patch state)
+- free 8 (Harmonia On x4, Filter Power x4) = 449, + 18 lean
+integration (View 1, Browser Directory 1, triggers 4, browser rows
+12) = 467 exactly. See PACKAGE-A.md. Indices are FROZEN from here:
+do not reorder, insert or remove parameters without a new surface
+A/B (PHASE0.md §4). Parameters are not patch data: the matrix slots
+and LFO configurations live in the patch state (QDRA1 matrix/lfo
+sections) and are edited one at a time through the editor params,
+the same pattern the arp steps and stack patches already used.
 
 Phase 0 Spike 3 design rules baked in:
   - units live in labels only; no unit-baked display strings;
@@ -33,13 +43,13 @@ FLOAT, INT, NAME = "float", "int", "name"
 P = []  # (name, kind, steps, offset, unit_label, names, default_normalised)
 
 
-def add(name, kind, steps=0, offset=0, label="", names=None, defn=0.0):
+def add(name, kind, steps=0, offset=0, label="", names=None, defn=0.0, flags=None):
     P.append(dict(name=name, kind=kind, steps=steps, offset=offset,
-                  label=label, names=names, defn=defn))
+                  label=label, names=names, defn=defn, flags=flags or {}))
 
 
-def addf(n, lab="", defn=0.5):
-    add(n, FLOAT, label=lab, defn=defn)
+def addf(n, lab="", defn=0.5, flags=None):
+    add(n, FLOAT, label=lab, defn=defn, flags=flags)
 
 
 def addi(n, steps, off, defn=None):
@@ -50,8 +60,8 @@ def addi(n, steps, off, defn=None):
     add(n, INT, steps=steps, offset=off, defn=defn)
 
 
-def addn(n, steps, names, defn=0.0):
-    add(n, NAME, steps=steps, names=names, defn=defn)
+def addn(n, steps, names, defn=0.0, flags=None):
+    add(n, NAME, steps=steps, names=names, defn=defn, flags=flags)
 
 
 # ---- name lists (identical to tetra_surface.c) ----
@@ -78,6 +88,11 @@ categories = ["Pads Atmos", "Textures", "Arps Seq", "Synth Brass Str", "Acoustic
               "Drums Perc", "SFX Design", "User"]
 patchTypes = ["Init", "Designed", "Mutant", "Stack", "Split", "Arp", "Texture", "User"]
 loopModes = ["Off", "Loop", "Ping Pong"]
+# the approved Omnisphere 2 page set (Dec 10, 2026); View is the real
+# page state the face binds to (engine stores it, state round-trips it)
+views = ["Main", "Main Globals", "Browse", "Layer A", "Layer B", "Layer C",
+         "Layer D", "Zoom", "Mod", "Orb", "Quad", "Arp", "Stack Live",
+         "FX", "Mixer"]
 onOff = ["Off", "On"]
 
 # generated big lists, filled exactly as the spike fills them
@@ -154,17 +169,18 @@ def build_surface():
         addf("L%d Unison Detune" % l, "ct")
         addf("L%d Unison Mix" % l, "%")
         addf("L%d Phase Scatter" % l, "%")
-        # harmonia (13)
-        addn("L%d Harmonia On" % l, 2, onOff)
+        # harmonia (12; Package A dropped Harmonia On — levels at zero
+        # ARE off, so the levels now default to 0 and the Init patch is
+        # unchanged by the removal)
         for hh in range(1, 5):
             addi("L%d Harm %d Interval" % (l, hh), 49, -24, defn=0.0)  # ±24 st, centred: default 0 (unison)
-            addf("L%d Harm %d Level" % (l, hh), "%")
+            addf("L%d Harm %d Level" % (l, hh), "%", defn=0.0)
             addf("L%d Harm %d Detune" % (l, hh), "ct")
         # glide (4)
         addf("L%d Glide Time" % l, "ms")
         addn("L%d Glide Curve" % l, 5, glideCurves)
-        addi("L%d Bend Up" % l, 13, 0)
-        addi("L%d Bend Down" % l, 13, 0)
+        addi("L%d Bend Up" % l, 13, 0, defn=2.0)    # musical default: a whole tone
+        addi("L%d Bend Down" % l, 13, 0, defn=2.0)  # (was 0: bend wired but range-less)
         # filters (11)
         addn("L%d F1 Type" % l, 18, filterTypes)
         addf("L%d F1 Cutoff" % l, "Hz", defn=0.8)
@@ -204,21 +220,23 @@ def build_surface():
         addn("ModEnv %d Loop" % e, 3, loopModes)
         addf("ModEnv %d Chaos" % e, "%")
         addf("ModEnv %d Amount" % e, "%")
-    # LFOs (36)
-    for f in range(1, 7):
-        addn("LFO %d Shape" % f, 8, lfoShapes)
-        addf("LFO %d Rate" % f, "Hz")
-        addn("LFO %d Rate Sync" % f, 13, syncRates)
-        addf("LFO %d Delay" % f, "ms")
-        addf("LFO %d Fade" % f, "ms")
-        addf("LFO %d Amount" % f, "%")
-    # matrix (120)
-    for s in range(1, 25):
-        addn("Mod %02d Source" % s, 40, srcModPtr)
-        addn("Mod %02d Target" % s, 150, tgtPtr)
-        addf("Mod %02d Amount" % s, "%")
-        addn("Mod %02d Invert" % s, 2, onOff)
-        addf("Mod %02d Smooth" % s, "ms")
+    # LFO editor (7; Package A: all 6 LFO configurations are patch
+    # state, edited one at a time — 36 -> 7, no LFO lost)
+    addi("LFO Select", 6, 1)
+    addn("LFO Shape", 8, lfoShapes)
+    addf("LFO Rate", "Hz")
+    addn("LFO Rate Sync", 13, syncRates)
+    addf("LFO Delay", "ms")
+    addf("LFO Fade", "ms")
+    addf("LFO Amount", "%")
+    # mod matrix editor (6; Package A: all 24 slots are patch state,
+    # edited one at a time — 120 -> 6, no slot lost)
+    addi("Mod Select", 24, 1)
+    addn("Mod Source", 40, srcModPtr)
+    addn("Mod Target", 150, tgtPtr)
+    addf("Mod Amount", "%")
+    addn("Mod Invert", 2, onOff)
+    addf("Mod Smooth", "ms")
     # orb (6)
     addf("Orb X")
     addf("Orb Y")
@@ -239,7 +257,7 @@ def build_surface():
     addi("Arp Step Select", 32, 1)
     addf("Arp Step Vel", "%")
     addf("Arp Step Len", "%")
-    addi("Arp Step Transpose", 25, -12)
+    addi("Arp Step Transpose", 25, -12, defn=0.0)  # centred: 0, not the -12 minimum
     addn("Arp Step Tie", 2, onOff)
     # FX rack (36)
     for s in range(1, 7):
@@ -261,9 +279,9 @@ def build_surface():
         addf("Stack %d Level" % s, "%")
         addf("Stack %d Pan" % s)
         addi("Stack %d Key Lo" % s, 128, 0)
-        addi("Stack %d Key Hi" % s, 128, 0)
+        addi("Stack %d Key Hi" % s, 128, 0, defn=127.0)  # full range, not 0-0
         addi("Stack %d Vel Lo" % s, 128, 0)
-        addi("Stack %d Vel Hi" % s, 128, 0)
+        addi("Stack %d Vel Hi" % s, 128, 0, defn=127.0)
         addf("Stack %d Fade" % s)
     addi("Stack Slot Select", 4, 1)
     addi("Stack Patch Step", 3, -1)
@@ -277,8 +295,8 @@ def build_surface():
     addf("Master Volume", "%")
     addf("Master Cutoff", "Hz", defn=1.0)
     addf("Master Res", "%", defn=0.0)
-    # ---- APPEND-ONLY Dec 10, 2026: Omnisphere 2 velocity + filter zoom
-    # (indices 566..=599; 0..=565 untouched). Wallace: "1:1 velocity
+    # ---- Omnisphere 2 velocity + filter zoom (Dec 10, 2026; originally
+    # appended 566..=599, re-laid by Package A). Wallace: "1:1 velocity
     # curves and low pass high pass". Spec: ominous-velocity-filter-spec.
     addn("VCurve Preset", 5, vcurves)
     addf("VCurve Point X")
@@ -290,10 +308,32 @@ def build_surface():
         addf("L%d Filt Vel Amt" % l, "%")
         addf("L%d Filter Spread" % l)  # centre = none, ends = +-1 octave L/R
         addf("L%d Filter Gain" % l, "%")  # 0 = mute, 0.5 = unity, 1 = +9.54 dB
-        addn("L%d Filter Power" % l, 2, onOff, defn=1.0)
+        # Package A dropped the overall Filter Power: F1/F2 Power remain
+        # (both off = gain only, the same sound the master switch made)
         addn("L%d F1 Power" % l, 2, onOff, defn=1.0)
         addn("L%d F2 Power" % l, 2, onOff, defn=1.0)
         addn("L%d Key Invert" % l, 2, onOff)
+    # ---- Package A lean integration (+18 -> 467 exactly)
+    addn("View", len(views), views)
+    # the browser directory: which page of 12 the browser rows show
+    # (1200 patches / 12 rows = 100 directories, 1-based). Setting it
+    # re-windows the rows without loading; loading a patch moves it to
+    # that patch's directory. Category filtering rides the library
+    # metadata when it lands; no category is invented here.
+    addi("Browser Directory", 100, 1)
+    # momentary triggers: act only on ON, self-reset in the engine (and
+    # the wrapper springs momentary params back); OFF is a no-op.
+    addn("Mutate", 2, onOff, flags={"momentary": True})
+    addn("Clear", 2, onOff, flags={"momentary": True})       # Orb clear: cursor to centre
+    addn("Prev Patch", 2, onOff, flags={"momentary": True})
+    addn("Next Patch", 2, onOff, flags={"momentary": True})
+    # browser rows: 12 string-display slots driven by the patch list
+    # itself (get_param returns the row's patch name, "<key>_on" the
+    # selection highlight; tapping a row ON loads that patch). String
+    # display, NOT 12 more 1200-option lists: the stepped surface keeps
+    # Now Patch as its single 1200-step exceedance.
+    for r in range(1, 13):
+        addf("Browser Row %d" % r, defn=0.0, flags={"display": "string"})
 
 
 # ---- module ownership (interface freeze; see design/INTERFACES.md) ----
@@ -333,7 +373,7 @@ def real_default(p):
 
 def main():
     build_surface()
-    assert len(P) == 600, "surface must be 600 params (566 frozen + 34 appended), got %d" % len(P)
+    assert len(P) == 467, "Package A surface must be exactly 467 params (600 -114 -29 -8 +18), got %d" % len(P)
     keys = [key_of(p["name"]) for p in P]
     assert len(set(keys)) == len(keys), "key collision"
     for p, k in zip(P, keys):
@@ -356,10 +396,14 @@ def main():
                  "display": "int"}
         else:
             d = {"key": p["key"], "name": p["name"], "options": p["names"], "default": int(real_default(p))}
+        d.update(p["flags"])
         params.append(d)
     with open(os.path.join(ROOT, "vst", "params.json"), "w") as f:
         json.dump({"name": "Ominous", "params": params}, f, indent=1)
         f.write("\n")
+
+    with open(os.path.join(ROOT, "vst", "params.lock"), "w") as f:
+        f.write("\n".join(keys) + "\n")
 
     # ---- vst/presets.json: 1200 programs, one per library slot ----
     now_patch_idx = keys.index("now_patch")
@@ -392,9 +436,9 @@ def main():
         return '"%s"' % s.replace("\\", "\\\\").replace('"', '\\"')
 
     out = []
-    out.append("// GENERATED by design/gen_params.py from the frozen Phase 0")
-    out.append("// spike enumeration (tetra_surface.c). Do not edit by hand;")
-    out.append("// indices are frozen — see design/gen_params.py and PHASE0.md §4.")
+    out.append("// GENERATED by design/gen_params.py (Package A, 467 params,")
+    out.append("// Dec 10 2026). Do not edit by hand; indices are frozen from")
+    out.append("// here — see design/gen_params.py, PACKAGE-A.md and PHASE0.md §4.")
     out.append("#![allow(clippy::all)]")
     out.append("")
     out.append("pub const NP: usize = %d;" % len(P))

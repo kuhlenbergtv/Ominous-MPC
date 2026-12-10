@@ -22,18 +22,18 @@
 //! FROZEN DSP RULE: coefficients refresh PER BLOCK; per sample only a
 //! one-pole interpolation toward the block target (cutoff smoothing).
 //!
-//! Seams, named: filter/amp envelopes are modulation-branch work;
-//! lib.rs passes the voice's `filt_env.value` (0 on main today) and
-//! applies amp velocity depth as layer gain. Matrix cutoff offsets and
-//! pre/post-amplifier land with that integration; no dead parameter
-//! was appended for them.
+//! Integration (Package A): lib.rs passes each layer's real filter
+//! envelope value and the voice's matrix-modulated params, so matrix
+//! cutoff/resonance/env-amount offsets land here directly; the amp
+//! envelope and velocity depth are layer gain in lib.rs. No
+//! pre/post-amplifier parameter exists, so none is dead.
 
 use crate::params_gen::*;
 
 pub const FILTER_MODEL_COUNT: usize = 18;
 pub const FLAT_VELOCITY: f32 = 100.0;
-const LAYER_STRIDE: usize = 67;
-const APPEND_STRIDE: usize = 7;
+const LAYER_STRIDE: usize = 66; // Package A: Harmonia On dropped
+const APPEND_STRIDE: usize = 6; // Package A: overall Filter Power dropped
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum Routing {
@@ -366,7 +366,6 @@ pub struct DualFilter {
     pub model2: usize,
     pub routing: Routing,
     units: [[Unit; 2]; 2],
-    power: bool,
     on: [bool; 2],
     mix: f32,
     gain: f32,
@@ -380,7 +379,6 @@ impl DualFilter {
             model2: 0,
             routing: Routing::Series,
             units: [[Unit::new(), Unit::new()], [Unit::new(), Unit::new()]],
-            power: true,
             on: [true, true],
             mix: 0.5,
             gain: 1.0,
@@ -394,7 +392,7 @@ impl DualFilter {
     pub fn prepare_voice(&mut self, params: &[f32; NP], layer: usize, sr: f32, note: u8, curved: f32, env: f32) {
         let b = layer * LAYER_STRIDE;
         let a = P_L1_FILT_VEL_AMT + layer * APPEND_STRIDE;
-        let key = key_octaves(params[P_L1_F1_KEY_TRACK + b], note, params[a + 6] > 0.5);
+        let key = key_octaves(params[P_L1_F1_KEY_TRACK + b], note, params[a + 5] > 0.5);
         let env_oct = (params[P_L1_F1_ENV_AMT + b] - 0.5) * 12.0 * env.clamp(0.0, 1.0) * env_depth(params[a], curved);
         let spread = (params[a + 1] - 0.5) * 2.0;
         self.mono = spread == 0.0; // identical channels run once
@@ -403,8 +401,8 @@ impl DualFilter {
         self.routing = Routing::from_index(params[P_L1_FILTER_ROUTING + b].round().max(0.0) as usize);
         self.mix = params[P_L1_FILTER_MIX + b].clamp(0.0, 1.0);
         self.gain = filter_gain(params[a + 2]);
-        self.power = params[a + 3] > 0.5;
-        self.on = [params[a + 4] > 0.5, params[a + 5] > 0.5];
+        // F1/F2 Power only (Package A); both off = gain only, below.
+        self.on = [params[a + 3] > 0.5, params[a + 4] > 0.5];
         let sat = params[P_L1_FILTER_SATURATE + b];
         let bases = [cutoff_hz(params[P_L1_F1_CUTOFF + b]), cutoff_hz(params[P_L1_F2_CUTOFF + b])];
         let ress = [params[P_L1_F1_RES + b], params[P_L1_F2_RES + b]];
@@ -434,7 +432,7 @@ impl DualFilter {
     }
 
     fn channel(&mut self, ch: usize, x: f32) -> f32 {
-        if !self.power || (!self.on[0] && !self.on[1]) {
+        if !self.on[0] && !self.on[1] {
             return x * self.gain;
         }
         let y = match (self.on[0], self.on[1], self.routing) {
@@ -732,8 +730,8 @@ mod tests {
         assert!((db(filter_gain(1.0)) - 9.54).abs() < 0.01);
 
         let mut p = DEFAULTS;
-        p[P_L1_FILT_VEL_AMT + 4] = 0.0;
-        p[P_L1_FILT_VEL_AMT + 5] = 0.0;
+        p[P_L1_F1_POWER] = 0.0;
+        p[P_L1_F2_POWER] = 0.0;
         p[P_L1_FILT_VEL_AMT + 2] = 0.75;
         let mut d = DualFilter::new();
         d.prepare_voice(&p, 0, SR, 60, 1.0, 0.0);
@@ -764,7 +762,7 @@ mod tests {
             p[P_L1_F1_RES] = 0.0;
             p[P_L1_F1_KEY_TRACK] = 1.0;
             p[P_L1_FILTER_ROUTING] = 2.0;
-            p[P_L1_FILT_VEL_AMT + 6] = invert;
+            p[P_L1_KEY_INVERT] = invert;
             let mut d = DualFilter::new();
             d.prepare_voice(&p, 0, SR, note, 1.0, 0.0);
             db(mag(|x| d.process(x), 1744.0, 8192))

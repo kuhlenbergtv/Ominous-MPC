@@ -49,7 +49,7 @@
 //! the whole timbral latitude: levels, tuning, envelopes, matrix, FX,
 //! arp and stack params are structure and never move.
 
-use crate::params_gen::{NP, RANGES};
+use crate::params_gen::{NP, P_L1_F1_CUTOFF, P_L1_F1_RES, P_L1_SOUNDSOURCE, P_L1_TIMBRE_SHIFT, P_L1_WAVETABLE, P_L1_WT_POSITION, P_MASTER_CUTOFF, RANGES};
 
 /// Wavetable tag cycle (index % 16), from the frozen display names.
 pub const WT_TAGS: [&str; 16] = [
@@ -69,15 +69,15 @@ pub const SWAP_PROB: f32 = 0.5;
 pub const NUDGE_PROB: f32 = 0.7;
 
 const LAYERS: usize = 4;
-const LAYER_STRIDE: usize = 67;
-// per-layer offsets within a layer block
-const O_WAVETABLE: usize = 1;
-const O_WT_POSITION: usize = 2;
-const O_SOUNDSOURCE: usize = 3;
-const O_TIMBRE_SHIFT: usize = 18;
-const O_F1_CUTOFF: usize = 42;
-const O_F1_RES: usize = 43;
-const P_MASTER_CUTOFF: usize = 564;
+const LAYER_STRIDE: usize = 66; // Package A: Harmonia On dropped
+// per-layer offsets within a layer block, from the generated surface
+// (never hand-copied numbers: Package A re-laid the indices once)
+const O_WAVETABLE: usize = P_L1_WAVETABLE;
+const O_WT_POSITION: usize = P_L1_WT_POSITION;
+const O_SOUNDSOURCE: usize = P_L1_SOUNDSOURCE;
+const O_TIMBRE_SHIFT: usize = P_L1_TIMBRE_SHIFT;
+const O_F1_CUTOFF: usize = P_L1_F1_CUTOFF;
+const O_F1_RES: usize = P_L1_F1_RES;
 
 /// Deterministic RNG for mutation (splitmix64).
 pub struct MutRng {

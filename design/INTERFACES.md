@@ -1,5 +1,14 @@
 # Ominous — frozen subsystem interfaces (Phase 1 foundation)
 
+> **Package A supersession (Dec 10, 2026, PACKAGE-A.md):** the surface
+> is 467 parameters, re-laid once before anything shipped — the index
+> ranges in the table below are the foundation's and no longer apply
+> (current indices: `design/params_index.json`). Matrix slots and LFO
+> configurations are patch state behind editor params; `Lfo::process_block`
+> takes a stored `[f32; 6]` config, `VoiceMod` carries per-layer
+> amp/filter envelope pairs, and `FxRack::process_block` takes separate
+> verb and delay send buffers. Module ownership and call order stand.
+
 Subsystem jobs fill **only their own module file** under `engine/src/`.
 `lib.rs` wiring is frozen and already calls every entry point below, in
 this per-block order: mod sources → macros → orb → quadzone → stack →

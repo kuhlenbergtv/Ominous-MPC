@@ -263,19 +263,8 @@
   "default": 0.5,
   "owner": "oscillators"
  },
- "l1_harmonia_on": {
-  "index": 24,
-  "name": "L1 Harmonia On",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "oscillators"
- },
  "l1_harm_1_interval": {
-  "index": 25,
+  "index": 24,
   "name": "L1 Harm 1 Interval",
   "kind": "int",
   "steps": 49,
@@ -286,18 +275,18 @@
   "owner": "oscillators"
  },
  "l1_harm_1_level": {
-  "index": 26,
+  "index": 25,
   "name": "L1 Harm 1 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l1_harm_1_detune": {
-  "index": 27,
+  "index": 26,
   "name": "L1 Harm 1 Detune",
   "kind": "float",
   "steps": null,
@@ -308,7 +297,7 @@
   "owner": "oscillators"
  },
  "l1_harm_2_interval": {
-  "index": 28,
+  "index": 27,
   "name": "L1 Harm 2 Interval",
   "kind": "int",
   "steps": 49,
@@ -319,18 +308,18 @@
   "owner": "oscillators"
  },
  "l1_harm_2_level": {
-  "index": 29,
+  "index": 28,
   "name": "L1 Harm 2 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l1_harm_2_detune": {
-  "index": 30,
+  "index": 29,
   "name": "L1 Harm 2 Detune",
   "kind": "float",
   "steps": null,
@@ -341,7 +330,7 @@
   "owner": "oscillators"
  },
  "l1_harm_3_interval": {
-  "index": 31,
+  "index": 30,
   "name": "L1 Harm 3 Interval",
   "kind": "int",
   "steps": 49,
@@ -352,18 +341,18 @@
   "owner": "oscillators"
  },
  "l1_harm_3_level": {
-  "index": 32,
+  "index": 31,
   "name": "L1 Harm 3 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l1_harm_3_detune": {
-  "index": 33,
+  "index": 32,
   "name": "L1 Harm 3 Detune",
   "kind": "float",
   "steps": null,
@@ -374,7 +363,7 @@
   "owner": "oscillators"
  },
  "l1_harm_4_interval": {
-  "index": 34,
+  "index": 33,
   "name": "L1 Harm 4 Interval",
   "kind": "int",
   "steps": 49,
@@ -385,18 +374,18 @@
   "owner": "oscillators"
  },
  "l1_harm_4_level": {
-  "index": 35,
+  "index": 34,
   "name": "L1 Harm 4 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l1_harm_4_detune": {
-  "index": 36,
+  "index": 35,
   "name": "L1 Harm 4 Detune",
   "kind": "float",
   "steps": null,
@@ -407,7 +396,7 @@
   "owner": "oscillators"
  },
  "l1_glide_time": {
-  "index": 37,
+  "index": 36,
   "name": "L1 Glide Time",
   "kind": "float",
   "steps": null,
@@ -418,7 +407,7 @@
   "owner": "oscillators"
  },
  "l1_glide_curve": {
-  "index": 38,
+  "index": 37,
   "name": "L1 Glide Curve",
   "kind": "name",
   "steps": 5,
@@ -429,29 +418,29 @@
   "owner": "oscillators"
  },
  "l1_bend_up": {
-  "index": 39,
+  "index": 38,
   "name": "L1 Bend Up",
   "kind": "int",
   "steps": 13,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 2.0,
   "owner": "oscillators"
  },
  "l1_bend_down": {
-  "index": 40,
+  "index": 39,
   "name": "L1 Bend Down",
   "kind": "int",
   "steps": 13,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 2.0,
   "owner": "oscillators"
  },
  "l1_f1_type": {
-  "index": 41,
+  "index": 40,
   "name": "L1 F1 Type",
   "kind": "name",
   "steps": 18,
@@ -462,7 +451,7 @@
   "owner": "filters"
  },
  "l1_f1_cutoff": {
-  "index": 42,
+  "index": 41,
   "name": "L1 F1 Cutoff",
   "kind": "float",
   "steps": null,
@@ -473,7 +462,7 @@
   "owner": "filters"
  },
  "l1_f1_res": {
-  "index": 43,
+  "index": 42,
   "name": "L1 F1 Res",
   "kind": "float",
   "steps": null,
@@ -484,7 +473,7 @@
   "owner": "filters"
  },
  "l1_f1_env_amt": {
-  "index": 44,
+  "index": 43,
   "name": "L1 F1 Env Amt",
   "kind": "float",
   "steps": null,
@@ -495,7 +484,7 @@
   "owner": "filters"
  },
  "l1_f1_key_track": {
-  "index": 45,
+  "index": 44,
   "name": "L1 F1 Key Track",
   "kind": "float",
   "steps": null,
@@ -506,7 +495,7 @@
   "owner": "filters"
  },
  "l1_f2_type": {
-  "index": 46,
+  "index": 45,
   "name": "L1 F2 Type",
   "kind": "name",
   "steps": 18,
@@ -517,7 +506,7 @@
   "owner": "filters"
  },
  "l1_f2_cutoff": {
-  "index": 47,
+  "index": 46,
   "name": "L1 F2 Cutoff",
   "kind": "float",
   "steps": null,
@@ -528,7 +517,7 @@
   "owner": "filters"
  },
  "l1_f2_res": {
-  "index": 48,
+  "index": 47,
   "name": "L1 F2 Res",
   "kind": "float",
   "steps": null,
@@ -539,7 +528,7 @@
   "owner": "filters"
  },
  "l1_filter_routing": {
-  "index": 49,
+  "index": 48,
   "name": "L1 Filter Routing",
   "kind": "name",
   "steps": 3,
@@ -550,7 +539,7 @@
   "owner": "filters"
  },
  "l1_filter_mix": {
-  "index": 50,
+  "index": 49,
   "name": "L1 Filter Mix",
   "kind": "float",
   "steps": null,
@@ -561,7 +550,7 @@
   "owner": "filters"
  },
  "l1_filter_saturate": {
-  "index": 51,
+  "index": 50,
   "name": "L1 Filter Saturate",
   "kind": "float",
   "steps": null,
@@ -572,7 +561,7 @@
   "owner": "filters"
  },
  "l1_amp_attack": {
-  "index": 52,
+  "index": 51,
   "name": "L1 Amp Attack",
   "kind": "float",
   "steps": null,
@@ -583,7 +572,7 @@
   "owner": "modulation"
  },
  "l1_amp_decay": {
-  "index": 53,
+  "index": 52,
   "name": "L1 Amp Decay",
   "kind": "float",
   "steps": null,
@@ -594,7 +583,7 @@
   "owner": "modulation"
  },
  "l1_amp_sustain": {
-  "index": 54,
+  "index": 53,
   "name": "L1 Amp Sustain",
   "kind": "float",
   "steps": null,
@@ -605,7 +594,7 @@
   "owner": "modulation"
  },
  "l1_amp_release": {
-  "index": 55,
+  "index": 54,
   "name": "L1 Amp Release",
   "kind": "float",
   "steps": null,
@@ -616,7 +605,7 @@
   "owner": "modulation"
  },
  "l1_amp_vel_amt": {
-  "index": 56,
+  "index": 55,
   "name": "L1 Amp Vel Amt",
   "kind": "float",
   "steps": null,
@@ -627,7 +616,7 @@
   "owner": "modulation"
  },
  "l1_fenv_attack": {
-  "index": 57,
+  "index": 56,
   "name": "L1 FEnv Attack",
   "kind": "float",
   "steps": null,
@@ -638,7 +627,7 @@
   "owner": "modulation"
  },
  "l1_fenv_decay": {
-  "index": 58,
+  "index": 57,
   "name": "L1 FEnv Decay",
   "kind": "float",
   "steps": null,
@@ -649,7 +638,7 @@
   "owner": "modulation"
  },
  "l1_fenv_sustain": {
-  "index": 59,
+  "index": 58,
   "name": "L1 FEnv Sustain",
   "kind": "float",
   "steps": null,
@@ -660,7 +649,7 @@
   "owner": "modulation"
  },
  "l1_fenv_release": {
-  "index": 60,
+  "index": 59,
   "name": "L1 FEnv Release",
   "kind": "float",
   "steps": null,
@@ -671,7 +660,7 @@
   "owner": "modulation"
  },
  "l1_level": {
-  "index": 61,
+  "index": 60,
   "name": "L1 Level",
   "kind": "float",
   "steps": null,
@@ -682,7 +671,7 @@
   "owner": "stack"
  },
  "l1_pan": {
-  "index": 62,
+  "index": 61,
   "name": "L1 Pan",
   "kind": "float",
   "steps": null,
@@ -693,7 +682,7 @@
   "owner": "stack"
  },
  "l1_mute": {
-  "index": 63,
+  "index": 62,
   "name": "L1 Mute",
   "kind": "name",
   "steps": 2,
@@ -704,7 +693,7 @@
   "owner": "stack"
  },
  "l1_solo": {
-  "index": 64,
+  "index": 63,
   "name": "L1 Solo",
   "kind": "name",
   "steps": 2,
@@ -715,7 +704,7 @@
   "owner": "stack"
  },
  "l1_send_verb": {
-  "index": 65,
+  "index": 64,
   "name": "L1 Send Verb",
   "kind": "float",
   "steps": null,
@@ -726,7 +715,7 @@
   "owner": "stack"
  },
  "l1_send_delay": {
-  "index": 66,
+  "index": 65,
   "name": "L1 Send Delay",
   "kind": "float",
   "steps": null,
@@ -737,7 +726,7 @@
   "owner": "stack"
  },
  "l2_osc_mode": {
-  "index": 67,
+  "index": 66,
   "name": "L2 Osc Mode",
   "kind": "name",
   "steps": 4,
@@ -748,7 +737,7 @@
   "owner": "oscillators"
  },
  "l2_wavetable": {
-  "index": 68,
+  "index": 67,
   "name": "L2 Wavetable",
   "kind": "name",
   "steps": 220,
@@ -759,7 +748,7 @@
   "owner": "oscillators"
  },
  "l2_wt_position": {
-  "index": 69,
+  "index": 68,
   "name": "L2 WT Position",
   "kind": "float",
   "steps": null,
@@ -770,7 +759,7 @@
   "owner": "oscillators"
  },
  "l2_soundsource": {
-  "index": 70,
+  "index": 69,
   "name": "L2 Soundsource",
   "kind": "name",
   "steps": 140,
@@ -781,7 +770,7 @@
   "owner": "oscillators"
  },
  "l2_coarse_tune": {
-  "index": 71,
+  "index": 70,
   "name": "L2 Coarse Tune",
   "kind": "int",
   "steps": 49,
@@ -792,7 +781,7 @@
   "owner": "oscillators"
  },
  "l2_fine_tune": {
-  "index": 72,
+  "index": 71,
   "name": "L2 Fine Tune",
   "kind": "float",
   "steps": null,
@@ -803,7 +792,7 @@
   "owner": "oscillators"
  },
  "l2_osc_level": {
-  "index": 73,
+  "index": 72,
   "name": "L2 Osc Level",
   "kind": "float",
   "steps": null,
@@ -814,7 +803,7 @@
   "owner": "oscillators"
  },
  "l2_granular_on": {
-  "index": 74,
+  "index": 73,
   "name": "L2 Granular On",
   "kind": "name",
   "steps": 2,
@@ -825,7 +814,7 @@
   "owner": "oscillators"
  },
  "l2_grain_density": {
-  "index": 75,
+  "index": 74,
   "name": "L2 Grain Density",
   "kind": "float",
   "steps": null,
@@ -836,7 +825,7 @@
   "owner": "oscillators"
  },
  "l2_grain_size": {
-  "index": 76,
+  "index": 75,
   "name": "L2 Grain Size",
   "kind": "float",
   "steps": null,
@@ -847,7 +836,7 @@
   "owner": "oscillators"
  },
  "l2_grain_position": {
-  "index": 77,
+  "index": 76,
   "name": "L2 Grain Position",
   "kind": "float",
   "steps": null,
@@ -858,7 +847,7 @@
   "owner": "oscillators"
  },
  "l2_grain_spread": {
-  "index": 78,
+  "index": 77,
   "name": "L2 Grain Spread",
   "kind": "float",
   "steps": null,
@@ -869,7 +858,7 @@
   "owner": "oscillators"
  },
  "l2_grain_pitch_jit": {
-  "index": 79,
+  "index": 78,
   "name": "L2 Grain Pitch Jit",
   "kind": "float",
   "steps": null,
@@ -880,7 +869,7 @@
   "owner": "oscillators"
  },
  "l2_fm_amount": {
-  "index": 80,
+  "index": 79,
   "name": "L2 FM Amount",
   "kind": "float",
   "steps": null,
@@ -891,7 +880,7 @@
   "owner": "oscillators"
  },
  "l2_fm_ratio": {
-  "index": 81,
+  "index": 80,
   "name": "L2 FM Ratio",
   "kind": "float",
   "steps": null,
@@ -902,7 +891,7 @@
   "owner": "oscillators"
  },
  "l2_ring_amount": {
-  "index": 82,
+  "index": 81,
   "name": "L2 Ring Amount",
   "kind": "float",
   "steps": null,
@@ -913,7 +902,7 @@
   "owner": "oscillators"
  },
  "l2_waveshape_amt": {
-  "index": 83,
+  "index": 82,
   "name": "L2 Waveshape Amt",
   "kind": "float",
   "steps": null,
@@ -924,7 +913,7 @@
   "owner": "oscillators"
  },
  "l2_waveshape_type": {
-  "index": 84,
+  "index": 83,
   "name": "L2 Waveshape Type",
   "kind": "name",
   "steps": 6,
@@ -935,7 +924,7 @@
   "owner": "oscillators"
  },
  "l2_timbre_shift": {
-  "index": 85,
+  "index": 84,
   "name": "L2 Timbre Shift",
   "kind": "float",
   "steps": null,
@@ -946,7 +935,7 @@
   "owner": "oscillators"
  },
  "l2_freq_shift": {
-  "index": 86,
+  "index": 85,
   "name": "L2 Freq Shift",
   "kind": "float",
   "steps": null,
@@ -957,7 +946,7 @@
   "owner": "oscillators"
  },
  "l2_unison_voices": {
-  "index": 87,
+  "index": 86,
   "name": "L2 Unison Voices",
   "kind": "int",
   "steps": 8,
@@ -968,7 +957,7 @@
   "owner": "oscillators"
  },
  "l2_unison_detune": {
-  "index": 88,
+  "index": 87,
   "name": "L2 Unison Detune",
   "kind": "float",
   "steps": null,
@@ -979,7 +968,7 @@
   "owner": "oscillators"
  },
  "l2_unison_mix": {
-  "index": 89,
+  "index": 88,
   "name": "L2 Unison Mix",
   "kind": "float",
   "steps": null,
@@ -990,7 +979,7 @@
   "owner": "oscillators"
  },
  "l2_phase_scatter": {
-  "index": 90,
+  "index": 89,
   "name": "L2 Phase Scatter",
   "kind": "float",
   "steps": null,
@@ -1000,19 +989,8 @@
   "default": 0.5,
   "owner": "oscillators"
  },
- "l2_harmonia_on": {
-  "index": 91,
-  "name": "L2 Harmonia On",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "oscillators"
- },
  "l2_harm_1_interval": {
-  "index": 92,
+  "index": 90,
   "name": "L2 Harm 1 Interval",
   "kind": "int",
   "steps": 49,
@@ -1023,18 +1001,18 @@
   "owner": "oscillators"
  },
  "l2_harm_1_level": {
-  "index": 93,
+  "index": 91,
   "name": "L2 Harm 1 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l2_harm_1_detune": {
-  "index": 94,
+  "index": 92,
   "name": "L2 Harm 1 Detune",
   "kind": "float",
   "steps": null,
@@ -1045,7 +1023,7 @@
   "owner": "oscillators"
  },
  "l2_harm_2_interval": {
-  "index": 95,
+  "index": 93,
   "name": "L2 Harm 2 Interval",
   "kind": "int",
   "steps": 49,
@@ -1056,18 +1034,18 @@
   "owner": "oscillators"
  },
  "l2_harm_2_level": {
-  "index": 96,
+  "index": 94,
   "name": "L2 Harm 2 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l2_harm_2_detune": {
-  "index": 97,
+  "index": 95,
   "name": "L2 Harm 2 Detune",
   "kind": "float",
   "steps": null,
@@ -1078,7 +1056,7 @@
   "owner": "oscillators"
  },
  "l2_harm_3_interval": {
-  "index": 98,
+  "index": 96,
   "name": "L2 Harm 3 Interval",
   "kind": "int",
   "steps": 49,
@@ -1089,18 +1067,18 @@
   "owner": "oscillators"
  },
  "l2_harm_3_level": {
-  "index": 99,
+  "index": 97,
   "name": "L2 Harm 3 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l2_harm_3_detune": {
-  "index": 100,
+  "index": 98,
   "name": "L2 Harm 3 Detune",
   "kind": "float",
   "steps": null,
@@ -1111,7 +1089,7 @@
   "owner": "oscillators"
  },
  "l2_harm_4_interval": {
-  "index": 101,
+  "index": 99,
   "name": "L2 Harm 4 Interval",
   "kind": "int",
   "steps": 49,
@@ -1122,18 +1100,18 @@
   "owner": "oscillators"
  },
  "l2_harm_4_level": {
-  "index": 102,
+  "index": 100,
   "name": "L2 Harm 4 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l2_harm_4_detune": {
-  "index": 103,
+  "index": 101,
   "name": "L2 Harm 4 Detune",
   "kind": "float",
   "steps": null,
@@ -1144,7 +1122,7 @@
   "owner": "oscillators"
  },
  "l2_glide_time": {
-  "index": 104,
+  "index": 102,
   "name": "L2 Glide Time",
   "kind": "float",
   "steps": null,
@@ -1155,7 +1133,7 @@
   "owner": "oscillators"
  },
  "l2_glide_curve": {
-  "index": 105,
+  "index": 103,
   "name": "L2 Glide Curve",
   "kind": "name",
   "steps": 5,
@@ -1166,29 +1144,29 @@
   "owner": "oscillators"
  },
  "l2_bend_up": {
-  "index": 106,
+  "index": 104,
   "name": "L2 Bend Up",
   "kind": "int",
   "steps": 13,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 2.0,
   "owner": "oscillators"
  },
  "l2_bend_down": {
-  "index": 107,
+  "index": 105,
   "name": "L2 Bend Down",
   "kind": "int",
   "steps": 13,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 2.0,
   "owner": "oscillators"
  },
  "l2_f1_type": {
-  "index": 108,
+  "index": 106,
   "name": "L2 F1 Type",
   "kind": "name",
   "steps": 18,
@@ -1199,7 +1177,7 @@
   "owner": "filters"
  },
  "l2_f1_cutoff": {
-  "index": 109,
+  "index": 107,
   "name": "L2 F1 Cutoff",
   "kind": "float",
   "steps": null,
@@ -1210,7 +1188,7 @@
   "owner": "filters"
  },
  "l2_f1_res": {
-  "index": 110,
+  "index": 108,
   "name": "L2 F1 Res",
   "kind": "float",
   "steps": null,
@@ -1221,7 +1199,7 @@
   "owner": "filters"
  },
  "l2_f1_env_amt": {
-  "index": 111,
+  "index": 109,
   "name": "L2 F1 Env Amt",
   "kind": "float",
   "steps": null,
@@ -1232,7 +1210,7 @@
   "owner": "filters"
  },
  "l2_f1_key_track": {
-  "index": 112,
+  "index": 110,
   "name": "L2 F1 Key Track",
   "kind": "float",
   "steps": null,
@@ -1243,7 +1221,7 @@
   "owner": "filters"
  },
  "l2_f2_type": {
-  "index": 113,
+  "index": 111,
   "name": "L2 F2 Type",
   "kind": "name",
   "steps": 18,
@@ -1254,7 +1232,7 @@
   "owner": "filters"
  },
  "l2_f2_cutoff": {
-  "index": 114,
+  "index": 112,
   "name": "L2 F2 Cutoff",
   "kind": "float",
   "steps": null,
@@ -1265,7 +1243,7 @@
   "owner": "filters"
  },
  "l2_f2_res": {
-  "index": 115,
+  "index": 113,
   "name": "L2 F2 Res",
   "kind": "float",
   "steps": null,
@@ -1276,7 +1254,7 @@
   "owner": "filters"
  },
  "l2_filter_routing": {
-  "index": 116,
+  "index": 114,
   "name": "L2 Filter Routing",
   "kind": "name",
   "steps": 3,
@@ -1287,7 +1265,7 @@
   "owner": "filters"
  },
  "l2_filter_mix": {
-  "index": 117,
+  "index": 115,
   "name": "L2 Filter Mix",
   "kind": "float",
   "steps": null,
@@ -1298,7 +1276,7 @@
   "owner": "filters"
  },
  "l2_filter_saturate": {
-  "index": 118,
+  "index": 116,
   "name": "L2 Filter Saturate",
   "kind": "float",
   "steps": null,
@@ -1309,7 +1287,7 @@
   "owner": "filters"
  },
  "l2_amp_attack": {
-  "index": 119,
+  "index": 117,
   "name": "L2 Amp Attack",
   "kind": "float",
   "steps": null,
@@ -1320,7 +1298,7 @@
   "owner": "modulation"
  },
  "l2_amp_decay": {
-  "index": 120,
+  "index": 118,
   "name": "L2 Amp Decay",
   "kind": "float",
   "steps": null,
@@ -1331,7 +1309,7 @@
   "owner": "modulation"
  },
  "l2_amp_sustain": {
-  "index": 121,
+  "index": 119,
   "name": "L2 Amp Sustain",
   "kind": "float",
   "steps": null,
@@ -1342,7 +1320,7 @@
   "owner": "modulation"
  },
  "l2_amp_release": {
-  "index": 122,
+  "index": 120,
   "name": "L2 Amp Release",
   "kind": "float",
   "steps": null,
@@ -1353,7 +1331,7 @@
   "owner": "modulation"
  },
  "l2_amp_vel_amt": {
-  "index": 123,
+  "index": 121,
   "name": "L2 Amp Vel Amt",
   "kind": "float",
   "steps": null,
@@ -1364,7 +1342,7 @@
   "owner": "modulation"
  },
  "l2_fenv_attack": {
-  "index": 124,
+  "index": 122,
   "name": "L2 FEnv Attack",
   "kind": "float",
   "steps": null,
@@ -1375,7 +1353,7 @@
   "owner": "modulation"
  },
  "l2_fenv_decay": {
-  "index": 125,
+  "index": 123,
   "name": "L2 FEnv Decay",
   "kind": "float",
   "steps": null,
@@ -1386,7 +1364,7 @@
   "owner": "modulation"
  },
  "l2_fenv_sustain": {
-  "index": 126,
+  "index": 124,
   "name": "L2 FEnv Sustain",
   "kind": "float",
   "steps": null,
@@ -1397,7 +1375,7 @@
   "owner": "modulation"
  },
  "l2_fenv_release": {
-  "index": 127,
+  "index": 125,
   "name": "L2 FEnv Release",
   "kind": "float",
   "steps": null,
@@ -1408,7 +1386,7 @@
   "owner": "modulation"
  },
  "l2_level": {
-  "index": 128,
+  "index": 126,
   "name": "L2 Level",
   "kind": "float",
   "steps": null,
@@ -1419,7 +1397,7 @@
   "owner": "stack"
  },
  "l2_pan": {
-  "index": 129,
+  "index": 127,
   "name": "L2 Pan",
   "kind": "float",
   "steps": null,
@@ -1430,7 +1408,7 @@
   "owner": "stack"
  },
  "l2_mute": {
-  "index": 130,
+  "index": 128,
   "name": "L2 Mute",
   "kind": "name",
   "steps": 2,
@@ -1441,7 +1419,7 @@
   "owner": "stack"
  },
  "l2_solo": {
-  "index": 131,
+  "index": 129,
   "name": "L2 Solo",
   "kind": "name",
   "steps": 2,
@@ -1452,7 +1430,7 @@
   "owner": "stack"
  },
  "l2_send_verb": {
-  "index": 132,
+  "index": 130,
   "name": "L2 Send Verb",
   "kind": "float",
   "steps": null,
@@ -1463,7 +1441,7 @@
   "owner": "stack"
  },
  "l2_send_delay": {
-  "index": 133,
+  "index": 131,
   "name": "L2 Send Delay",
   "kind": "float",
   "steps": null,
@@ -1474,7 +1452,7 @@
   "owner": "stack"
  },
  "l3_osc_mode": {
-  "index": 134,
+  "index": 132,
   "name": "L3 Osc Mode",
   "kind": "name",
   "steps": 4,
@@ -1485,7 +1463,7 @@
   "owner": "oscillators"
  },
  "l3_wavetable": {
-  "index": 135,
+  "index": 133,
   "name": "L3 Wavetable",
   "kind": "name",
   "steps": 220,
@@ -1496,7 +1474,7 @@
   "owner": "oscillators"
  },
  "l3_wt_position": {
-  "index": 136,
+  "index": 134,
   "name": "L3 WT Position",
   "kind": "float",
   "steps": null,
@@ -1507,7 +1485,7 @@
   "owner": "oscillators"
  },
  "l3_soundsource": {
-  "index": 137,
+  "index": 135,
   "name": "L3 Soundsource",
   "kind": "name",
   "steps": 140,
@@ -1518,7 +1496,7 @@
   "owner": "oscillators"
  },
  "l3_coarse_tune": {
-  "index": 138,
+  "index": 136,
   "name": "L3 Coarse Tune",
   "kind": "int",
   "steps": 49,
@@ -1529,7 +1507,7 @@
   "owner": "oscillators"
  },
  "l3_fine_tune": {
-  "index": 139,
+  "index": 137,
   "name": "L3 Fine Tune",
   "kind": "float",
   "steps": null,
@@ -1540,7 +1518,7 @@
   "owner": "oscillators"
  },
  "l3_osc_level": {
-  "index": 140,
+  "index": 138,
   "name": "L3 Osc Level",
   "kind": "float",
   "steps": null,
@@ -1551,7 +1529,7 @@
   "owner": "oscillators"
  },
  "l3_granular_on": {
-  "index": 141,
+  "index": 139,
   "name": "L3 Granular On",
   "kind": "name",
   "steps": 2,
@@ -1562,7 +1540,7 @@
   "owner": "oscillators"
  },
  "l3_grain_density": {
-  "index": 142,
+  "index": 140,
   "name": "L3 Grain Density",
   "kind": "float",
   "steps": null,
@@ -1573,7 +1551,7 @@
   "owner": "oscillators"
  },
  "l3_grain_size": {
-  "index": 143,
+  "index": 141,
   "name": "L3 Grain Size",
   "kind": "float",
   "steps": null,
@@ -1584,7 +1562,7 @@
   "owner": "oscillators"
  },
  "l3_grain_position": {
-  "index": 144,
+  "index": 142,
   "name": "L3 Grain Position",
   "kind": "float",
   "steps": null,
@@ -1595,7 +1573,7 @@
   "owner": "oscillators"
  },
  "l3_grain_spread": {
-  "index": 145,
+  "index": 143,
   "name": "L3 Grain Spread",
   "kind": "float",
   "steps": null,
@@ -1606,7 +1584,7 @@
   "owner": "oscillators"
  },
  "l3_grain_pitch_jit": {
-  "index": 146,
+  "index": 144,
   "name": "L3 Grain Pitch Jit",
   "kind": "float",
   "steps": null,
@@ -1617,7 +1595,7 @@
   "owner": "oscillators"
  },
  "l3_fm_amount": {
-  "index": 147,
+  "index": 145,
   "name": "L3 FM Amount",
   "kind": "float",
   "steps": null,
@@ -1628,7 +1606,7 @@
   "owner": "oscillators"
  },
  "l3_fm_ratio": {
-  "index": 148,
+  "index": 146,
   "name": "L3 FM Ratio",
   "kind": "float",
   "steps": null,
@@ -1639,7 +1617,7 @@
   "owner": "oscillators"
  },
  "l3_ring_amount": {
-  "index": 149,
+  "index": 147,
   "name": "L3 Ring Amount",
   "kind": "float",
   "steps": null,
@@ -1650,7 +1628,7 @@
   "owner": "oscillators"
  },
  "l3_waveshape_amt": {
-  "index": 150,
+  "index": 148,
   "name": "L3 Waveshape Amt",
   "kind": "float",
   "steps": null,
@@ -1661,7 +1639,7 @@
   "owner": "oscillators"
  },
  "l3_waveshape_type": {
-  "index": 151,
+  "index": 149,
   "name": "L3 Waveshape Type",
   "kind": "name",
   "steps": 6,
@@ -1672,7 +1650,7 @@
   "owner": "oscillators"
  },
  "l3_timbre_shift": {
-  "index": 152,
+  "index": 150,
   "name": "L3 Timbre Shift",
   "kind": "float",
   "steps": null,
@@ -1683,7 +1661,7 @@
   "owner": "oscillators"
  },
  "l3_freq_shift": {
-  "index": 153,
+  "index": 151,
   "name": "L3 Freq Shift",
   "kind": "float",
   "steps": null,
@@ -1694,7 +1672,7 @@
   "owner": "oscillators"
  },
  "l3_unison_voices": {
-  "index": 154,
+  "index": 152,
   "name": "L3 Unison Voices",
   "kind": "int",
   "steps": 8,
@@ -1705,7 +1683,7 @@
   "owner": "oscillators"
  },
  "l3_unison_detune": {
-  "index": 155,
+  "index": 153,
   "name": "L3 Unison Detune",
   "kind": "float",
   "steps": null,
@@ -1716,7 +1694,7 @@
   "owner": "oscillators"
  },
  "l3_unison_mix": {
-  "index": 156,
+  "index": 154,
   "name": "L3 Unison Mix",
   "kind": "float",
   "steps": null,
@@ -1727,7 +1705,7 @@
   "owner": "oscillators"
  },
  "l3_phase_scatter": {
-  "index": 157,
+  "index": 155,
   "name": "L3 Phase Scatter",
   "kind": "float",
   "steps": null,
@@ -1737,19 +1715,8 @@
   "default": 0.5,
   "owner": "oscillators"
  },
- "l3_harmonia_on": {
-  "index": 158,
-  "name": "L3 Harmonia On",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "oscillators"
- },
  "l3_harm_1_interval": {
-  "index": 159,
+  "index": 156,
   "name": "L3 Harm 1 Interval",
   "kind": "int",
   "steps": 49,
@@ -1760,18 +1727,18 @@
   "owner": "oscillators"
  },
  "l3_harm_1_level": {
-  "index": 160,
+  "index": 157,
   "name": "L3 Harm 1 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l3_harm_1_detune": {
-  "index": 161,
+  "index": 158,
   "name": "L3 Harm 1 Detune",
   "kind": "float",
   "steps": null,
@@ -1782,7 +1749,7 @@
   "owner": "oscillators"
  },
  "l3_harm_2_interval": {
-  "index": 162,
+  "index": 159,
   "name": "L3 Harm 2 Interval",
   "kind": "int",
   "steps": 49,
@@ -1793,18 +1760,18 @@
   "owner": "oscillators"
  },
  "l3_harm_2_level": {
-  "index": 163,
+  "index": 160,
   "name": "L3 Harm 2 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l3_harm_2_detune": {
-  "index": 164,
+  "index": 161,
   "name": "L3 Harm 2 Detune",
   "kind": "float",
   "steps": null,
@@ -1815,7 +1782,7 @@
   "owner": "oscillators"
  },
  "l3_harm_3_interval": {
-  "index": 165,
+  "index": 162,
   "name": "L3 Harm 3 Interval",
   "kind": "int",
   "steps": 49,
@@ -1826,18 +1793,18 @@
   "owner": "oscillators"
  },
  "l3_harm_3_level": {
-  "index": 166,
+  "index": 163,
   "name": "L3 Harm 3 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l3_harm_3_detune": {
-  "index": 167,
+  "index": 164,
   "name": "L3 Harm 3 Detune",
   "kind": "float",
   "steps": null,
@@ -1848,7 +1815,7 @@
   "owner": "oscillators"
  },
  "l3_harm_4_interval": {
-  "index": 168,
+  "index": 165,
   "name": "L3 Harm 4 Interval",
   "kind": "int",
   "steps": 49,
@@ -1859,18 +1826,18 @@
   "owner": "oscillators"
  },
  "l3_harm_4_level": {
-  "index": 169,
+  "index": 166,
   "name": "L3 Harm 4 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l3_harm_4_detune": {
-  "index": 170,
+  "index": 167,
   "name": "L3 Harm 4 Detune",
   "kind": "float",
   "steps": null,
@@ -1881,7 +1848,7 @@
   "owner": "oscillators"
  },
  "l3_glide_time": {
-  "index": 171,
+  "index": 168,
   "name": "L3 Glide Time",
   "kind": "float",
   "steps": null,
@@ -1892,7 +1859,7 @@
   "owner": "oscillators"
  },
  "l3_glide_curve": {
-  "index": 172,
+  "index": 169,
   "name": "L3 Glide Curve",
   "kind": "name",
   "steps": 5,
@@ -1903,29 +1870,29 @@
   "owner": "oscillators"
  },
  "l3_bend_up": {
-  "index": 173,
+  "index": 170,
   "name": "L3 Bend Up",
   "kind": "int",
   "steps": 13,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 2.0,
   "owner": "oscillators"
  },
  "l3_bend_down": {
-  "index": 174,
+  "index": 171,
   "name": "L3 Bend Down",
   "kind": "int",
   "steps": 13,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 2.0,
   "owner": "oscillators"
  },
  "l3_f1_type": {
-  "index": 175,
+  "index": 172,
   "name": "L3 F1 Type",
   "kind": "name",
   "steps": 18,
@@ -1936,7 +1903,7 @@
   "owner": "filters"
  },
  "l3_f1_cutoff": {
-  "index": 176,
+  "index": 173,
   "name": "L3 F1 Cutoff",
   "kind": "float",
   "steps": null,
@@ -1947,7 +1914,7 @@
   "owner": "filters"
  },
  "l3_f1_res": {
-  "index": 177,
+  "index": 174,
   "name": "L3 F1 Res",
   "kind": "float",
   "steps": null,
@@ -1958,7 +1925,7 @@
   "owner": "filters"
  },
  "l3_f1_env_amt": {
-  "index": 178,
+  "index": 175,
   "name": "L3 F1 Env Amt",
   "kind": "float",
   "steps": null,
@@ -1969,7 +1936,7 @@
   "owner": "filters"
  },
  "l3_f1_key_track": {
-  "index": 179,
+  "index": 176,
   "name": "L3 F1 Key Track",
   "kind": "float",
   "steps": null,
@@ -1980,7 +1947,7 @@
   "owner": "filters"
  },
  "l3_f2_type": {
-  "index": 180,
+  "index": 177,
   "name": "L3 F2 Type",
   "kind": "name",
   "steps": 18,
@@ -1991,7 +1958,7 @@
   "owner": "filters"
  },
  "l3_f2_cutoff": {
-  "index": 181,
+  "index": 178,
   "name": "L3 F2 Cutoff",
   "kind": "float",
   "steps": null,
@@ -2002,7 +1969,7 @@
   "owner": "filters"
  },
  "l3_f2_res": {
-  "index": 182,
+  "index": 179,
   "name": "L3 F2 Res",
   "kind": "float",
   "steps": null,
@@ -2013,7 +1980,7 @@
   "owner": "filters"
  },
  "l3_filter_routing": {
-  "index": 183,
+  "index": 180,
   "name": "L3 Filter Routing",
   "kind": "name",
   "steps": 3,
@@ -2024,7 +1991,7 @@
   "owner": "filters"
  },
  "l3_filter_mix": {
-  "index": 184,
+  "index": 181,
   "name": "L3 Filter Mix",
   "kind": "float",
   "steps": null,
@@ -2035,7 +2002,7 @@
   "owner": "filters"
  },
  "l3_filter_saturate": {
-  "index": 185,
+  "index": 182,
   "name": "L3 Filter Saturate",
   "kind": "float",
   "steps": null,
@@ -2046,7 +2013,7 @@
   "owner": "filters"
  },
  "l3_amp_attack": {
-  "index": 186,
+  "index": 183,
   "name": "L3 Amp Attack",
   "kind": "float",
   "steps": null,
@@ -2057,7 +2024,7 @@
   "owner": "modulation"
  },
  "l3_amp_decay": {
-  "index": 187,
+  "index": 184,
   "name": "L3 Amp Decay",
   "kind": "float",
   "steps": null,
@@ -2068,7 +2035,7 @@
   "owner": "modulation"
  },
  "l3_amp_sustain": {
-  "index": 188,
+  "index": 185,
   "name": "L3 Amp Sustain",
   "kind": "float",
   "steps": null,
@@ -2079,7 +2046,7 @@
   "owner": "modulation"
  },
  "l3_amp_release": {
-  "index": 189,
+  "index": 186,
   "name": "L3 Amp Release",
   "kind": "float",
   "steps": null,
@@ -2090,7 +2057,7 @@
   "owner": "modulation"
  },
  "l3_amp_vel_amt": {
-  "index": 190,
+  "index": 187,
   "name": "L3 Amp Vel Amt",
   "kind": "float",
   "steps": null,
@@ -2101,7 +2068,7 @@
   "owner": "modulation"
  },
  "l3_fenv_attack": {
-  "index": 191,
+  "index": 188,
   "name": "L3 FEnv Attack",
   "kind": "float",
   "steps": null,
@@ -2112,7 +2079,7 @@
   "owner": "modulation"
  },
  "l3_fenv_decay": {
-  "index": 192,
+  "index": 189,
   "name": "L3 FEnv Decay",
   "kind": "float",
   "steps": null,
@@ -2123,7 +2090,7 @@
   "owner": "modulation"
  },
  "l3_fenv_sustain": {
-  "index": 193,
+  "index": 190,
   "name": "L3 FEnv Sustain",
   "kind": "float",
   "steps": null,
@@ -2134,7 +2101,7 @@
   "owner": "modulation"
  },
  "l3_fenv_release": {
-  "index": 194,
+  "index": 191,
   "name": "L3 FEnv Release",
   "kind": "float",
   "steps": null,
@@ -2145,7 +2112,7 @@
   "owner": "modulation"
  },
  "l3_level": {
-  "index": 195,
+  "index": 192,
   "name": "L3 Level",
   "kind": "float",
   "steps": null,
@@ -2156,7 +2123,7 @@
   "owner": "stack"
  },
  "l3_pan": {
-  "index": 196,
+  "index": 193,
   "name": "L3 Pan",
   "kind": "float",
   "steps": null,
@@ -2167,7 +2134,7 @@
   "owner": "stack"
  },
  "l3_mute": {
-  "index": 197,
+  "index": 194,
   "name": "L3 Mute",
   "kind": "name",
   "steps": 2,
@@ -2178,7 +2145,7 @@
   "owner": "stack"
  },
  "l3_solo": {
-  "index": 198,
+  "index": 195,
   "name": "L3 Solo",
   "kind": "name",
   "steps": 2,
@@ -2189,7 +2156,7 @@
   "owner": "stack"
  },
  "l3_send_verb": {
-  "index": 199,
+  "index": 196,
   "name": "L3 Send Verb",
   "kind": "float",
   "steps": null,
@@ -2200,7 +2167,7 @@
   "owner": "stack"
  },
  "l3_send_delay": {
-  "index": 200,
+  "index": 197,
   "name": "L3 Send Delay",
   "kind": "float",
   "steps": null,
@@ -2211,7 +2178,7 @@
   "owner": "stack"
  },
  "l4_osc_mode": {
-  "index": 201,
+  "index": 198,
   "name": "L4 Osc Mode",
   "kind": "name",
   "steps": 4,
@@ -2222,7 +2189,7 @@
   "owner": "oscillators"
  },
  "l4_wavetable": {
-  "index": 202,
+  "index": 199,
   "name": "L4 Wavetable",
   "kind": "name",
   "steps": 220,
@@ -2233,7 +2200,7 @@
   "owner": "oscillators"
  },
  "l4_wt_position": {
-  "index": 203,
+  "index": 200,
   "name": "L4 WT Position",
   "kind": "float",
   "steps": null,
@@ -2244,7 +2211,7 @@
   "owner": "oscillators"
  },
  "l4_soundsource": {
-  "index": 204,
+  "index": 201,
   "name": "L4 Soundsource",
   "kind": "name",
   "steps": 140,
@@ -2255,7 +2222,7 @@
   "owner": "oscillators"
  },
  "l4_coarse_tune": {
-  "index": 205,
+  "index": 202,
   "name": "L4 Coarse Tune",
   "kind": "int",
   "steps": 49,
@@ -2266,7 +2233,7 @@
   "owner": "oscillators"
  },
  "l4_fine_tune": {
-  "index": 206,
+  "index": 203,
   "name": "L4 Fine Tune",
   "kind": "float",
   "steps": null,
@@ -2277,7 +2244,7 @@
   "owner": "oscillators"
  },
  "l4_osc_level": {
-  "index": 207,
+  "index": 204,
   "name": "L4 Osc Level",
   "kind": "float",
   "steps": null,
@@ -2288,7 +2255,7 @@
   "owner": "oscillators"
  },
  "l4_granular_on": {
-  "index": 208,
+  "index": 205,
   "name": "L4 Granular On",
   "kind": "name",
   "steps": 2,
@@ -2299,7 +2266,7 @@
   "owner": "oscillators"
  },
  "l4_grain_density": {
-  "index": 209,
+  "index": 206,
   "name": "L4 Grain Density",
   "kind": "float",
   "steps": null,
@@ -2310,7 +2277,7 @@
   "owner": "oscillators"
  },
  "l4_grain_size": {
-  "index": 210,
+  "index": 207,
   "name": "L4 Grain Size",
   "kind": "float",
   "steps": null,
@@ -2321,7 +2288,7 @@
   "owner": "oscillators"
  },
  "l4_grain_position": {
-  "index": 211,
+  "index": 208,
   "name": "L4 Grain Position",
   "kind": "float",
   "steps": null,
@@ -2332,7 +2299,7 @@
   "owner": "oscillators"
  },
  "l4_grain_spread": {
-  "index": 212,
+  "index": 209,
   "name": "L4 Grain Spread",
   "kind": "float",
   "steps": null,
@@ -2343,7 +2310,7 @@
   "owner": "oscillators"
  },
  "l4_grain_pitch_jit": {
-  "index": 213,
+  "index": 210,
   "name": "L4 Grain Pitch Jit",
   "kind": "float",
   "steps": null,
@@ -2354,7 +2321,7 @@
   "owner": "oscillators"
  },
  "l4_fm_amount": {
-  "index": 214,
+  "index": 211,
   "name": "L4 FM Amount",
   "kind": "float",
   "steps": null,
@@ -2365,7 +2332,7 @@
   "owner": "oscillators"
  },
  "l4_fm_ratio": {
-  "index": 215,
+  "index": 212,
   "name": "L4 FM Ratio",
   "kind": "float",
   "steps": null,
@@ -2376,7 +2343,7 @@
   "owner": "oscillators"
  },
  "l4_ring_amount": {
-  "index": 216,
+  "index": 213,
   "name": "L4 Ring Amount",
   "kind": "float",
   "steps": null,
@@ -2387,7 +2354,7 @@
   "owner": "oscillators"
  },
  "l4_waveshape_amt": {
-  "index": 217,
+  "index": 214,
   "name": "L4 Waveshape Amt",
   "kind": "float",
   "steps": null,
@@ -2398,7 +2365,7 @@
   "owner": "oscillators"
  },
  "l4_waveshape_type": {
-  "index": 218,
+  "index": 215,
   "name": "L4 Waveshape Type",
   "kind": "name",
   "steps": 6,
@@ -2409,7 +2376,7 @@
   "owner": "oscillators"
  },
  "l4_timbre_shift": {
-  "index": 219,
+  "index": 216,
   "name": "L4 Timbre Shift",
   "kind": "float",
   "steps": null,
@@ -2420,7 +2387,7 @@
   "owner": "oscillators"
  },
  "l4_freq_shift": {
-  "index": 220,
+  "index": 217,
   "name": "L4 Freq Shift",
   "kind": "float",
   "steps": null,
@@ -2431,7 +2398,7 @@
   "owner": "oscillators"
  },
  "l4_unison_voices": {
-  "index": 221,
+  "index": 218,
   "name": "L4 Unison Voices",
   "kind": "int",
   "steps": 8,
@@ -2442,7 +2409,7 @@
   "owner": "oscillators"
  },
  "l4_unison_detune": {
-  "index": 222,
+  "index": 219,
   "name": "L4 Unison Detune",
   "kind": "float",
   "steps": null,
@@ -2453,7 +2420,7 @@
   "owner": "oscillators"
  },
  "l4_unison_mix": {
-  "index": 223,
+  "index": 220,
   "name": "L4 Unison Mix",
   "kind": "float",
   "steps": null,
@@ -2464,7 +2431,7 @@
   "owner": "oscillators"
  },
  "l4_phase_scatter": {
-  "index": 224,
+  "index": 221,
   "name": "L4 Phase Scatter",
   "kind": "float",
   "steps": null,
@@ -2474,19 +2441,8 @@
   "default": 0.5,
   "owner": "oscillators"
  },
- "l4_harmonia_on": {
-  "index": 225,
-  "name": "L4 Harmonia On",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "oscillators"
- },
  "l4_harm_1_interval": {
-  "index": 226,
+  "index": 222,
   "name": "L4 Harm 1 Interval",
   "kind": "int",
   "steps": 49,
@@ -2497,18 +2453,18 @@
   "owner": "oscillators"
  },
  "l4_harm_1_level": {
-  "index": 227,
+  "index": 223,
   "name": "L4 Harm 1 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l4_harm_1_detune": {
-  "index": 228,
+  "index": 224,
   "name": "L4 Harm 1 Detune",
   "kind": "float",
   "steps": null,
@@ -2519,7 +2475,7 @@
   "owner": "oscillators"
  },
  "l4_harm_2_interval": {
-  "index": 229,
+  "index": 225,
   "name": "L4 Harm 2 Interval",
   "kind": "int",
   "steps": 49,
@@ -2530,18 +2486,18 @@
   "owner": "oscillators"
  },
  "l4_harm_2_level": {
-  "index": 230,
+  "index": 226,
   "name": "L4 Harm 2 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l4_harm_2_detune": {
-  "index": 231,
+  "index": 227,
   "name": "L4 Harm 2 Detune",
   "kind": "float",
   "steps": null,
@@ -2552,7 +2508,7 @@
   "owner": "oscillators"
  },
  "l4_harm_3_interval": {
-  "index": 232,
+  "index": 228,
   "name": "L4 Harm 3 Interval",
   "kind": "int",
   "steps": 49,
@@ -2563,18 +2519,18 @@
   "owner": "oscillators"
  },
  "l4_harm_3_level": {
-  "index": 233,
+  "index": 229,
   "name": "L4 Harm 3 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l4_harm_3_detune": {
-  "index": 234,
+  "index": 230,
   "name": "L4 Harm 3 Detune",
   "kind": "float",
   "steps": null,
@@ -2585,7 +2541,7 @@
   "owner": "oscillators"
  },
  "l4_harm_4_interval": {
-  "index": 235,
+  "index": 231,
   "name": "L4 Harm 4 Interval",
   "kind": "int",
   "steps": 49,
@@ -2596,18 +2552,18 @@
   "owner": "oscillators"
  },
  "l4_harm_4_level": {
-  "index": 236,
+  "index": 232,
   "name": "L4 Harm 4 Level",
   "kind": "float",
   "steps": null,
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "oscillators"
  },
  "l4_harm_4_detune": {
-  "index": 237,
+  "index": 233,
   "name": "L4 Harm 4 Detune",
   "kind": "float",
   "steps": null,
@@ -2618,7 +2574,7 @@
   "owner": "oscillators"
  },
  "l4_glide_time": {
-  "index": 238,
+  "index": 234,
   "name": "L4 Glide Time",
   "kind": "float",
   "steps": null,
@@ -2629,7 +2585,7 @@
   "owner": "oscillators"
  },
  "l4_glide_curve": {
-  "index": 239,
+  "index": 235,
   "name": "L4 Glide Curve",
   "kind": "name",
   "steps": 5,
@@ -2640,29 +2596,29 @@
   "owner": "oscillators"
  },
  "l4_bend_up": {
-  "index": 240,
+  "index": 236,
   "name": "L4 Bend Up",
   "kind": "int",
   "steps": 13,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 2.0,
   "owner": "oscillators"
  },
  "l4_bend_down": {
-  "index": 241,
+  "index": 237,
   "name": "L4 Bend Down",
   "kind": "int",
   "steps": 13,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 2.0,
   "owner": "oscillators"
  },
  "l4_f1_type": {
-  "index": 242,
+  "index": 238,
   "name": "L4 F1 Type",
   "kind": "name",
   "steps": 18,
@@ -2673,7 +2629,7 @@
   "owner": "filters"
  },
  "l4_f1_cutoff": {
-  "index": 243,
+  "index": 239,
   "name": "L4 F1 Cutoff",
   "kind": "float",
   "steps": null,
@@ -2684,7 +2640,7 @@
   "owner": "filters"
  },
  "l4_f1_res": {
-  "index": 244,
+  "index": 240,
   "name": "L4 F1 Res",
   "kind": "float",
   "steps": null,
@@ -2695,7 +2651,7 @@
   "owner": "filters"
  },
  "l4_f1_env_amt": {
-  "index": 245,
+  "index": 241,
   "name": "L4 F1 Env Amt",
   "kind": "float",
   "steps": null,
@@ -2706,7 +2662,7 @@
   "owner": "filters"
  },
  "l4_f1_key_track": {
-  "index": 246,
+  "index": 242,
   "name": "L4 F1 Key Track",
   "kind": "float",
   "steps": null,
@@ -2717,7 +2673,7 @@
   "owner": "filters"
  },
  "l4_f2_type": {
-  "index": 247,
+  "index": 243,
   "name": "L4 F2 Type",
   "kind": "name",
   "steps": 18,
@@ -2728,7 +2684,7 @@
   "owner": "filters"
  },
  "l4_f2_cutoff": {
-  "index": 248,
+  "index": 244,
   "name": "L4 F2 Cutoff",
   "kind": "float",
   "steps": null,
@@ -2739,7 +2695,7 @@
   "owner": "filters"
  },
  "l4_f2_res": {
-  "index": 249,
+  "index": 245,
   "name": "L4 F2 Res",
   "kind": "float",
   "steps": null,
@@ -2750,7 +2706,7 @@
   "owner": "filters"
  },
  "l4_filter_routing": {
-  "index": 250,
+  "index": 246,
   "name": "L4 Filter Routing",
   "kind": "name",
   "steps": 3,
@@ -2761,7 +2717,7 @@
   "owner": "filters"
  },
  "l4_filter_mix": {
-  "index": 251,
+  "index": 247,
   "name": "L4 Filter Mix",
   "kind": "float",
   "steps": null,
@@ -2772,7 +2728,7 @@
   "owner": "filters"
  },
  "l4_filter_saturate": {
-  "index": 252,
+  "index": 248,
   "name": "L4 Filter Saturate",
   "kind": "float",
   "steps": null,
@@ -2783,7 +2739,7 @@
   "owner": "filters"
  },
  "l4_amp_attack": {
-  "index": 253,
+  "index": 249,
   "name": "L4 Amp Attack",
   "kind": "float",
   "steps": null,
@@ -2794,7 +2750,7 @@
   "owner": "modulation"
  },
  "l4_amp_decay": {
-  "index": 254,
+  "index": 250,
   "name": "L4 Amp Decay",
   "kind": "float",
   "steps": null,
@@ -2805,7 +2761,7 @@
   "owner": "modulation"
  },
  "l4_amp_sustain": {
-  "index": 255,
+  "index": 251,
   "name": "L4 Amp Sustain",
   "kind": "float",
   "steps": null,
@@ -2816,7 +2772,7 @@
   "owner": "modulation"
  },
  "l4_amp_release": {
-  "index": 256,
+  "index": 252,
   "name": "L4 Amp Release",
   "kind": "float",
   "steps": null,
@@ -2827,7 +2783,7 @@
   "owner": "modulation"
  },
  "l4_amp_vel_amt": {
-  "index": 257,
+  "index": 253,
   "name": "L4 Amp Vel Amt",
   "kind": "float",
   "steps": null,
@@ -2838,7 +2794,7 @@
   "owner": "modulation"
  },
  "l4_fenv_attack": {
-  "index": 258,
+  "index": 254,
   "name": "L4 FEnv Attack",
   "kind": "float",
   "steps": null,
@@ -2849,7 +2805,7 @@
   "owner": "modulation"
  },
  "l4_fenv_decay": {
-  "index": 259,
+  "index": 255,
   "name": "L4 FEnv Decay",
   "kind": "float",
   "steps": null,
@@ -2860,7 +2816,7 @@
   "owner": "modulation"
  },
  "l4_fenv_sustain": {
-  "index": 260,
+  "index": 256,
   "name": "L4 FEnv Sustain",
   "kind": "float",
   "steps": null,
@@ -2871,7 +2827,7 @@
   "owner": "modulation"
  },
  "l4_fenv_release": {
-  "index": 261,
+  "index": 257,
   "name": "L4 FEnv Release",
   "kind": "float",
   "steps": null,
@@ -2882,7 +2838,7 @@
   "owner": "modulation"
  },
  "l4_level": {
-  "index": 262,
+  "index": 258,
   "name": "L4 Level",
   "kind": "float",
   "steps": null,
@@ -2893,7 +2849,7 @@
   "owner": "stack"
  },
  "l4_pan": {
-  "index": 263,
+  "index": 259,
   "name": "L4 Pan",
   "kind": "float",
   "steps": null,
@@ -2904,7 +2860,7 @@
   "owner": "stack"
  },
  "l4_mute": {
-  "index": 264,
+  "index": 260,
   "name": "L4 Mute",
   "kind": "name",
   "steps": 2,
@@ -2915,7 +2871,7 @@
   "owner": "stack"
  },
  "l4_solo": {
-  "index": 265,
+  "index": 261,
   "name": "L4 Solo",
   "kind": "name",
   "steps": 2,
@@ -2926,7 +2882,7 @@
   "owner": "stack"
  },
  "l4_send_verb": {
-  "index": 266,
+  "index": 262,
   "name": "L4 Send Verb",
   "kind": "float",
   "steps": null,
@@ -2937,7 +2893,7 @@
   "owner": "stack"
  },
  "l4_send_delay": {
-  "index": 267,
+  "index": 263,
   "name": "L4 Send Delay",
   "kind": "float",
   "steps": null,
@@ -2948,7 +2904,7 @@
   "owner": "stack"
  },
  "modenv_1_attack": {
-  "index": 268,
+  "index": 264,
   "name": "ModEnv 1 Attack",
   "kind": "float",
   "steps": null,
@@ -2959,7 +2915,7 @@
   "owner": "modulation"
  },
  "modenv_1_decay": {
-  "index": 269,
+  "index": 265,
   "name": "ModEnv 1 Decay",
   "kind": "float",
   "steps": null,
@@ -2970,7 +2926,7 @@
   "owner": "modulation"
  },
  "modenv_1_sustain": {
-  "index": 270,
+  "index": 266,
   "name": "ModEnv 1 Sustain",
   "kind": "float",
   "steps": null,
@@ -2981,7 +2937,7 @@
   "owner": "modulation"
  },
  "modenv_1_release": {
-  "index": 271,
+  "index": 267,
   "name": "ModEnv 1 Release",
   "kind": "float",
   "steps": null,
@@ -2992,7 +2948,7 @@
   "owner": "modulation"
  },
  "modenv_1_loop": {
-  "index": 272,
+  "index": 268,
   "name": "ModEnv 1 Loop",
   "kind": "name",
   "steps": 3,
@@ -3003,7 +2959,7 @@
   "owner": "modulation"
  },
  "modenv_1_chaos": {
-  "index": 273,
+  "index": 269,
   "name": "ModEnv 1 Chaos",
   "kind": "float",
   "steps": null,
@@ -3014,7 +2970,7 @@
   "owner": "modulation"
  },
  "modenv_1_amount": {
-  "index": 274,
+  "index": 270,
   "name": "ModEnv 1 Amount",
   "kind": "float",
   "steps": null,
@@ -3025,7 +2981,7 @@
   "owner": "modulation"
  },
  "modenv_2_attack": {
-  "index": 275,
+  "index": 271,
   "name": "ModEnv 2 Attack",
   "kind": "float",
   "steps": null,
@@ -3036,7 +2992,7 @@
   "owner": "modulation"
  },
  "modenv_2_decay": {
-  "index": 276,
+  "index": 272,
   "name": "ModEnv 2 Decay",
   "kind": "float",
   "steps": null,
@@ -3047,7 +3003,7 @@
   "owner": "modulation"
  },
  "modenv_2_sustain": {
-  "index": 277,
+  "index": 273,
   "name": "ModEnv 2 Sustain",
   "kind": "float",
   "steps": null,
@@ -3058,7 +3014,7 @@
   "owner": "modulation"
  },
  "modenv_2_release": {
-  "index": 278,
+  "index": 274,
   "name": "ModEnv 2 Release",
   "kind": "float",
   "steps": null,
@@ -3069,7 +3025,7 @@
   "owner": "modulation"
  },
  "modenv_2_loop": {
-  "index": 279,
+  "index": 275,
   "name": "ModEnv 2 Loop",
   "kind": "name",
   "steps": 3,
@@ -3080,7 +3036,7 @@
   "owner": "modulation"
  },
  "modenv_2_chaos": {
-  "index": 280,
+  "index": 276,
   "name": "ModEnv 2 Chaos",
   "kind": "float",
   "steps": null,
@@ -3091,7 +3047,7 @@
   "owner": "modulation"
  },
  "modenv_2_amount": {
-  "index": 281,
+  "index": 277,
   "name": "ModEnv 2 Amount",
   "kind": "float",
   "steps": null,
@@ -3102,7 +3058,7 @@
   "owner": "modulation"
  },
  "modenv_3_attack": {
-  "index": 282,
+  "index": 278,
   "name": "ModEnv 3 Attack",
   "kind": "float",
   "steps": null,
@@ -3113,7 +3069,7 @@
   "owner": "modulation"
  },
  "modenv_3_decay": {
-  "index": 283,
+  "index": 279,
   "name": "ModEnv 3 Decay",
   "kind": "float",
   "steps": null,
@@ -3124,7 +3080,7 @@
   "owner": "modulation"
  },
  "modenv_3_sustain": {
-  "index": 284,
+  "index": 280,
   "name": "ModEnv 3 Sustain",
   "kind": "float",
   "steps": null,
@@ -3135,7 +3091,7 @@
   "owner": "modulation"
  },
  "modenv_3_release": {
-  "index": 285,
+  "index": 281,
   "name": "ModEnv 3 Release",
   "kind": "float",
   "steps": null,
@@ -3146,7 +3102,7 @@
   "owner": "modulation"
  },
  "modenv_3_loop": {
-  "index": 286,
+  "index": 282,
   "name": "ModEnv 3 Loop",
   "kind": "name",
   "steps": 3,
@@ -3157,7 +3113,7 @@
   "owner": "modulation"
  },
  "modenv_3_chaos": {
-  "index": 287,
+  "index": 283,
   "name": "ModEnv 3 Chaos",
   "kind": "float",
   "steps": null,
@@ -3168,7 +3124,7 @@
   "owner": "modulation"
  },
  "modenv_3_amount": {
-  "index": 288,
+  "index": 284,
   "name": "ModEnv 3 Amount",
   "kind": "float",
   "steps": null,
@@ -3179,7 +3135,7 @@
   "owner": "modulation"
  },
  "modenv_4_attack": {
-  "index": 289,
+  "index": 285,
   "name": "ModEnv 4 Attack",
   "kind": "float",
   "steps": null,
@@ -3190,7 +3146,7 @@
   "owner": "modulation"
  },
  "modenv_4_decay": {
-  "index": 290,
+  "index": 286,
   "name": "ModEnv 4 Decay",
   "kind": "float",
   "steps": null,
@@ -3201,7 +3157,7 @@
   "owner": "modulation"
  },
  "modenv_4_sustain": {
-  "index": 291,
+  "index": 287,
   "name": "ModEnv 4 Sustain",
   "kind": "float",
   "steps": null,
@@ -3212,7 +3168,7 @@
   "owner": "modulation"
  },
  "modenv_4_release": {
-  "index": 292,
+  "index": 288,
   "name": "ModEnv 4 Release",
   "kind": "float",
   "steps": null,
@@ -3223,7 +3179,7 @@
   "owner": "modulation"
  },
  "modenv_4_loop": {
-  "index": 293,
+  "index": 289,
   "name": "ModEnv 4 Loop",
   "kind": "name",
   "steps": 3,
@@ -3234,7 +3190,7 @@
   "owner": "modulation"
  },
  "modenv_4_chaos": {
-  "index": 294,
+  "index": 290,
   "name": "ModEnv 4 Chaos",
   "kind": "float",
   "steps": null,
@@ -3245,7 +3201,7 @@
   "owner": "modulation"
  },
  "modenv_4_amount": {
-  "index": 295,
+  "index": 291,
   "name": "ModEnv 4 Amount",
   "kind": "float",
   "steps": null,
@@ -3255,1714 +3211,141 @@
   "default": 0.5,
   "owner": "modulation"
  },
- "lfo_1_shape": {
+ "lfo_select": {
+  "index": 292,
+  "name": "LFO Select",
+  "kind": "int",
+  "steps": 6,
+  "offset": 1,
+  "unit": null,
+  "names": null,
+  "default": 1.0,
+  "owner": "modulation"
+ },
+ "lfo_shape": {
+  "index": 293,
+  "name": "LFO Shape",
+  "kind": "name",
+  "steps": 8,
+  "offset": null,
+  "unit": null,
+  "names": 8,
+  "default": 0.0,
+  "owner": "modulation"
+ },
+ "lfo_rate": {
+  "index": 294,
+  "name": "LFO Rate",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": "Hz",
+  "names": null,
+  "default": 0.5,
+  "owner": "modulation"
+ },
+ "lfo_rate_sync": {
+  "index": 295,
+  "name": "LFO Rate Sync",
+  "kind": "name",
+  "steps": 13,
+  "offset": null,
+  "unit": null,
+  "names": 13,
+  "default": 0.0,
+  "owner": "modulation"
+ },
+ "lfo_delay": {
   "index": 296,
-  "name": "LFO 1 Shape",
-  "kind": "name",
-  "steps": 8,
+  "name": "LFO Delay",
+  "kind": "float",
+  "steps": null,
   "offset": null,
-  "unit": null,
-  "names": 8,
-  "default": 0.0,
+  "unit": "ms",
+  "names": null,
+  "default": 0.5,
   "owner": "modulation"
  },
- "lfo_1_rate": {
+ "lfo_fade": {
   "index": 297,
-  "name": "LFO 1 Rate",
+  "name": "LFO Fade",
   "kind": "float",
   "steps": null,
   "offset": null,
-  "unit": "Hz",
+  "unit": "ms",
   "names": null,
   "default": 0.5,
   "owner": "modulation"
  },
- "lfo_1_rate_sync": {
+ "lfo_amount": {
   "index": 298,
-  "name": "LFO 1 Rate Sync",
-  "kind": "name",
-  "steps": 13,
+  "name": "LFO Amount",
+  "kind": "float",
+  "steps": null,
   "offset": null,
-  "unit": null,
-  "names": 13,
-  "default": 0.0,
+  "unit": "%",
+  "names": null,
+  "default": 0.5,
   "owner": "modulation"
  },
- "lfo_1_delay": {
+ "mod_select": {
   "index": 299,
-  "name": "LFO 1 Delay",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
+  "name": "Mod Select",
+  "kind": "int",
+  "steps": 24,
+  "offset": 1,
+  "unit": null,
   "names": null,
-  "default": 0.5,
+  "default": 1.0,
   "owner": "modulation"
  },
- "lfo_1_fade": {
+ "mod_source": {
   "index": 300,
-  "name": "LFO 1 Fade",
-  "kind": "float",
-  "steps": null,
+  "name": "Mod Source",
+  "kind": "name",
+  "steps": 40,
   "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
+  "unit": null,
+  "names": 40,
+  "default": 0.0,
   "owner": "modulation"
  },
- "lfo_1_amount": {
+ "mod_target": {
   "index": 301,
-  "name": "LFO 1 Amount",
-  "kind": "float",
-  "steps": null,
+  "name": "Mod Target",
+  "kind": "name",
+  "steps": 150,
   "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
+  "unit": null,
+  "names": 150,
+  "default": 0.0,
   "owner": "modulation"
  },
- "lfo_2_shape": {
+ "mod_amount": {
   "index": 302,
-  "name": "LFO 2 Shape",
-  "kind": "name",
-  "steps": 8,
+  "name": "Mod Amount",
+  "kind": "float",
+  "steps": null,
   "offset": null,
-  "unit": null,
-  "names": 8,
-  "default": 0.0,
+  "unit": "%",
+  "names": null,
+  "default": 0.5,
   "owner": "modulation"
  },
- "lfo_2_rate": {
+ "mod_invert": {
   "index": 303,
-  "name": "LFO 2 Rate",
-  "kind": "float",
-  "steps": null,
+  "name": "Mod Invert",
+  "kind": "name",
+  "steps": 2,
   "offset": null,
-  "unit": "Hz",
-  "names": null,
-  "default": 0.5,
+  "unit": null,
+  "names": 2,
+  "default": 0.0,
   "owner": "modulation"
  },
- "lfo_2_rate_sync": {
+ "mod_smooth": {
   "index": 304,
-  "name": "LFO 2 Rate Sync",
-  "kind": "name",
-  "steps": 13,
-  "offset": null,
-  "unit": null,
-  "names": 13,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "lfo_2_delay": {
-  "index": 305,
-  "name": "LFO 2 Delay",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_2_fade": {
-  "index": 306,
-  "name": "LFO 2 Fade",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_2_amount": {
-  "index": 307,
-  "name": "LFO 2 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_3_shape": {
-  "index": 308,
-  "name": "LFO 3 Shape",
-  "kind": "name",
-  "steps": 8,
-  "offset": null,
-  "unit": null,
-  "names": 8,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "lfo_3_rate": {
-  "index": 309,
-  "name": "LFO 3 Rate",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "Hz",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_3_rate_sync": {
-  "index": 310,
-  "name": "LFO 3 Rate Sync",
-  "kind": "name",
-  "steps": 13,
-  "offset": null,
-  "unit": null,
-  "names": 13,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "lfo_3_delay": {
-  "index": 311,
-  "name": "LFO 3 Delay",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_3_fade": {
-  "index": 312,
-  "name": "LFO 3 Fade",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_3_amount": {
-  "index": 313,
-  "name": "LFO 3 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_4_shape": {
-  "index": 314,
-  "name": "LFO 4 Shape",
-  "kind": "name",
-  "steps": 8,
-  "offset": null,
-  "unit": null,
-  "names": 8,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "lfo_4_rate": {
-  "index": 315,
-  "name": "LFO 4 Rate",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "Hz",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_4_rate_sync": {
-  "index": 316,
-  "name": "LFO 4 Rate Sync",
-  "kind": "name",
-  "steps": 13,
-  "offset": null,
-  "unit": null,
-  "names": 13,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "lfo_4_delay": {
-  "index": 317,
-  "name": "LFO 4 Delay",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_4_fade": {
-  "index": 318,
-  "name": "LFO 4 Fade",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_4_amount": {
-  "index": 319,
-  "name": "LFO 4 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_5_shape": {
-  "index": 320,
-  "name": "LFO 5 Shape",
-  "kind": "name",
-  "steps": 8,
-  "offset": null,
-  "unit": null,
-  "names": 8,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "lfo_5_rate": {
-  "index": 321,
-  "name": "LFO 5 Rate",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "Hz",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_5_rate_sync": {
-  "index": 322,
-  "name": "LFO 5 Rate Sync",
-  "kind": "name",
-  "steps": 13,
-  "offset": null,
-  "unit": null,
-  "names": 13,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "lfo_5_delay": {
-  "index": 323,
-  "name": "LFO 5 Delay",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_5_fade": {
-  "index": 324,
-  "name": "LFO 5 Fade",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_5_amount": {
-  "index": 325,
-  "name": "LFO 5 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_6_shape": {
-  "index": 326,
-  "name": "LFO 6 Shape",
-  "kind": "name",
-  "steps": 8,
-  "offset": null,
-  "unit": null,
-  "names": 8,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "lfo_6_rate": {
-  "index": 327,
-  "name": "LFO 6 Rate",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "Hz",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_6_rate_sync": {
-  "index": 328,
-  "name": "LFO 6 Rate Sync",
-  "kind": "name",
-  "steps": 13,
-  "offset": null,
-  "unit": null,
-  "names": 13,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "lfo_6_delay": {
-  "index": 329,
-  "name": "LFO 6 Delay",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_6_fade": {
-  "index": 330,
-  "name": "LFO 6 Fade",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "lfo_6_amount": {
-  "index": 331,
-  "name": "LFO 6 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_01_source": {
-  "index": 332,
-  "name": "Mod 01 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_01_target": {
-  "index": 333,
-  "name": "Mod 01 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_01_amount": {
-  "index": 334,
-  "name": "Mod 01 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_01_invert": {
-  "index": 335,
-  "name": "Mod 01 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_01_smooth": {
-  "index": 336,
-  "name": "Mod 01 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_02_source": {
-  "index": 337,
-  "name": "Mod 02 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_02_target": {
-  "index": 338,
-  "name": "Mod 02 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_02_amount": {
-  "index": 339,
-  "name": "Mod 02 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_02_invert": {
-  "index": 340,
-  "name": "Mod 02 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_02_smooth": {
-  "index": 341,
-  "name": "Mod 02 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_03_source": {
-  "index": 342,
-  "name": "Mod 03 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_03_target": {
-  "index": 343,
-  "name": "Mod 03 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_03_amount": {
-  "index": 344,
-  "name": "Mod 03 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_03_invert": {
-  "index": 345,
-  "name": "Mod 03 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_03_smooth": {
-  "index": 346,
-  "name": "Mod 03 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_04_source": {
-  "index": 347,
-  "name": "Mod 04 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_04_target": {
-  "index": 348,
-  "name": "Mod 04 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_04_amount": {
-  "index": 349,
-  "name": "Mod 04 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_04_invert": {
-  "index": 350,
-  "name": "Mod 04 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_04_smooth": {
-  "index": 351,
-  "name": "Mod 04 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_05_source": {
-  "index": 352,
-  "name": "Mod 05 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_05_target": {
-  "index": 353,
-  "name": "Mod 05 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_05_amount": {
-  "index": 354,
-  "name": "Mod 05 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_05_invert": {
-  "index": 355,
-  "name": "Mod 05 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_05_smooth": {
-  "index": 356,
-  "name": "Mod 05 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_06_source": {
-  "index": 357,
-  "name": "Mod 06 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_06_target": {
-  "index": 358,
-  "name": "Mod 06 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_06_amount": {
-  "index": 359,
-  "name": "Mod 06 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_06_invert": {
-  "index": 360,
-  "name": "Mod 06 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_06_smooth": {
-  "index": 361,
-  "name": "Mod 06 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_07_source": {
-  "index": 362,
-  "name": "Mod 07 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_07_target": {
-  "index": 363,
-  "name": "Mod 07 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_07_amount": {
-  "index": 364,
-  "name": "Mod 07 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_07_invert": {
-  "index": 365,
-  "name": "Mod 07 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_07_smooth": {
-  "index": 366,
-  "name": "Mod 07 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_08_source": {
-  "index": 367,
-  "name": "Mod 08 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_08_target": {
-  "index": 368,
-  "name": "Mod 08 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_08_amount": {
-  "index": 369,
-  "name": "Mod 08 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_08_invert": {
-  "index": 370,
-  "name": "Mod 08 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_08_smooth": {
-  "index": 371,
-  "name": "Mod 08 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_09_source": {
-  "index": 372,
-  "name": "Mod 09 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_09_target": {
-  "index": 373,
-  "name": "Mod 09 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_09_amount": {
-  "index": 374,
-  "name": "Mod 09 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_09_invert": {
-  "index": 375,
-  "name": "Mod 09 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_09_smooth": {
-  "index": 376,
-  "name": "Mod 09 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_10_source": {
-  "index": 377,
-  "name": "Mod 10 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_10_target": {
-  "index": 378,
-  "name": "Mod 10 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_10_amount": {
-  "index": 379,
-  "name": "Mod 10 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_10_invert": {
-  "index": 380,
-  "name": "Mod 10 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_10_smooth": {
-  "index": 381,
-  "name": "Mod 10 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_11_source": {
-  "index": 382,
-  "name": "Mod 11 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_11_target": {
-  "index": 383,
-  "name": "Mod 11 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_11_amount": {
-  "index": 384,
-  "name": "Mod 11 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_11_invert": {
-  "index": 385,
-  "name": "Mod 11 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_11_smooth": {
-  "index": 386,
-  "name": "Mod 11 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_12_source": {
-  "index": 387,
-  "name": "Mod 12 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_12_target": {
-  "index": 388,
-  "name": "Mod 12 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_12_amount": {
-  "index": 389,
-  "name": "Mod 12 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_12_invert": {
-  "index": 390,
-  "name": "Mod 12 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_12_smooth": {
-  "index": 391,
-  "name": "Mod 12 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_13_source": {
-  "index": 392,
-  "name": "Mod 13 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_13_target": {
-  "index": 393,
-  "name": "Mod 13 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_13_amount": {
-  "index": 394,
-  "name": "Mod 13 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_13_invert": {
-  "index": 395,
-  "name": "Mod 13 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_13_smooth": {
-  "index": 396,
-  "name": "Mod 13 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_14_source": {
-  "index": 397,
-  "name": "Mod 14 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_14_target": {
-  "index": 398,
-  "name": "Mod 14 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_14_amount": {
-  "index": 399,
-  "name": "Mod 14 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_14_invert": {
-  "index": 400,
-  "name": "Mod 14 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_14_smooth": {
-  "index": 401,
-  "name": "Mod 14 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_15_source": {
-  "index": 402,
-  "name": "Mod 15 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_15_target": {
-  "index": 403,
-  "name": "Mod 15 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_15_amount": {
-  "index": 404,
-  "name": "Mod 15 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_15_invert": {
-  "index": 405,
-  "name": "Mod 15 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_15_smooth": {
-  "index": 406,
-  "name": "Mod 15 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_16_source": {
-  "index": 407,
-  "name": "Mod 16 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_16_target": {
-  "index": 408,
-  "name": "Mod 16 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_16_amount": {
-  "index": 409,
-  "name": "Mod 16 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_16_invert": {
-  "index": 410,
-  "name": "Mod 16 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_16_smooth": {
-  "index": 411,
-  "name": "Mod 16 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_17_source": {
-  "index": 412,
-  "name": "Mod 17 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_17_target": {
-  "index": 413,
-  "name": "Mod 17 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_17_amount": {
-  "index": 414,
-  "name": "Mod 17 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_17_invert": {
-  "index": 415,
-  "name": "Mod 17 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_17_smooth": {
-  "index": 416,
-  "name": "Mod 17 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_18_source": {
-  "index": 417,
-  "name": "Mod 18 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_18_target": {
-  "index": 418,
-  "name": "Mod 18 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_18_amount": {
-  "index": 419,
-  "name": "Mod 18 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_18_invert": {
-  "index": 420,
-  "name": "Mod 18 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_18_smooth": {
-  "index": 421,
-  "name": "Mod 18 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_19_source": {
-  "index": 422,
-  "name": "Mod 19 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_19_target": {
-  "index": 423,
-  "name": "Mod 19 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_19_amount": {
-  "index": 424,
-  "name": "Mod 19 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_19_invert": {
-  "index": 425,
-  "name": "Mod 19 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_19_smooth": {
-  "index": 426,
-  "name": "Mod 19 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_20_source": {
-  "index": 427,
-  "name": "Mod 20 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_20_target": {
-  "index": 428,
-  "name": "Mod 20 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_20_amount": {
-  "index": 429,
-  "name": "Mod 20 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_20_invert": {
-  "index": 430,
-  "name": "Mod 20 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_20_smooth": {
-  "index": 431,
-  "name": "Mod 20 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_21_source": {
-  "index": 432,
-  "name": "Mod 21 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_21_target": {
-  "index": 433,
-  "name": "Mod 21 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_21_amount": {
-  "index": 434,
-  "name": "Mod 21 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_21_invert": {
-  "index": 435,
-  "name": "Mod 21 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_21_smooth": {
-  "index": 436,
-  "name": "Mod 21 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_22_source": {
-  "index": 437,
-  "name": "Mod 22 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_22_target": {
-  "index": 438,
-  "name": "Mod 22 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_22_amount": {
-  "index": 439,
-  "name": "Mod 22 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_22_invert": {
-  "index": 440,
-  "name": "Mod 22 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_22_smooth": {
-  "index": 441,
-  "name": "Mod 22 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_23_source": {
-  "index": 442,
-  "name": "Mod 23 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_23_target": {
-  "index": 443,
-  "name": "Mod 23 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_23_amount": {
-  "index": 444,
-  "name": "Mod 23 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_23_invert": {
-  "index": 445,
-  "name": "Mod 23 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_23_smooth": {
-  "index": 446,
-  "name": "Mod 23 Smooth",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "ms",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_24_source": {
-  "index": 447,
-  "name": "Mod 24 Source",
-  "kind": "name",
-  "steps": 40,
-  "offset": null,
-  "unit": null,
-  "names": 40,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_24_target": {
-  "index": 448,
-  "name": "Mod 24 Target",
-  "kind": "name",
-  "steps": 150,
-  "offset": null,
-  "unit": null,
-  "names": 150,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_24_amount": {
-  "index": 449,
-  "name": "Mod 24 Amount",
-  "kind": "float",
-  "steps": null,
-  "offset": null,
-  "unit": "%",
-  "names": null,
-  "default": 0.5,
-  "owner": "modulation"
- },
- "mod_24_invert": {
-  "index": 450,
-  "name": "Mod 24 Invert",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 0.0,
-  "owner": "modulation"
- },
- "mod_24_smooth": {
-  "index": 451,
-  "name": "Mod 24 Smooth",
+  "name": "Mod Smooth",
   "kind": "float",
   "steps": null,
   "offset": null,
@@ -4972,7 +3355,7 @@
   "owner": "modulation"
  },
  "orb_x": {
-  "index": 452,
+  "index": 305,
   "name": "Orb X",
   "kind": "float",
   "steps": null,
@@ -4983,7 +3366,7 @@
   "owner": "orbzone"
  },
  "orb_y": {
-  "index": 453,
+  "index": 306,
   "name": "Orb Y",
   "kind": "float",
   "steps": null,
@@ -4994,7 +3377,7 @@
   "owner": "orbzone"
  },
  "orb_depth": {
-  "index": 454,
+  "index": 307,
   "name": "Orb Depth",
   "kind": "float",
   "steps": null,
@@ -5005,7 +3388,7 @@
   "owner": "orbzone"
  },
  "orb_inertia": {
-  "index": 455,
+  "index": 308,
   "name": "Orb Inertia",
   "kind": "float",
   "steps": null,
@@ -5016,7 +3399,7 @@
   "owner": "orbzone"
  },
  "orb_attractor": {
-  "index": 456,
+  "index": 309,
   "name": "Orb Attractor",
   "kind": "name",
   "steps": 2,
@@ -5027,7 +3410,7 @@
   "owner": "orbzone"
  },
  "orb_attractor_rate": {
-  "index": 457,
+  "index": 310,
   "name": "Orb Attractor Rate",
   "kind": "float",
   "steps": null,
@@ -5038,7 +3421,7 @@
   "owner": "orbzone"
  },
  "macro_tone": {
-  "index": 458,
+  "index": 311,
   "name": "Macro Tone",
   "kind": "float",
   "steps": null,
@@ -5049,7 +3432,7 @@
   "owner": "macros"
  },
  "macro_ambience": {
-  "index": 459,
+  "index": 312,
   "name": "Macro Ambience",
   "kind": "float",
   "steps": null,
@@ -5060,7 +3443,7 @@
   "owner": "macros"
  },
  "macro_filter": {
-  "index": 460,
+  "index": 313,
   "name": "Macro Filter",
   "kind": "float",
   "steps": null,
@@ -5071,7 +3454,7 @@
   "owner": "macros"
  },
  "macro_envelope": {
-  "index": 461,
+  "index": 314,
   "name": "Macro Envelope",
   "kind": "float",
   "steps": null,
@@ -5082,7 +3465,7 @@
   "owner": "macros"
  },
  "macro_vibrato": {
-  "index": 462,
+  "index": 315,
   "name": "Macro Vibrato",
   "kind": "float",
   "steps": null,
@@ -5093,7 +3476,7 @@
   "owner": "macros"
  },
  "macro_unison": {
-  "index": 463,
+  "index": 316,
   "name": "Macro Unison",
   "kind": "float",
   "steps": null,
@@ -5104,7 +3487,7 @@
   "owner": "macros"
  },
  "arp_on": {
-  "index": 464,
+  "index": 317,
   "name": "Arp On",
   "kind": "name",
   "steps": 2,
@@ -5115,7 +3498,7 @@
   "owner": "arp"
  },
  "arp_mode": {
-  "index": 465,
+  "index": 318,
   "name": "Arp Mode",
   "kind": "name",
   "steps": 8,
@@ -5126,7 +3509,7 @@
   "owner": "arp"
  },
  "arp_rate": {
-  "index": 466,
+  "index": 319,
   "name": "Arp Rate",
   "kind": "name",
   "steps": 13,
@@ -5137,7 +3520,7 @@
   "owner": "arp"
  },
  "arp_octaves": {
-  "index": 467,
+  "index": 320,
   "name": "Arp Octaves",
   "kind": "int",
   "steps": 4,
@@ -5148,7 +3531,7 @@
   "owner": "arp"
  },
  "arp_swing": {
-  "index": 468,
+  "index": 321,
   "name": "Arp Swing",
   "kind": "float",
   "steps": null,
@@ -5159,7 +3542,7 @@
   "owner": "arp"
  },
  "arp_gate": {
-  "index": 469,
+  "index": 322,
   "name": "Arp Gate",
   "kind": "float",
   "steps": null,
@@ -5170,7 +3553,7 @@
   "owner": "arp"
  },
  "arp_step_select": {
-  "index": 470,
+  "index": 323,
   "name": "Arp Step Select",
   "kind": "int",
   "steps": 32,
@@ -5181,7 +3564,7 @@
   "owner": "arp"
  },
  "arp_step_vel": {
-  "index": 471,
+  "index": 324,
   "name": "Arp Step Vel",
   "kind": "float",
   "steps": null,
@@ -5192,7 +3575,7 @@
   "owner": "arp"
  },
  "arp_step_len": {
-  "index": 472,
+  "index": 325,
   "name": "Arp Step Len",
   "kind": "float",
   "steps": null,
@@ -5203,18 +3586,18 @@
   "owner": "arp"
  },
  "arp_step_transpose": {
-  "index": 473,
+  "index": 326,
   "name": "Arp Step Transpose",
   "kind": "int",
   "steps": 25,
   "offset": -12,
   "unit": null,
   "names": null,
-  "default": -12.0,
+  "default": 0.0,
   "owner": "arp"
  },
  "arp_step_tie": {
-  "index": 474,
+  "index": 327,
   "name": "Arp Step Tie",
   "kind": "name",
   "steps": 2,
@@ -5225,7 +3608,7 @@
   "owner": "arp"
  },
  "fx_1_type": {
-  "index": 475,
+  "index": 328,
   "name": "FX 1 Type",
   "kind": "name",
   "steps": 24,
@@ -5236,7 +3619,7 @@
   "owner": "fx"
  },
  "fx_1_mix": {
-  "index": 476,
+  "index": 329,
   "name": "FX 1 Mix",
   "kind": "float",
   "steps": null,
@@ -5247,7 +3630,7 @@
   "owner": "fx"
  },
  "fx_1_param_1": {
-  "index": 477,
+  "index": 330,
   "name": "FX 1 Param 1",
   "kind": "float",
   "steps": null,
@@ -5258,7 +3641,7 @@
   "owner": "fx"
  },
  "fx_1_param_2": {
-  "index": 478,
+  "index": 331,
   "name": "FX 1 Param 2",
   "kind": "float",
   "steps": null,
@@ -5269,7 +3652,7 @@
   "owner": "fx"
  },
  "fx_1_param_3": {
-  "index": 479,
+  "index": 332,
   "name": "FX 1 Param 3",
   "kind": "float",
   "steps": null,
@@ -5280,7 +3663,7 @@
   "owner": "fx"
  },
  "fx_1_param_4": {
-  "index": 480,
+  "index": 333,
   "name": "FX 1 Param 4",
   "kind": "float",
   "steps": null,
@@ -5291,7 +3674,7 @@
   "owner": "fx"
  },
  "fx_2_type": {
-  "index": 481,
+  "index": 334,
   "name": "FX 2 Type",
   "kind": "name",
   "steps": 24,
@@ -5302,7 +3685,7 @@
   "owner": "fx"
  },
  "fx_2_mix": {
-  "index": 482,
+  "index": 335,
   "name": "FX 2 Mix",
   "kind": "float",
   "steps": null,
@@ -5313,7 +3696,7 @@
   "owner": "fx"
  },
  "fx_2_param_1": {
-  "index": 483,
+  "index": 336,
   "name": "FX 2 Param 1",
   "kind": "float",
   "steps": null,
@@ -5324,7 +3707,7 @@
   "owner": "fx"
  },
  "fx_2_param_2": {
-  "index": 484,
+  "index": 337,
   "name": "FX 2 Param 2",
   "kind": "float",
   "steps": null,
@@ -5335,7 +3718,7 @@
   "owner": "fx"
  },
  "fx_2_param_3": {
-  "index": 485,
+  "index": 338,
   "name": "FX 2 Param 3",
   "kind": "float",
   "steps": null,
@@ -5346,7 +3729,7 @@
   "owner": "fx"
  },
  "fx_2_param_4": {
-  "index": 486,
+  "index": 339,
   "name": "FX 2 Param 4",
   "kind": "float",
   "steps": null,
@@ -5357,7 +3740,7 @@
   "owner": "fx"
  },
  "fx_3_type": {
-  "index": 487,
+  "index": 340,
   "name": "FX 3 Type",
   "kind": "name",
   "steps": 24,
@@ -5368,7 +3751,7 @@
   "owner": "fx"
  },
  "fx_3_mix": {
-  "index": 488,
+  "index": 341,
   "name": "FX 3 Mix",
   "kind": "float",
   "steps": null,
@@ -5379,7 +3762,7 @@
   "owner": "fx"
  },
  "fx_3_param_1": {
-  "index": 489,
+  "index": 342,
   "name": "FX 3 Param 1",
   "kind": "float",
   "steps": null,
@@ -5390,7 +3773,7 @@
   "owner": "fx"
  },
  "fx_3_param_2": {
-  "index": 490,
+  "index": 343,
   "name": "FX 3 Param 2",
   "kind": "float",
   "steps": null,
@@ -5401,7 +3784,7 @@
   "owner": "fx"
  },
  "fx_3_param_3": {
-  "index": 491,
+  "index": 344,
   "name": "FX 3 Param 3",
   "kind": "float",
   "steps": null,
@@ -5412,7 +3795,7 @@
   "owner": "fx"
  },
  "fx_3_param_4": {
-  "index": 492,
+  "index": 345,
   "name": "FX 3 Param 4",
   "kind": "float",
   "steps": null,
@@ -5423,7 +3806,7 @@
   "owner": "fx"
  },
  "fx_4_type": {
-  "index": 493,
+  "index": 346,
   "name": "FX 4 Type",
   "kind": "name",
   "steps": 24,
@@ -5434,7 +3817,7 @@
   "owner": "fx"
  },
  "fx_4_mix": {
-  "index": 494,
+  "index": 347,
   "name": "FX 4 Mix",
   "kind": "float",
   "steps": null,
@@ -5445,7 +3828,7 @@
   "owner": "fx"
  },
  "fx_4_param_1": {
-  "index": 495,
+  "index": 348,
   "name": "FX 4 Param 1",
   "kind": "float",
   "steps": null,
@@ -5456,7 +3839,7 @@
   "owner": "fx"
  },
  "fx_4_param_2": {
-  "index": 496,
+  "index": 349,
   "name": "FX 4 Param 2",
   "kind": "float",
   "steps": null,
@@ -5467,7 +3850,7 @@
   "owner": "fx"
  },
  "fx_4_param_3": {
-  "index": 497,
+  "index": 350,
   "name": "FX 4 Param 3",
   "kind": "float",
   "steps": null,
@@ -5478,7 +3861,7 @@
   "owner": "fx"
  },
  "fx_4_param_4": {
-  "index": 498,
+  "index": 351,
   "name": "FX 4 Param 4",
   "kind": "float",
   "steps": null,
@@ -5489,7 +3872,7 @@
   "owner": "fx"
  },
  "fx_5_type": {
-  "index": 499,
+  "index": 352,
   "name": "FX 5 Type",
   "kind": "name",
   "steps": 24,
@@ -5500,7 +3883,7 @@
   "owner": "fx"
  },
  "fx_5_mix": {
-  "index": 500,
+  "index": 353,
   "name": "FX 5 Mix",
   "kind": "float",
   "steps": null,
@@ -5511,7 +3894,7 @@
   "owner": "fx"
  },
  "fx_5_param_1": {
-  "index": 501,
+  "index": 354,
   "name": "FX 5 Param 1",
   "kind": "float",
   "steps": null,
@@ -5522,7 +3905,7 @@
   "owner": "fx"
  },
  "fx_5_param_2": {
-  "index": 502,
+  "index": 355,
   "name": "FX 5 Param 2",
   "kind": "float",
   "steps": null,
@@ -5533,7 +3916,7 @@
   "owner": "fx"
  },
  "fx_5_param_3": {
-  "index": 503,
+  "index": 356,
   "name": "FX 5 Param 3",
   "kind": "float",
   "steps": null,
@@ -5544,7 +3927,7 @@
   "owner": "fx"
  },
  "fx_5_param_4": {
-  "index": 504,
+  "index": 357,
   "name": "FX 5 Param 4",
   "kind": "float",
   "steps": null,
@@ -5555,7 +3938,7 @@
   "owner": "fx"
  },
  "fx_6_type": {
-  "index": 505,
+  "index": 358,
   "name": "FX 6 Type",
   "kind": "name",
   "steps": 24,
@@ -5566,7 +3949,7 @@
   "owner": "fx"
  },
  "fx_6_mix": {
-  "index": 506,
+  "index": 359,
   "name": "FX 6 Mix",
   "kind": "float",
   "steps": null,
@@ -5577,7 +3960,7 @@
   "owner": "fx"
  },
  "fx_6_param_1": {
-  "index": 507,
+  "index": 360,
   "name": "FX 6 Param 1",
   "kind": "float",
   "steps": null,
@@ -5588,7 +3971,7 @@
   "owner": "fx"
  },
  "fx_6_param_2": {
-  "index": 508,
+  "index": 361,
   "name": "FX 6 Param 2",
   "kind": "float",
   "steps": null,
@@ -5599,7 +3982,7 @@
   "owner": "fx"
  },
  "fx_6_param_3": {
-  "index": 509,
+  "index": 362,
   "name": "FX 6 Param 3",
   "kind": "float",
   "steps": null,
@@ -5610,7 +3993,7 @@
   "owner": "fx"
  },
  "fx_6_param_4": {
-  "index": 510,
+  "index": 363,
   "name": "FX 6 Param 4",
   "kind": "float",
   "steps": null,
@@ -5621,7 +4004,7 @@
   "owner": "fx"
  },
  "mst_1_type": {
-  "index": 511,
+  "index": 364,
   "name": "MST 1 Type",
   "kind": "name",
   "steps": 24,
@@ -5632,7 +4015,7 @@
   "owner": "fx"
  },
  "mst_1_mix": {
-  "index": 512,
+  "index": 365,
   "name": "MST 1 Mix",
   "kind": "float",
   "steps": null,
@@ -5643,7 +4026,7 @@
   "owner": "fx"
  },
  "mst_1_param_1": {
-  "index": 513,
+  "index": 366,
   "name": "MST 1 Param 1",
   "kind": "float",
   "steps": null,
@@ -5654,7 +4037,7 @@
   "owner": "fx"
  },
  "mst_1_param_2": {
-  "index": 514,
+  "index": 367,
   "name": "MST 1 Param 2",
   "kind": "float",
   "steps": null,
@@ -5665,7 +4048,7 @@
   "owner": "fx"
  },
  "mst_2_type": {
-  "index": 515,
+  "index": 368,
   "name": "MST 2 Type",
   "kind": "name",
   "steps": 24,
@@ -5676,7 +4059,7 @@
   "owner": "fx"
  },
  "mst_2_mix": {
-  "index": 516,
+  "index": 369,
   "name": "MST 2 Mix",
   "kind": "float",
   "steps": null,
@@ -5687,7 +4070,7 @@
   "owner": "fx"
  },
  "mst_2_param_1": {
-  "index": 517,
+  "index": 370,
   "name": "MST 2 Param 1",
   "kind": "float",
   "steps": null,
@@ -5698,7 +4081,7 @@
   "owner": "fx"
  },
  "mst_2_param_2": {
-  "index": 518,
+  "index": 371,
   "name": "MST 2 Param 2",
   "kind": "float",
   "steps": null,
@@ -5709,7 +4092,7 @@
   "owner": "fx"
  },
  "mst_3_type": {
-  "index": 519,
+  "index": 372,
   "name": "MST 3 Type",
   "kind": "name",
   "steps": 24,
@@ -5720,7 +4103,7 @@
   "owner": "fx"
  },
  "mst_3_mix": {
-  "index": 520,
+  "index": 373,
   "name": "MST 3 Mix",
   "kind": "float",
   "steps": null,
@@ -5731,7 +4114,7 @@
   "owner": "fx"
  },
  "mst_3_param_1": {
-  "index": 521,
+  "index": 374,
   "name": "MST 3 Param 1",
   "kind": "float",
   "steps": null,
@@ -5742,7 +4125,7 @@
   "owner": "fx"
  },
  "mst_3_param_2": {
-  "index": 522,
+  "index": 375,
   "name": "MST 3 Param 2",
   "kind": "float",
   "steps": null,
@@ -5753,7 +4136,7 @@
   "owner": "fx"
  },
  "mst_4_type": {
-  "index": 523,
+  "index": 376,
   "name": "MST 4 Type",
   "kind": "name",
   "steps": 24,
@@ -5764,7 +4147,7 @@
   "owner": "fx"
  },
  "mst_4_mix": {
-  "index": 524,
+  "index": 377,
   "name": "MST 4 Mix",
   "kind": "float",
   "steps": null,
@@ -5775,7 +4158,7 @@
   "owner": "fx"
  },
  "mst_4_param_1": {
-  "index": 525,
+  "index": 378,
   "name": "MST 4 Param 1",
   "kind": "float",
   "steps": null,
@@ -5786,7 +4169,7 @@
   "owner": "fx"
  },
  "mst_4_param_2": {
-  "index": 526,
+  "index": 379,
   "name": "MST 4 Param 2",
   "kind": "float",
   "steps": null,
@@ -5797,7 +4180,7 @@
   "owner": "fx"
  },
  "send_verb_level": {
-  "index": 527,
+  "index": 380,
   "name": "Send Verb Level",
   "kind": "float",
   "steps": null,
@@ -5808,7 +4191,7 @@
   "owner": "fx"
  },
  "send_delay_level": {
-  "index": 528,
+  "index": 381,
   "name": "Send Delay Level",
   "kind": "float",
   "steps": null,
@@ -5819,7 +4202,7 @@
   "owner": "fx"
  },
  "stack_1_level": {
-  "index": 529,
+  "index": 382,
   "name": "Stack 1 Level",
   "kind": "float",
   "steps": null,
@@ -5830,7 +4213,7 @@
   "owner": "stack"
  },
  "stack_1_pan": {
-  "index": 530,
+  "index": 383,
   "name": "Stack 1 Pan",
   "kind": "float",
   "steps": null,
@@ -5841,7 +4224,7 @@
   "owner": "stack"
  },
  "stack_1_key_lo": {
-  "index": 531,
+  "index": 384,
   "name": "Stack 1 Key Lo",
   "kind": "int",
   "steps": 128,
@@ -5852,18 +4235,18 @@
   "owner": "stack"
  },
  "stack_1_key_hi": {
-  "index": 532,
+  "index": 385,
   "name": "Stack 1 Key Hi",
   "kind": "int",
   "steps": 128,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 127.0,
   "owner": "stack"
  },
  "stack_1_vel_lo": {
-  "index": 533,
+  "index": 386,
   "name": "Stack 1 Vel Lo",
   "kind": "int",
   "steps": 128,
@@ -5874,18 +4257,18 @@
   "owner": "stack"
  },
  "stack_1_vel_hi": {
-  "index": 534,
+  "index": 387,
   "name": "Stack 1 Vel Hi",
   "kind": "int",
   "steps": 128,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 127.0,
   "owner": "stack"
  },
  "stack_1_fade": {
-  "index": 535,
+  "index": 388,
   "name": "Stack 1 Fade",
   "kind": "float",
   "steps": null,
@@ -5896,7 +4279,7 @@
   "owner": "stack"
  },
  "stack_2_level": {
-  "index": 536,
+  "index": 389,
   "name": "Stack 2 Level",
   "kind": "float",
   "steps": null,
@@ -5907,7 +4290,7 @@
   "owner": "stack"
  },
  "stack_2_pan": {
-  "index": 537,
+  "index": 390,
   "name": "Stack 2 Pan",
   "kind": "float",
   "steps": null,
@@ -5918,7 +4301,7 @@
   "owner": "stack"
  },
  "stack_2_key_lo": {
-  "index": 538,
+  "index": 391,
   "name": "Stack 2 Key Lo",
   "kind": "int",
   "steps": 128,
@@ -5929,18 +4312,18 @@
   "owner": "stack"
  },
  "stack_2_key_hi": {
-  "index": 539,
+  "index": 392,
   "name": "Stack 2 Key Hi",
   "kind": "int",
   "steps": 128,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 127.0,
   "owner": "stack"
  },
  "stack_2_vel_lo": {
-  "index": 540,
+  "index": 393,
   "name": "Stack 2 Vel Lo",
   "kind": "int",
   "steps": 128,
@@ -5951,18 +4334,18 @@
   "owner": "stack"
  },
  "stack_2_vel_hi": {
-  "index": 541,
+  "index": 394,
   "name": "Stack 2 Vel Hi",
   "kind": "int",
   "steps": 128,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 127.0,
   "owner": "stack"
  },
  "stack_2_fade": {
-  "index": 542,
+  "index": 395,
   "name": "Stack 2 Fade",
   "kind": "float",
   "steps": null,
@@ -5973,7 +4356,7 @@
   "owner": "stack"
  },
  "stack_3_level": {
-  "index": 543,
+  "index": 396,
   "name": "Stack 3 Level",
   "kind": "float",
   "steps": null,
@@ -5984,7 +4367,7 @@
   "owner": "stack"
  },
  "stack_3_pan": {
-  "index": 544,
+  "index": 397,
   "name": "Stack 3 Pan",
   "kind": "float",
   "steps": null,
@@ -5995,7 +4378,7 @@
   "owner": "stack"
  },
  "stack_3_key_lo": {
-  "index": 545,
+  "index": 398,
   "name": "Stack 3 Key Lo",
   "kind": "int",
   "steps": 128,
@@ -6006,18 +4389,18 @@
   "owner": "stack"
  },
  "stack_3_key_hi": {
-  "index": 546,
+  "index": 399,
   "name": "Stack 3 Key Hi",
   "kind": "int",
   "steps": 128,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 127.0,
   "owner": "stack"
  },
  "stack_3_vel_lo": {
-  "index": 547,
+  "index": 400,
   "name": "Stack 3 Vel Lo",
   "kind": "int",
   "steps": 128,
@@ -6028,18 +4411,18 @@
   "owner": "stack"
  },
  "stack_3_vel_hi": {
-  "index": 548,
+  "index": 401,
   "name": "Stack 3 Vel Hi",
   "kind": "int",
   "steps": 128,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 127.0,
   "owner": "stack"
  },
  "stack_3_fade": {
-  "index": 549,
+  "index": 402,
   "name": "Stack 3 Fade",
   "kind": "float",
   "steps": null,
@@ -6050,7 +4433,7 @@
   "owner": "stack"
  },
  "stack_4_level": {
-  "index": 550,
+  "index": 403,
   "name": "Stack 4 Level",
   "kind": "float",
   "steps": null,
@@ -6061,7 +4444,7 @@
   "owner": "stack"
  },
  "stack_4_pan": {
-  "index": 551,
+  "index": 404,
   "name": "Stack 4 Pan",
   "kind": "float",
   "steps": null,
@@ -6072,7 +4455,7 @@
   "owner": "stack"
  },
  "stack_4_key_lo": {
-  "index": 552,
+  "index": 405,
   "name": "Stack 4 Key Lo",
   "kind": "int",
   "steps": 128,
@@ -6083,18 +4466,18 @@
   "owner": "stack"
  },
  "stack_4_key_hi": {
-  "index": 553,
+  "index": 406,
   "name": "Stack 4 Key Hi",
   "kind": "int",
   "steps": 128,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 127.0,
   "owner": "stack"
  },
  "stack_4_vel_lo": {
-  "index": 554,
+  "index": 407,
   "name": "Stack 4 Vel Lo",
   "kind": "int",
   "steps": 128,
@@ -6105,18 +4488,18 @@
   "owner": "stack"
  },
  "stack_4_vel_hi": {
-  "index": 555,
+  "index": 408,
   "name": "Stack 4 Vel Hi",
   "kind": "int",
   "steps": 128,
   "offset": null,
   "unit": null,
   "names": null,
-  "default": 0.0,
+  "default": 127.0,
   "owner": "stack"
  },
  "stack_4_fade": {
-  "index": 556,
+  "index": 409,
   "name": "Stack 4 Fade",
   "kind": "float",
   "steps": null,
@@ -6127,7 +4510,7 @@
   "owner": "stack"
  },
  "stack_slot_select": {
-  "index": 557,
+  "index": 410,
   "name": "Stack Slot Select",
   "kind": "int",
   "steps": 4,
@@ -6138,7 +4521,7 @@
   "owner": "stack"
  },
  "stack_patch_step": {
-  "index": 558,
+  "index": 411,
   "name": "Stack Patch Step",
   "kind": "int",
   "steps": 3,
@@ -6149,7 +4532,7 @@
   "owner": "stack"
  },
  "live_slot": {
-  "index": 559,
+  "index": 412,
   "name": "Live Slot",
   "kind": "int",
   "steps": 8,
@@ -6160,7 +4543,7 @@
   "owner": "stack"
  },
  "now_patch": {
-  "index": 560,
+  "index": 413,
   "name": "Now Patch",
   "kind": "name",
   "steps": 1200,
@@ -6171,7 +4554,7 @@
   "owner": "core"
  },
  "now_category": {
-  "index": 561,
+  "index": 414,
   "name": "Now Category",
   "kind": "name",
   "steps": 14,
@@ -6182,7 +4565,7 @@
   "owner": "core"
  },
  "now_type": {
-  "index": 562,
+  "index": 415,
   "name": "Now Type",
   "kind": "name",
   "steps": 8,
@@ -6193,7 +4576,7 @@
   "owner": "core"
  },
  "master_volume": {
-  "index": 563,
+  "index": 416,
   "name": "Master Volume",
   "kind": "float",
   "steps": null,
@@ -6204,7 +4587,7 @@
   "owner": "core"
  },
  "master_cutoff": {
-  "index": 564,
+  "index": 417,
   "name": "Master Cutoff",
   "kind": "float",
   "steps": null,
@@ -6215,7 +4598,7 @@
   "owner": "filters"
  },
  "master_res": {
-  "index": 565,
+  "index": 418,
   "name": "Master Res",
   "kind": "float",
   "steps": null,
@@ -6226,7 +4609,7 @@
   "owner": "filters"
  },
  "vcurve_preset": {
-  "index": 566,
+  "index": 419,
   "name": "VCurve Preset",
   "kind": "name",
   "steps": 5,
@@ -6237,7 +4620,7 @@
   "owner": "filters"
  },
  "vcurve_point_x": {
-  "index": 567,
+  "index": 420,
   "name": "VCurve Point X",
   "kind": "float",
   "steps": null,
@@ -6248,7 +4631,7 @@
   "owner": "filters"
  },
  "vcurve_point_y": {
-  "index": 568,
+  "index": 421,
   "name": "VCurve Point Y",
   "kind": "float",
   "steps": null,
@@ -6259,7 +4642,7 @@
   "owner": "filters"
  },
  "vcurve_slope": {
-  "index": 569,
+  "index": 422,
   "name": "VCurve Slope",
   "kind": "float",
   "steps": null,
@@ -6270,7 +4653,7 @@
   "owner": "filters"
  },
  "vcurve_offset": {
-  "index": 570,
+  "index": 423,
   "name": "VCurve Offset",
   "kind": "float",
   "steps": null,
@@ -6281,7 +4664,7 @@
   "owner": "filters"
  },
  "master_filter_mode": {
-  "index": 571,
+  "index": 424,
   "name": "Master Filter Mode",
   "kind": "name",
   "steps": 2,
@@ -6292,7 +4675,7 @@
   "owner": "filters"
  },
  "l1_filt_vel_amt": {
-  "index": 572,
+  "index": 425,
   "name": "L1 Filt Vel Amt",
   "kind": "float",
   "steps": null,
@@ -6303,7 +4686,7 @@
   "owner": "filters"
  },
  "l1_filter_spread": {
-  "index": 573,
+  "index": 426,
   "name": "L1 Filter Spread",
   "kind": "float",
   "steps": null,
@@ -6314,7 +4697,7 @@
   "owner": "filters"
  },
  "l1_filter_gain": {
-  "index": 574,
+  "index": 427,
   "name": "L1 Filter Gain",
   "kind": "float",
   "steps": null,
@@ -6324,19 +4707,8 @@
   "default": 0.5,
   "owner": "filters"
  },
- "l1_filter_power": {
-  "index": 575,
-  "name": "L1 Filter Power",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 1.0,
-  "owner": "filters"
- },
  "l1_f1_power": {
-  "index": 576,
+  "index": 428,
   "name": "L1 F1 Power",
   "kind": "name",
   "steps": 2,
@@ -6347,7 +4719,7 @@
   "owner": "filters"
  },
  "l1_f2_power": {
-  "index": 577,
+  "index": 429,
   "name": "L1 F2 Power",
   "kind": "name",
   "steps": 2,
@@ -6358,7 +4730,7 @@
   "owner": "filters"
  },
  "l1_key_invert": {
-  "index": 578,
+  "index": 430,
   "name": "L1 Key Invert",
   "kind": "name",
   "steps": 2,
@@ -6369,7 +4741,7 @@
   "owner": "filters"
  },
  "l2_filt_vel_amt": {
-  "index": 579,
+  "index": 431,
   "name": "L2 Filt Vel Amt",
   "kind": "float",
   "steps": null,
@@ -6380,7 +4752,7 @@
   "owner": "filters"
  },
  "l2_filter_spread": {
-  "index": 580,
+  "index": 432,
   "name": "L2 Filter Spread",
   "kind": "float",
   "steps": null,
@@ -6391,7 +4763,7 @@
   "owner": "filters"
  },
  "l2_filter_gain": {
-  "index": 581,
+  "index": 433,
   "name": "L2 Filter Gain",
   "kind": "float",
   "steps": null,
@@ -6401,19 +4773,8 @@
   "default": 0.5,
   "owner": "filters"
  },
- "l2_filter_power": {
-  "index": 582,
-  "name": "L2 Filter Power",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 1.0,
-  "owner": "filters"
- },
  "l2_f1_power": {
-  "index": 583,
+  "index": 434,
   "name": "L2 F1 Power",
   "kind": "name",
   "steps": 2,
@@ -6424,7 +4785,7 @@
   "owner": "filters"
  },
  "l2_f2_power": {
-  "index": 584,
+  "index": 435,
   "name": "L2 F2 Power",
   "kind": "name",
   "steps": 2,
@@ -6435,7 +4796,7 @@
   "owner": "filters"
  },
  "l2_key_invert": {
-  "index": 585,
+  "index": 436,
   "name": "L2 Key Invert",
   "kind": "name",
   "steps": 2,
@@ -6446,7 +4807,7 @@
   "owner": "filters"
  },
  "l3_filt_vel_amt": {
-  "index": 586,
+  "index": 437,
   "name": "L3 Filt Vel Amt",
   "kind": "float",
   "steps": null,
@@ -6457,7 +4818,7 @@
   "owner": "filters"
  },
  "l3_filter_spread": {
-  "index": 587,
+  "index": 438,
   "name": "L3 Filter Spread",
   "kind": "float",
   "steps": null,
@@ -6468,7 +4829,7 @@
   "owner": "filters"
  },
  "l3_filter_gain": {
-  "index": 588,
+  "index": 439,
   "name": "L3 Filter Gain",
   "kind": "float",
   "steps": null,
@@ -6478,19 +4839,8 @@
   "default": 0.5,
   "owner": "filters"
  },
- "l3_filter_power": {
-  "index": 589,
-  "name": "L3 Filter Power",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 1.0,
-  "owner": "filters"
- },
  "l3_f1_power": {
-  "index": 590,
+  "index": 440,
   "name": "L3 F1 Power",
   "kind": "name",
   "steps": 2,
@@ -6501,7 +4851,7 @@
   "owner": "filters"
  },
  "l3_f2_power": {
-  "index": 591,
+  "index": 441,
   "name": "L3 F2 Power",
   "kind": "name",
   "steps": 2,
@@ -6512,7 +4862,7 @@
   "owner": "filters"
  },
  "l3_key_invert": {
-  "index": 592,
+  "index": 442,
   "name": "L3 Key Invert",
   "kind": "name",
   "steps": 2,
@@ -6523,7 +4873,7 @@
   "owner": "filters"
  },
  "l4_filt_vel_amt": {
-  "index": 593,
+  "index": 443,
   "name": "L4 Filt Vel Amt",
   "kind": "float",
   "steps": null,
@@ -6534,7 +4884,7 @@
   "owner": "filters"
  },
  "l4_filter_spread": {
-  "index": 594,
+  "index": 444,
   "name": "L4 Filter Spread",
   "kind": "float",
   "steps": null,
@@ -6545,7 +4895,7 @@
   "owner": "filters"
  },
  "l4_filter_gain": {
-  "index": 595,
+  "index": 445,
   "name": "L4 Filter Gain",
   "kind": "float",
   "steps": null,
@@ -6555,19 +4905,8 @@
   "default": 0.5,
   "owner": "filters"
  },
- "l4_filter_power": {
-  "index": 596,
-  "name": "L4 Filter Power",
-  "kind": "name",
-  "steps": 2,
-  "offset": null,
-  "unit": null,
-  "names": 2,
-  "default": 1.0,
-  "owner": "filters"
- },
  "l4_f1_power": {
-  "index": 597,
+  "index": 446,
   "name": "L4 F1 Power",
   "kind": "name",
   "steps": 2,
@@ -6578,7 +4917,7 @@
   "owner": "filters"
  },
  "l4_f2_power": {
-  "index": 598,
+  "index": 447,
   "name": "L4 F2 Power",
   "kind": "name",
   "steps": 2,
@@ -6589,7 +4928,7 @@
   "owner": "filters"
  },
  "l4_key_invert": {
-  "index": 599,
+  "index": 448,
   "name": "L4 Key Invert",
   "kind": "name",
   "steps": 2,
@@ -6598,5 +4937,203 @@
   "names": 2,
   "default": 0.0,
   "owner": "filters"
+ },
+ "view": {
+  "index": 449,
+  "name": "View",
+  "kind": "name",
+  "steps": 15,
+  "offset": null,
+  "unit": null,
+  "names": 15,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_directory": {
+  "index": 450,
+  "name": "Browser Directory",
+  "kind": "int",
+  "steps": 100,
+  "offset": 1,
+  "unit": null,
+  "names": null,
+  "default": 1.0,
+  "owner": "core"
+ },
+ "mutate": {
+  "index": 451,
+  "name": "Mutate",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "clear": {
+  "index": 452,
+  "name": "Clear",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "prev_patch": {
+  "index": 453,
+  "name": "Prev Patch",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "next_patch": {
+  "index": 454,
+  "name": "Next Patch",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_1": {
+  "index": 455,
+  "name": "Browser Row 1",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_2": {
+  "index": 456,
+  "name": "Browser Row 2",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_3": {
+  "index": 457,
+  "name": "Browser Row 3",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_4": {
+  "index": 458,
+  "name": "Browser Row 4",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_5": {
+  "index": 459,
+  "name": "Browser Row 5",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_6": {
+  "index": 460,
+  "name": "Browser Row 6",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_7": {
+  "index": 461,
+  "name": "Browser Row 7",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_8": {
+  "index": 462,
+  "name": "Browser Row 8",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_9": {
+  "index": 463,
+  "name": "Browser Row 9",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_10": {
+  "index": 464,
+  "name": "Browser Row 10",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_11": {
+  "index": 465,
+  "name": "Browser Row 11",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
+ },
+ "browser_row_12": {
+  "index": 466,
+  "name": "Browser Row 12",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
  }
 }
