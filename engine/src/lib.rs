@@ -74,7 +74,7 @@ impl VoiceDsp {
         }
     }
 
-    fn reset(&mut self, note: u8, curved: f32) {
+    fn reset_with(&mut self, note: u8, velocity: u8, voice_idx: usize, curved: f32) {
         self.curved = curved;
         for o in self.oscs.iter_mut() {
             o.reset(note);
@@ -83,7 +83,7 @@ impl VoiceDsp {
             f.reset();
         }
         self.vmod = VoiceMod::new();
-        self.vmod.note_on();
+        self.vmod.note_on_ctx(note, velocity as f32 / 127.0, voice_idx);
     }
 }
 
@@ -96,6 +96,14 @@ pub struct Engine {
     grains: GrainAllocator,
     dsp: Vec<VoiceDsp>,
     mod_engine: ModEngine,
+    /// global (non-voice) matrix pass: env sources stay at zero, the
+    /// shared sources drive targets 80..=149 (FX/Master/Macro) into `mp`
+    mod_global: VoiceMod,
+    /// MIDI performance inputs fed to the mod matrix sources per block
+    mod_wheel: f32,
+    channel_pressure: f32,
+    breath: f32,
+    pedal: f32,
     orb: Orb,
     quad: QuadZone,
     arp: Arp,
@@ -132,6 +140,11 @@ impl Engine {
             grains: GrainAllocator::new(),
             dsp,
             mod_engine: ModEngine::new(),
+            mod_global: VoiceMod::new(),
+            mod_wheel: 0.0,
+            channel_pressure: 0.0,
+            breath: 0.0,
+            pedal: 0.0,
             orb: Orb::new(),
             quad: QuadZone::new(),
             arp: Arp::new(),
@@ -184,13 +197,13 @@ impl Engine {
         let granular = self.patch_is_granular();
         let curved = filters::curved_velocity(&self.p, velocity);
         let idx = self.voices.note_on(note, velocity, 0, granular);
-        self.dsp[idx].reset(note, curved);
+        self.dsp[idx].reset_with(note, velocity, idx, curved);
         // stack overlaps draw from the SAME pool (slot = 1..=4)
         let slots = self.stack.slots_for_note(&self.p, note, velocity);
         for (slot, gain) in slots {
             if gain > 0.0 && slot > 0 {
                 let sidx = self.voices.note_on(note, velocity, slot, granular);
-                self.dsp[sidx].reset(note, curved);
+                self.dsp[sidx].reset_with(note, velocity, sidx, curved);
             }
         }
     }
@@ -225,7 +238,22 @@ impl Engine {
             0xB0 => {
                 match d1 {
                     123 | 120 => self.all_notes_off(),
+                    1 => self.mod_wheel = d2 as f32 / 127.0,
+                    2 => self.breath = d2 as f32 / 127.0,
+                    64 => self.pedal = d2 as f32 / 127.0,
                     _ => {}
+                }
+            }
+            0xD0 => {
+                // channel pressure -> Aftertouch source
+                self.channel_pressure = d1 as f32 / 127.0;
+            }
+            0xA0 => {
+                // poly aftertouch -> the matching voice's Poly AT source
+                for i in 0..alloc::MAX_VOICES {
+                    if self.voices.is_active(i) && self.voices.voice(i).note == d1 {
+                        self.dsp[i].vmod.poly_at = d2 as f32 / 127.0;
+                    }
                 }
             }
             0xE0 => {
@@ -251,7 +279,27 @@ impl Engine {
     fn render_block(&mut self, frames: usize, out: &mut [i16]) {
         // --- per-block subsystem evaluation (frozen call order) ---
         self.mp = self.p;
+        // feed the performance inputs into the matrix sources: the bend
+        // source tracks the same value VoiceCtx.bend renders with
+        self.mod_engine.bend = self.pitch_bend;
+        self.mod_engine.mod_wheel = self.mod_wheel;
+        self.mod_engine.channel_pressure = self.channel_pressure;
+        self.mod_engine.breath = self.breath;
+        self.mod_engine.pedal = self.pedal;
+        self.mod_engine.quad_fader = self.orb.x * 0.5 + 0.5;
         self.mod_engine.process_block(&self.p, SAMPLE_RATE, frames, self.bpm);
+        // global matrix pass: shared sources onto the global targets
+        // (80..=149: FX mixes, Orb Depth, Arp Swing, Master, Macros)
+        self.mod_engine.apply_matrix(&self.p, &mut self.mod_global, frames);
+        for t in 80..modulation::TARGET_COUNT {
+            let o = self.mod_global.offsets[t];
+            if o != 0.0 {
+                if let Some(pi) = modulation::target_param(t) {
+                    let (lo, hi) = RANGES[pi];
+                    self.mp[pi] = (self.mp[pi] + o).clamp(lo, hi);
+                }
+            }
+        }
         self.macros.apply(&self.p, &mut self.mp);
         self.orb.process_block(&mut self.mp, frames, SAMPLE_RATE);
         self.quad.process_block(&self.mp, self.orb.x * 0.5 + 0.5);
@@ -264,7 +312,7 @@ impl Engine {
                     let granular = self.patch_is_granular();
                     let curved = filters::curved_velocity(&self.p, velocity);
                     let idx = self.voices.note_on(note, velocity, 0, granular);
-                    self.dsp[idx].reset(note, curved);
+                    self.dsp[idx].reset_with(note, velocity, idx, curved);
                 }
                 arp::ArpEvent::NoteOff { note } => self.voices.note_off(note, 0),
             }
@@ -293,9 +341,12 @@ impl Engine {
             }
             let v = *self.voices.voice(vi);
             self.mod_engine.apply_matrix(&self.p, &mut self.dsp[vi].vmod, frames);
+            // this voice's modulated params: shared mp + its own offsets
+            let mut vmp = self.mp;
+            modulation::apply_to_params(&self.dsp[vi].vmod, &mut vmp);
             for l in 0..LAYERS {
                 let base = l * LAYER_STRIDE;
-                if self.mp[P_L1_MUTE + base] > 0.5 {
+                if vmp[P_L1_MUTE + base] > 0.5 {
                     continue;
                 }
                 let ctx = oscillators::VoiceCtx {
@@ -307,20 +358,20 @@ impl Engine {
                     bend: self.pitch_bend,
                 };
                 let (curved, fenv) = (self.dsp[vi].curved, self.dsp[vi].vmod.filt_env.value);
-                self.dsp[vi].filters[l].prepare_voice(&self.mp, l, SAMPLE_RATE, v.note, curved, fenv);
+                self.dsp[vi].filters[l].prepare_voice(&vmp, l, SAMPLE_RATE, v.note, curved, fenv);
                 self.dsp[vi].oscs[l].render(
-                    &self.mp,
+                    &vmp,
                     l,
                     &ctx,
                     &mut self.layer_scratch[..frames],
                 );
-                let level = self.mp[P_L1_LEVEL + base] * quad_gains[l]
-                    * filters::env_depth(self.mp[P_L1_AMP_VEL_AMT + base], self.dsp[vi].curved);
-                let pan = self.mp[P_L1_PAN + base] * 2.0 - 1.0;
+                let level = vmp[P_L1_LEVEL + base] * quad_gains[l]
+                    * filters::env_depth(vmp[P_L1_AMP_VEL_AMT + base], self.dsp[vi].curved);
+                let pan = vmp[P_L1_PAN + base] * 2.0 - 1.0;
                 let gl = level * (1.0 - pan).sqrt() * std::f32::consts::FRAC_1_SQRT_2 * 1.4142135;
                 let gr = level * (1.0 + pan).sqrt() * std::f32::consts::FRAC_1_SQRT_2 * 1.4142135;
-                let send_v = self.mp[P_L1_SEND_VERB + base];
-                let send_d = self.mp[P_L1_SEND_DELAY + base];
+                let send_v = vmp[P_L1_SEND_VERB + base];
+                let send_d = vmp[P_L1_SEND_DELAY + base];
                 for f in 0..frames {
                     let x = self.layer_scratch[f];
                     let (sl, sr) = self.dsp[vi].filters[l].process_stereo(x, x);
@@ -876,5 +927,47 @@ mod tests {
         // Flat: identical renders across velocities (wavetable mode;
         // raw velocity only picks sample layers).
         assert_eq!(run(3.0, 32), run(3.0, 127));
+    }
+
+    #[test]
+    fn bend_source_tracks_midi_bend_through_render() {
+        // The mod-matrix Pitch Bend source (index 28) must carry the
+        // same normalised value the performance bend path renders with.
+        let mut e = Engine::new();
+        // route slot 1: Pitch Bend -> L1 Pitch (target 5), full amount, no smoothing;
+        // silence the other 23 default slots so only this route speaks
+        for slot in 1..=24 {
+            e.set_param(&format!("mod_{:02}_amount", slot), "0");
+            e.set_param(&format!("mod_{:02}_smooth", slot), "0");
+        }
+        e.set_param("mod_01_source", "28");
+        e.set_param("mod_01_target", "5");
+        e.set_param("mod_01_amount", "1");
+        e.midi(0xE0, 0x7F, 0x7F); // full-up bend
+        e.midi(0x90, 60, 100);
+        let mut out = vec![0i16; 128 * 2];
+        e.render(&mut out);
+        assert!(e.mod_engine.sources[modulation::SRC_PITCH_BEND] > 0.999,
+            "bend source {}", e.mod_engine.sources[modulation::SRC_PITCH_BEND]);
+        let vi = (0..alloc::MAX_VOICES).find(|&i| e.voices.is_active(i)).unwrap();
+        assert!(e.dsp[vi].vmod.offsets[5] > 0.99,
+            "bend -> pitch offset {}", e.dsp[vi].vmod.offsets[5]);
+        e.midi(0xE0, 0x00, 0x40); // centre
+        e.render(&mut out);
+        assert_eq!(e.mod_engine.sources[modulation::SRC_PITCH_BEND], 0.0);
+        assert!(e.dsp[vi].vmod.offsets[5].abs() < 1e-6);
+    }
+
+    #[test]
+    fn mod_wheel_cc_feeds_the_matrix_source() {
+        let mut e = Engine::new();
+        e.midi(0xB0, 1, 127); // CC1 full
+        assert_eq!(e.mod_wheel, 1.0);
+        let mut out = vec![0i16; 128 * 2];
+        e.render(&mut out);
+        assert_eq!(e.mod_engine.sources[modulation::SRC_MOD_WHEEL], 1.0);
+        e.midi(0xB0, 1, 0);
+        e.render(&mut out);
+        assert_eq!(e.mod_engine.sources[modulation::SRC_MOD_WHEEL], 0.0);
     }
 }

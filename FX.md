@@ -1,4 +1,4 @@
-# TETRA — Phase 1 FX subsystem record
+# Ominous — Phase 1 FX subsystem record
 
 *Built Dec 9, 2026 on branch `phase1/fx` (from integrated main
 `370851f`). Module: `engine/src/fx.rs` only — the frozen interface in
@@ -86,7 +86,7 @@ parameter combination.
 
 ## Proof
 
-- `cargo test --release -p tetra-engine`: **68 passed, 0 failed**
+- `cargo test --release -p ominous-engine`: **68 passed, 0 failed**
   (55 pre-existing + 13 new FX tests):
   - all 24 units at defaults: audible (peak > 0.002), sane (< 5.0),
     finite over 120 blocks;
