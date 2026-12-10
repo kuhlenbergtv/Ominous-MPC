@@ -1,4 +1,4 @@
-// TETRA Phase 0 spike 3 — SURFACE DUMP harness. THROWAWAY measurement code.
+// Ominous Phase 0 spike 3 — SURFACE DUMP harness. THROWAWAY measurement code.
 // Dumps the full host-visible parameter surface of any family VST2 engine:
 // for every parameter, sweeps the normalised value 0..1 (2049 steps) and
 // records every display string the engine returns. From that we measure the

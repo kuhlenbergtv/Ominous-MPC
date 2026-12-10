@@ -1,5 +1,5 @@
 #!/bin/bash
-# TETRA Phase 1 host A/B: dump the built plug-in's full parameter surface
+# Ominous Phase 1 host A/B: dump the built plug-in's full parameter surface
 # on BOTH architectures (family surface-dump method: tools/surface_dump.c,
 # the Phase 0 spike harness) and compare every measured property against
 # the proven envelope in PHASE0.md §4. Requires ./build.sh universal first.
@@ -20,7 +20,7 @@ arm-linux-gnueabihf-gcc -O2 -o "$OUT/surface_dump.arm7" tools/surface_dump.c -ld
 gcc -O2 -o "$OUT/surface_dump.x86" tools/surface_dump.c -ldl
 
 echo "== host (x86_64) =="
-"$OUT/surface_dump.x86" vst/build/host/tetra.so "$OUT/host.csv" | tail -2 || \
+"$OUT/surface_dump.x86" vst/build/host/ominous.so "$OUT/host.csv" | tail -2 || \
   echo "(host .so not built; run ./build.sh host)"
 # qemu roots: the extracted cross sysroots keep libs under
 # usr/<triplet>/lib; give qemu a root whose /lib holds the loader and
@@ -37,12 +37,12 @@ echo "== aarch64 (qemu) =="
 "$QEMU_BIN/qemu-aarch64-static" -L "$OUT/root-a64" \
   -E LD_LIBRARY_PATH=/usr/aarch64-linux-gnu/lib \
   "$OUT/surface_dump.a64" \
-  "$PWD/vst/build/aarch64/tetra.so" "$OUT/aarch64.csv" | tail -2
+  "$PWD/vst/build/aarch64/ominous.so" "$OUT/aarch64.csv" | tail -2
 echo "== armv7 (qemu) =="
 "$QEMU_BIN/qemu-arm-static" -L "$OUT/root-arm7" \
   -E LD_LIBRARY_PATH=/usr/arm-linux-gnueabihf/lib \
   "$OUT/surface_dump.arm7" \
-  "$PWD/vst/build/armv7/tetra-arm32.so" "$OUT/armv7.csv" | tail -2
+  "$PWD/vst/build/armv7/ominous-arm32.so" "$OUT/armv7.csv" | tail -2
 
 echo "== cross-arch surface identity =="
 if diff -q "$OUT/aarch64.csv" "$OUT/armv7.csv" >/dev/null; then

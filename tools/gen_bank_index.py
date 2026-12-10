@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate engine/src/bank_index.rs from the TETRA library manifest.
+"""Generate engine/src/bank_index.rs from the Ominous library manifest.
 
 Phase 1 oscillators: the sample/wavetable mapping index is GENERATED from
 ~/workspace/tetra-library-data/manifest.json — never hand-edited. The

@@ -1,4 +1,4 @@
-//! TETRA engine root — Phase 1 foundation.
+//! Ominous engine root — Phase 1 foundation.
 //!
 //! An original Omnisphere-class instrument for MPC standalone: one Patch
 //! of 4 Layers, a 24-slot mod matrix, Orb + Quadzone, a 32-step arp, a
@@ -553,7 +553,7 @@ fn cstr<'a>(p: *const c_char) -> Option<&'a str> {
 }
 
 #[no_mangle]
-pub extern "C" fn tetra_create(data_dir: *const c_char) -> *mut c_void {
+pub extern "C" fn ominous_create(data_dir: *const c_char) -> *mut c_void {
     let mut e = Engine::new();
     // Bank wire-up: the wrapper passes the plug-in's data dir (vst.json
     // MODULE_SUBDIR "engine" -> <plugin dir>/engine, the family pattern);
@@ -567,7 +567,7 @@ pub extern "C" fn tetra_create(data_dir: *const c_char) -> *mut c_void {
 }
 
 #[no_mangle]
-pub extern "C" fn tetra_destroy(inst: *mut c_void) {
+pub extern "C" fn ominous_destroy(inst: *mut c_void) {
     if inst.is_null() {
         return;
     }
@@ -577,7 +577,7 @@ pub extern "C" fn tetra_destroy(inst: *mut c_void) {
 }
 
 #[no_mangle]
-pub extern "C" fn tetra_midi(inst: *mut c_void, msg: *const u8, len: i32) {
+pub extern "C" fn ominous_midi(inst: *mut c_void, msg: *const u8, len: i32) {
     if inst.is_null() || msg.is_null() || len <= 0 {
         return;
     }
@@ -616,7 +616,7 @@ pub extern "C" fn tetra_midi(inst: *mut c_void, msg: *const u8, len: i32) {
 }
 
 #[no_mangle]
-pub extern "C" fn tetra_set_param(inst: *mut c_void, key: *const c_char, val: *const c_char) {
+pub extern "C" fn ominous_set_param(inst: *mut c_void, key: *const c_char, val: *const c_char) {
     if inst.is_null() {
         return;
     }
@@ -631,7 +631,7 @@ pub extern "C" fn tetra_set_param(inst: *mut c_void, key: *const c_char, val: *c
 }
 
 #[no_mangle]
-pub extern "C" fn tetra_get_param(
+pub extern "C" fn ominous_get_param(
     inst: *mut c_void,
     key: *const c_char,
     buf: *mut c_char,
@@ -653,7 +653,7 @@ pub extern "C" fn tetra_get_param(
 }
 
 #[no_mangle]
-pub extern "C" fn tetra_render(inst: *mut c_void, out: *mut i16, frames: i32) {
+pub extern "C" fn ominous_render(inst: *mut c_void, out: *mut i16, frames: i32) {
     if inst.is_null() || out.is_null() || frames <= 0 {
         return;
     }
@@ -665,7 +665,7 @@ pub extern "C" fn tetra_render(inst: *mut c_void, out: *mut i16, frames: i32) {
 }
 
 #[no_mangle]
-pub extern "C" fn tetra_song_pos(inst: *mut c_void, ppq: f64, bpm: f64, playing: i32, _frames: i32) {
+pub extern "C" fn ominous_song_pos(inst: *mut c_void, ppq: f64, bpm: f64, playing: i32, _frames: i32) {
     if inst.is_null() {
         return;
     }
@@ -798,13 +798,13 @@ mod tests {
         // Build a minimal bank in the tetra-library-data layout (one real
         // wavetable, no soundsources) and prove the lib.rs wire-up loads
         // it through both entry points: set_param "bank_dir" and
-        // tetra_create's data dir. Skips when the library data is absent.
+        // ominous_create's data dir. Skips when the library data is absent.
         let lib = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tetra-library-data");
         let src_wt = lib.join("wavetables").join("WT001_additive_01.wtb");
         if !src_wt.exists() {
             return;
         }
-        let tmp = std::env::temp_dir().join(format!("tetra-bank-test-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("ominous-bank-test-{}", std::process::id()));
         let wt_dir = tmp.join("wavetables");
         std::fs::create_dir_all(&wt_dir).unwrap();
         std::fs::copy(&src_wt, wt_dir.join("WT001_additive_01.wtb")).unwrap();
@@ -814,14 +814,14 @@ mod tests {
         let (wt, sm, _) = oscillators::bank_stats();
         assert_eq!(wt, 1, "one wavetable installed via bank_dir");
         assert_eq!(sm, 0, "missing soundsource files are skipped, not errors");
-        // and via tetra_create(data_dir)
+        // and via ominous_create(data_dir)
         oscillators::clear_bank();
         let dir_c = std::ffi::CString::new(tmp.to_str().unwrap()).unwrap();
-        let inst = tetra_create(dir_c.as_ptr());
+        let inst = ominous_create(dir_c.as_ptr());
         assert!(!inst.is_null());
         let (wt, _, _) = oscillators::bank_stats();
-        assert_eq!(wt, 1, "one wavetable installed via tetra_create data_dir");
-        tetra_destroy(inst);
+        assert_eq!(wt, 1, "one wavetable installed via ominous_create data_dir");
+        ominous_destroy(inst);
         oscillators::clear_bank();
         let _ = std::fs::remove_dir_all(&tmp);
     }

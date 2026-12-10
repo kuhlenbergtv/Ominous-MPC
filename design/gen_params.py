@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TETRA — canonical parameter surface (single source of truth).
+"""Ominous — canonical parameter surface (single source of truth).
 
 This is a faithful port of the Phase 0 spike enumeration in
 ~/workspace/omnisphere-study/spikes/tetra_surface.c (build_surface()).
@@ -338,7 +338,7 @@ def main():
             d = {"key": p["key"], "name": p["name"], "options": p["names"], "default": 0}
         params.append(d)
     with open(os.path.join(ROOT, "vst", "params.json"), "w") as f:
-        json.dump({"name": "TETRA", "params": params}, f, indent=1)
+        json.dump({"name": "Ominous", "params": params}, f, indent=1)
         f.write("\n")
 
     # ---- vst/presets.json: 1200 programs, one per library slot ----

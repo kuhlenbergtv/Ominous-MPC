@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TETRA install test — the family MPC_INSTALL_TEST pattern (mpc-vst-plugins
+"""Ominous install test — the family MPC_INSTALL_TEST pattern (mpc-vst-plugins
 tools/test_catalog.py InstallerTest), run for BOTH architectures.
 
 For each arch: package the built .so with tools/release.py (the skin
@@ -7,7 +7,7 @@ folder is foundation scaffolding — version.xml + a placeholder TUI.json;
 the real 13-tab face is Phase 3), run the generated install.sh against a
 scratch MPC.settings with MPC_INSTALL_TEST=1, TWICE (fresh + upgrade),
 and assert the settings afterwards hold EXACTLY ONE plugin entry whose
-file is the installed tetra.so and EXACTLY ONE whose uid is QDRA's
+file is the installed ominous.so and EXACTLY ONE whose uid is QDRA's
 (51445241) — and that they are the same entry.
 
 Usage: tools/install_test.py [aarch64|armv7|all]   (default all)
@@ -24,7 +24,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MPC_VST = os.environ.get("MPC_VST", os.path.expanduser(
     "~/workspace/open-mpc-restored/mpc-vst-plugins"))
-SKIN_NAME = "AC3 Technologies - VST - TETRA"
+SKIN_NAME = "AC3 Technologies - VST - Ominous"
 UID_HEX = "51445241"  # 'QDRA'
 
 SETTINGS_XML = """<PROPERTIES>
@@ -46,11 +46,11 @@ SETTINGS_XML = """<PROPERTIES>
 # contract only needs version.xml + Plugin Skins/TUI.json to exist.
 VERSION_XML = """<?xml version='1.0' encoding='utf-8'?>
 <plugincontent version="1.0">
-\t<identifier>AC3 Technologies.vst.tetra</identifier>
+\t<identifier>AC3 Technologies.vst.ominous</identifier>
 \t<version>1.0.0.0</version>
 </plugincontent>
 """
-TUI_JSON = '{\n "foundation": "scaffold skin for install testing only; the TETRA face is Phase 3"\n}\n'
+TUI_JSON = '{\n "foundation": "scaffold skin for install testing only; the Ominous face is Phase 3"\n}\n'
 
 
 def run(cmd, **kw):
@@ -74,14 +74,14 @@ def package(arch, so_src, work):
     open(os.path.join(skin, "version.xml"), "w").write(VERSION_XML)
     open(os.path.join(skin, "Plugin Skins", "TUI.json"), "w").write(TUI_JSON)
     # release.py requires the entry's file= basename == the --so basename:
-    # stage this arch's binary under the canonical name tetra.so
-    so = os.path.join(work, "tetra.so")
+    # stage this arch's binary under the canonical name ominous.so
+    so = os.path.join(work, "ominous.so")
     shutil.copy2(so_src, so)
     out = os.path.join(work, "dist")
     run([sys.executable, os.path.join(MPC_VST, "tools", "release.py"),
          "--so", so, "--skin", skin,
          "--entry", entry, "--version", "1.0.0",
-         "--about", "TETRA foundation build (Phase 1) — install-path test package.",
+         "--about", "Ominous foundation build (Phase 1) — install-path test package.",
          "-o", out], cwd=ROOT)
     zips = [f for f in os.listdir(out) if f.endswith(".zip")]
     assert len(zips) == 1, zips
@@ -102,7 +102,7 @@ def install_once(top, synths, settings, legacy):
 
 def check_arch(arch, so_src):
     print("== install test: %s ==" % arch)
-    work = tempfile.mkdtemp(prefix="tetra-install-%s-" % arch)
+    work = tempfile.mkdtemp(prefix="ominous-install-%s-" % arch)
     z = package(arch, so_src, work)
     pkg = os.path.join(work, "pkg")
     with zipfile.ZipFile(z) as zf:
@@ -117,14 +117,14 @@ def check_arch(arch, so_src):
         r = install_once(top, synths, settings, legacy)
         assert r.returncode == 0, "install.sh trial %d failed:\n%s\n%s" % (trial, r.stdout, r.stderr)
         es = entries(settings)
-        by_file = [e for e in es if e[1] and e[1].endswith("/%s/tetra.so" % SKIN_NAME)]
+        by_file = [e for e in es if e[1] and e[1].endswith("/%s/ominous.so" % SKIN_NAME)]
         by_uid = [e for e in es if e[2] == UID_HEX]
         assert len(by_file) == 1, "trial %d: %d entries by file: %s" % (trial, len(by_file), es)
         assert len(by_uid) == 1, "trial %d: %d entries by uid: %s" % (trial, len(by_uid), es)
         assert by_file[0] == by_uid[0], "file/uid entries differ: %s" % (es,)
-        assert by_file[0][0] == "TETRA", by_file
+        assert by_file[0][0] == "Ominous", by_file
         folder = os.path.join(synths, SKIN_NAME)
-        for f in ("tetra.so", "plugin-meta.xml", "version.xml",
+        for f in ("ominous.so", "plugin-meta.xml", "version.xml",
                   os.path.join("Plugin Skins", "TUI.json")):
             assert os.path.exists(os.path.join(folder, f)), "missing installed " + f
         print("  trial %d: exactly ONE entry by file and by uid %s -> %s"
@@ -136,9 +136,9 @@ def check_arch(arch, so_src):
 def main():
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
     if which in ("aarch64", "all"):
-        check_arch("aarch64", os.path.join(ROOT, "vst", "build", "aarch64", "tetra.so"))
+        check_arch("aarch64", os.path.join(ROOT, "vst", "build", "aarch64", "ominous.so"))
     if which in ("armv7", "all"):
-        check_arch("armv7", os.path.join(ROOT, "vst", "build", "armv7", "tetra-arm32.so"))
+        check_arch("armv7", os.path.join(ROOT, "vst", "build", "armv7", "ominous-arm32.so"))
     print("INSTALL TESTS PASSED")
 
 

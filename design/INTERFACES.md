@@ -1,4 +1,4 @@
-# TETRA — frozen subsystem interfaces (Phase 1 foundation)
+# Ominous — frozen subsystem interfaces (Phase 1 foundation)
 
 Subsystem jobs fill **only their own module file** under `engine/src/`.
 `lib.rs` wiring is frozen and already calls every entry point below, in
@@ -20,7 +20,7 @@ subsystem. Parameter ownership is also recorded per-param in
 | `macros.rs` | 458–463 (6) | `MacroEngine::{load_patch, apply(params, mp)}`. The six adaptive macros (Tone, Ambience, Filter, Envelope, Vibrato, Unison); per-patch authored routes are patch state (`MacroRoute`), folded after the matrix. |
 | `mutation.rs` | — (none) | `mutate(params, seed, out)` — engine verb (`set_param "mutate"`). Invariants: only source-selection params + small timbral nudges change; structure never does; output clamped to RANGES; deterministic in (params, seed). |
 | `alloc.rs` | — | `VoiceAllocator::note_on/note_off/all_notes_off/release_done` (32/instance, granular ≤8, released-first steal), `GrainAllocator::{serve_density, rebalance, try_reserve, release_voice}` (512 patch-wide, density = min(ask, budget ÷ sounding granular voices)). |
-| `lib.rs` (core) | 560–563 (4: Now Patch / Now Category / Now Type / Master Volume) | Engine + FFI (`tetra_create/destroy/midi/set_param/get_param/render/song_pos`), program handling (1,200 slots), `QDRA1` chunk state, render loop + subsystem call order. |
+| `lib.rs` (core) | 560–563 (4: Now Patch / Now Category / Now Type / Master Volume) | Engine + FFI (`ominous_create/destroy/midi/set_param/get_param/render/song_pos`), program handling (1,200 slots), `QDRA1` chunk state, render loop + subsystem call order. |
 
 ## Surface rules (frozen, PHASE0.md §4)
 

@@ -53,7 +53,7 @@
 //! Bank loading: the frozen layout provides no separate bank module,
 //! so the loaders live here: [`load_bank_from_dir`] /
 //! [`install_wavetable`] / [`install_sample`] populate a process-wide
-//! bank that `render` reads. `lib.rs` wires the load: `tetra_create`'s
+//! bank that `render` reads. `lib.rs` wires the load: `ominous_create`'s
 //! data dir (the wrapper's MODULE_SUBDIR "engine" folder) and the
 //! `bank_dir` set_param verb both call [`load_bank_from_dir`]. Until a
 //! bank is installed, render falls back to a deterministic in-code
@@ -1233,7 +1233,7 @@ mod tests {
     use crate::params_gen::*;
 
     fn lib_dir() -> Option<std::path::PathBuf> {
-        if let Ok(d) = std::env::var("TETRA_LIBRARY_DIR") {
+        if let Ok(d) = std::env::var("OMINOUS_LIBRARY_DIR") {
             return Some(std::path::PathBuf::from(d));
         }
         let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tetra-library-data");
