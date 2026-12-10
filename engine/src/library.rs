@@ -33,7 +33,7 @@ impl Rng {
         a + (b - a) * self.f()
     }
     fn pick(&mut self, x: &[usize]) -> usize {
-        x[(self.next() as usize) % x.len()]
+        x[(self.next() % x.len() as u64) as usize] // u64 modulo: usize truncation made Gen 1 patches differ
     }
 }
 fn t(sec: f32) -> f32 {
@@ -177,7 +177,7 @@ pub fn author(
         };
         p[P_L1_OSC_MODE + b] = mode as f32;
         p[P_L1_WAVETABLE + b] =
-            ((q.next() as usize) % 40 * 16 + q.pick(wt_families)).min(637) as f32;
+            ((q.next() % 40) as usize * 16 + q.pick(wt_families)).min(637) as f32;
         p[P_L1_SOUNDSOURCE + b] = ((idx * 7 + l * 5 + sub * 3) % 140) as f32;
         p[P_L1_WT_POSITION + b] = q.r(0.12, 0.88);
         p[P_L1_OSC_LEVEL + b] = q.r(0.68, 0.88);
@@ -226,7 +226,11 @@ pub fn author(
             p[P_L1_HARM_2_LEVEL + b] = q.r(0., 0.12);
         }
         p[P_L1_F1_TYPE + b] = q.pick(&[1, 2, 3, 4, 5, 18, 19, 20, 22, 24, 26, 30]) as f32;
-        p[P_L1_F1_CUTOFF + b] = (cut + q.r(-0.09, 0.09) - l as f32 * 0.025).clamp(0.18, 0.94);
+        // Dec 10 production-bank sweep: the dark subcategories could roll a
+        // ~200 Hz cutoff under sample layers (Cine Night Nursery peaked
+        // 386/32767); floor those categories, bass/SFX keep their range.
+        let cut_floor = if matches!(cat, 0 | 3 | 5 | 7 | 9) { 0.48 } else { 0.18 };
+        p[P_L1_F1_CUTOFF + b] = (cut + q.r(-0.09, 0.09) - l as f32 * 0.025).clamp(cut_floor, 0.94);
         p[P_L1_F1_RES + b] = q.r(0.05, 0.32);
         p[P_L1_F1_ENV_AMT + b] = q.r(0.35, 0.72);
         let spread = 1.0 + l as f32 * 0.35;

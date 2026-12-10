@@ -71,7 +71,7 @@
 //! missing bank.
 
 use crate::params_gen::NP;
-use std::sync::{Arc, Mutex, OnceLock, RwLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 pub const LAYERS: usize = 4;
 pub const MAX_UNISON_VOICES: usize = 8;
@@ -205,6 +205,38 @@ impl Wavetable {
             a * (1.0 - frac) + b * frac
         }
     }
+
+    /// Block-prepared morph read (Dec 10 finish). `pos`/`level` are
+    /// constant for a whole block, so the frame pair is resolved once;
+    /// per sample the only wrap left is the phase, and
+    /// `phase - phase.floor()` is exactly `phase.rem_euclid(1.0)` for
+    /// every finite phase this engine holds (unit-tested against
+    /// [`Self::read`]) without a libm fmod per oscillator per sample —
+    /// 32 voices x 3 layers x 5 unison was ~21M fmods a second.
+    #[inline]
+    fn frame_pair(&self, level: usize, pos: f32) -> (usize, usize, usize, f32) {
+        let len = WT_FRAME_SAMPLES >> level;
+        let p = pos.rem_euclid(WT_FRAMES as f32);
+        let f0 = p.floor() as usize;
+        let frac = p - f0 as f32;
+        (len, f0 * len, ((f0 + 1) % WT_FRAMES) * len, frac)
+    }
+    #[inline]
+    fn read_block(&self, level: usize, fp: (usize, usize, usize, f32), phase: f64) -> f32 {
+        let (len, o0, o1, frac) = fp;
+        let data = &self.mips[level];
+        let x = (phase - phase.floor()) * len as f64;
+        let i0 = x.floor() as usize % len;
+        let i1 = (i0 + 1) % len;
+        let xf = (x - x.floor()) as f32;
+        let a = data[o0 + i0] * (1.0 - xf) + data[o0 + i1] * xf;
+        if frac <= 0.0 {
+            a
+        } else {
+            let b = data[o1 + i0] * (1.0 - xf) + data[o1 + i1] * xf;
+            a * (1.0 - frac) + b * frac
+        }
+    }
 }
 
 /// Parse one `.wtb` file (TWT1, version 1, 64 × 2048 float32 LE).
@@ -248,9 +280,20 @@ impl SampleData {
         if n == 0 {
             return 0.0;
         }
-        let p = pos.rem_euclid(n as f64);
+        let p = wrap_len(pos, n as f64);
         let i0 = p.floor() as usize % n;
         let i1 = (i0 + 1) % n;
+        let f = (p - p.floor()) as f32;
+        self.samples[i0] * (1.0 - f) + self.samples[i1] * f
+    }
+
+    /// [`Self::read_linear`] for a position already wrapped into
+    /// `[0, len)`: same arithmetic, no second wrap or integer division.
+    #[inline]
+    fn read_wrapped(&self, p: f64) -> f32 {
+        let n = self.samples.len();
+        let i0 = p.floor() as usize;
+        let i1 = if i0 + 1 < n { i0 + 1 } else { 0 };
         let f = (p - p.floor()) as f32;
         self.samples[i0] * (1.0 - f) + self.samples[i1] * f
     }
@@ -262,7 +305,7 @@ impl SampleData {
         if n < 4 {
             return self.read_linear(pos);
         }
-        let p = pos.rem_euclid(n as f64);
+        let p = wrap_len(pos, n as f64);
         let i1 = p.floor() as usize % n;
         let i0 = (i1 + n - 1) % n;
         let i2 = (i1 + 1) % n;
@@ -274,6 +317,26 @@ impl SampleData {
             + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t
             + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t * t * t)
     }
+}
+
+
+/// `pos.rem_euclid(m)` without libm fmod (Dec 10 finish): m is an
+/// integer-valued length and positions are non-negative, so the
+/// quotient product is exact in f64 and the subtraction is the exact
+/// fmod result (unit-tested bit-identical). Out-of-range inputs keep
+/// the library path.
+#[inline]
+fn wrap_len(pos: f64, m: f64) -> f64 {
+    if !(0.0..4.0e12).contains(&pos) || m <= 0.0 {
+        return pos.rem_euclid(m);
+    }
+    let mut p = pos - (pos / m).floor() * m;
+    if p >= m {
+        p -= m;
+    } else if p < 0.0 {
+        p += m;
+    }
+    p
 }
 
 /// Parse a WAV file (PCM 16/24/32-bit or float32, any channel count,
@@ -372,40 +435,87 @@ pub fn parse_wav(bytes: &[u8]) -> Result<SampleData, BankError> {
     Ok(SampleData { samples: mono, sample_rate: rate as f32 })
 }
 
-static WT_BANK: RwLock<Vec<Option<Arc<Wavetable>>>> = RwLock::new(Vec::new());
-static SAMPLE_BANK: RwLock<Vec<Option<Arc<SampleData>>>> = RwLock::new(Vec::new());
+/// Production bank residency (Dec 10, 2026 finish): the bank directory
+/// is INDEXED at load (existence only, ~1,117 stats) and files are
+/// decoded on first use into bounded LRU caches. The whole bank decoded
+/// is ~972 MB (897 WAVs = 186,278,400 f32 + 220 wavetables with mips),
+/// the Gen 1 2 GB crash class, and the old loader re-read it for every
+/// instance. Same parsers, same bytes: rendered audio is identical.
+pub const BANK_WT_CACHE: usize = 24;
+/// Resident sample budget: 32M f32 = 128 MB (a sounding patch needs a
+/// few roots x velocity layers x layers; textures are the big files).
+pub const BANK_SAMPLE_FLOATS: usize = 32_000_000;
+
+struct BankState {
+    dir: Option<std::path::PathBuf>,
+    wt_present: Vec<bool>,
+    sm_present: Vec<bool>,
+    wt_cache: Vec<(usize, Arc<Wavetable>)>,
+    sm_cache: Vec<(usize, Arc<SampleData>)>,
+}
+static BANK: Mutex<BankState> = Mutex::new(BankState {
+    dir: None,
+    wt_present: Vec::new(),
+    sm_present: Vec::new(),
+    wt_cache: Vec::new(),
+    sm_cache: Vec::new(),
+});
+
+fn mark(present: &mut Vec<bool>, index: usize) {
+    if present.len() <= index {
+        present.resize(index + 1, false);
+    }
+    present[index] = true;
+}
+fn cache_wt(st: &mut BankState, index: usize, wt: Arc<Wavetable>) {
+    st.wt_cache.retain(|(k, _)| *k != index);
+    st.wt_cache.push((index, wt));
+    while st.wt_cache.len() > BANK_WT_CACHE {
+        st.wt_cache.remove(0);
+    }
+}
+fn cache_sm(st: &mut BankState, entry: usize, d: Arc<SampleData>) {
+    st.sm_cache.retain(|(k, _)| *k != entry);
+    st.sm_cache.push((entry, d));
+    while st.sm_cache.len() > 1
+        && st.sm_cache.iter().map(|(_, d)| d.samples.len()).sum::<usize>() > BANK_SAMPLE_FLOATS
+    {
+        st.sm_cache.remove(0);
+    }
+}
 
 pub fn install_wavetable(index: usize, wt: Wavetable) {
-    let mut bank = WT_BANK.write().unwrap();
-    if bank.len() <= index {
-        bank.resize_with(index + 1, || None);
-    }
-    bank[index] = Some(Arc::new(wt));
+    let mut st = BANK.lock().unwrap();
+    mark(&mut st.wt_present, index);
+    cache_wt(&mut st, index, Arc::new(wt));
 }
 
 /// `entry` is a global index into [`SAMPLE_INDEX`].
 pub fn install_sample(entry: usize, data: SampleData) {
-    let mut bank = SAMPLE_BANK.write().unwrap();
-    if bank.len() <= entry {
-        bank.resize_with(entry + 1, || None);
-    }
-    bank[entry] = Some(Arc::new(data));
+    let mut st = BANK.lock().unwrap();
+    mark(&mut st.sm_present, entry);
+    cache_sm(&mut st, entry, Arc::new(data));
 }
 
 pub fn clear_bank() {
-    WT_BANK.write().unwrap().clear();
-    SAMPLE_BANK.write().unwrap().clear();
+    let mut st = BANK.lock().unwrap();
+    st.dir = None;
+    st.wt_present.clear();
+    st.sm_present.clear();
+    st.wt_cache.clear();
+    st.sm_cache.clear();
+    drop(st);
     GENERATED_WT.lock().unwrap().clear();
 }
 
-/// (wavetables installed, sample entries installed, decoded sample floats)
+/// (wavetables indexed/installed, sample entries indexed/installed,
+/// RESIDENT decoded sample floats — the lazy cache, not the whole bank)
 pub fn bank_stats() -> (usize, usize, usize) {
-    let wt = WT_BANK.read().unwrap();
-    let sm = SAMPLE_BANK.read().unwrap();
+    let st = BANK.lock().unwrap();
     (
-        wt.iter().filter(|t| t.is_some()).count(),
-        sm.iter().filter(|t| t.is_some()).count(),
-        sm.iter().filter_map(|t| t.as_ref().map(|d| d.samples.len())).sum(),
+        st.wt_present.iter().filter(|t| **t).count(),
+        st.sm_present.iter().filter(|t| **t).count(),
+        st.sm_cache.iter().map(|(_, d)| d.samples.len()).sum(),
     )
 }
 
@@ -416,37 +526,95 @@ pub struct BankLoad {
     pub sample_floats: usize,
 }
 
-/// Load a whole bank directory laid out like `tetra-library-data/`
+/// Index a bank directory laid out like `tetra-library-data/`
 /// (`wavetables/*.wtb`, `soundsources/<Slug>/*.wav`), driven entirely by
-/// the generated index. Missing files are skipped (counted as absent).
+/// the generated index. Missing files are skipped (counted as absent);
+/// nothing is decoded here. Re-indexing the same directory is a no-op,
+/// so extra instances cost nothing. A file that fails to parse on first
+/// use falls back per-table/per-source instead of aborting the bank.
 pub fn load_bank_from_dir(dir: &std::path::Path) -> Result<BankLoad, BankError> {
-    let mut out = BankLoad::default();
-    for (i, info) in WT_INDEX.iter().enumerate() {
-        let path = dir.join("wavetables").join(info.file);
-        if let Ok(bytes) = std::fs::read(&path) {
-            install_wavetable(i, parse_wtb(&bytes)?);
-            out.wavetables += 1;
+    {
+        let st = BANK.lock().unwrap();
+        if st.dir.as_deref() == Some(dir) {
+            return Ok(BankLoad {
+                wavetables: st.wt_present.iter().filter(|t| **t).count(),
+                samples: st.sm_present.iter().filter(|t| **t).count(),
+                sample_floats: st.sm_cache.iter().map(|(_, d)| d.samples.len()).sum(),
+            });
         }
+    }
+    let mut wt_present = vec![false; WT_INDEX.len()];
+    let mut sm_present = vec![false; SAMPLE_INDEX.len()];
+    for (i, info) in WT_INDEX.iter().enumerate() {
+        wt_present[i] = dir.join("wavetables").join(info.file).is_file();
     }
     for (gi, e) in SAMPLE_INDEX.iter().enumerate() {
         let info = &SOURCE_INFO[e.source as usize];
-        let path = dir.join("soundsources").join(info.slug).join(e.file);
-        if let Ok(bytes) = std::fs::read(&path) {
-            let d = parse_wav(&bytes)?;
-            out.sample_floats += d.samples.len();
-            install_sample(gi, d);
-            out.samples += 1;
-        }
+        sm_present[gi] = dir.join("soundsources").join(info.slug).join(e.file).is_file();
     }
+    let out = BankLoad {
+        wavetables: wt_present.iter().filter(|t| **t).count(),
+        samples: sm_present.iter().filter(|t| **t).count(),
+        sample_floats: 0,
+    };
+    let mut st = BANK.lock().unwrap();
+    st.dir = Some(dir.to_path_buf());
+    st.wt_present = wt_present;
+    st.sm_present = sm_present;
+    st.wt_cache.clear();
+    st.sm_cache.clear();
     Ok(out)
 }
 
 fn wt_bank_get(index: usize) -> Option<Arc<Wavetable>> {
-    WT_BANK.read().unwrap().get(index).cloned().flatten()
+    let path = {
+        let mut st = BANK.lock().unwrap();
+        if let Some(i) = st.wt_cache.iter().position(|(k, _)| *k == index) {
+            let hit = st.wt_cache.remove(i);
+            let wt = hit.1.clone();
+            st.wt_cache.push(hit);
+            return Some(wt);
+        }
+        if !st.wt_present.get(index).copied().unwrap_or(false) {
+            return None;
+        }
+        st.dir.as_ref()?.join("wavetables").join(WT_INDEX.get(index)?.file)
+    };
+    let wt = Arc::new(parse_wtb(&std::fs::read(path).ok()?).ok()?);
+    let mut st = BANK.lock().unwrap();
+    if let Some((_, seated)) = st.wt_cache.iter().find(|(k, _)| *k == index) {
+        return Some(seated.clone());
+    }
+    cache_wt(&mut st, index, wt.clone());
+    Some(wt)
 }
 
 fn sample_bank_get(entry: usize) -> Option<Arc<SampleData>> {
-    SAMPLE_BANK.read().unwrap().get(entry).cloned().flatten()
+    let path = {
+        let mut st = BANK.lock().unwrap();
+        if let Some(i) = st.sm_cache.iter().position(|(k, _)| *k == entry) {
+            let hit = st.sm_cache.remove(i);
+            let d = hit.1.clone();
+            st.sm_cache.push(hit);
+            return Some(d);
+        }
+        if !st.sm_present.get(entry).copied().unwrap_or(false) {
+            return None;
+        }
+        let e = SAMPLE_INDEX.get(entry)?;
+        st.dir
+            .as_ref()?
+            .join("soundsources")
+            .join(SOURCE_INFO[e.source as usize].slug)
+            .join(e.file)
+    };
+    let d = Arc::new(parse_wav(&std::fs::read(path).ok()?).ok()?);
+    let mut st = BANK.lock().unwrap();
+    if let Some((_, seated)) = st.sm_cache.iter().find(|(k, _)| *k == entry) {
+        return Some(seated.clone());
+    }
+    cache_sm(&mut st, entry, d.clone());
+    Some(d)
 }
 
 // ------------------------------------------------------- mapping (index)
@@ -921,10 +1089,11 @@ impl LayerOsc {
                     step *= 0.5;
                     level += 1;
                 }
+                let fp = wt.frame_pair(level, pos);
                 for s in out.iter_mut() {
                     let mut acc = 0.0f32;
                     for v in 0..uni_n {
-                        acc += uni_gain[v] * wt.read(level, pos, self.unison_phase[v] + uni_scatter[v]);
+                        acc += uni_gain[v] * wt.read_block(level, fp, self.unison_phase[v] + uni_scatter[v]);
                         self.unison_phase[v] += inc * uni_ratio[v];
                         if self.unison_phase[v] > 1e6 {
                             self.unison_phase[v] %= 1.0;
@@ -933,7 +1102,9 @@ impl LayerOsc {
                     if harm_on {
                         let mut hacc = 0.0f32;
                         for h in 0..HARMONIA_OSCS {
-                            hacc += harm_level[h] * wt.read(level, pos, self.harmonia_phase[h]);
+                            if harm_level[h] != 0.0 {
+                                hacc += harm_level[h] * wt.read_block(level, fp, self.harmonia_phase[h]);
+                            }
                             self.harmonia_phase[h] += inc * harm_ratio[h];
                             if self.harmonia_phase[h] > 1e6 {
                                 self.harmonia_phase[h] %= 1.0;
@@ -984,7 +1155,9 @@ impl LayerOsc {
                     if harm_on {
                         let mut hacc = 0.0f32;
                         for h in 0..HARMONIA_OSCS {
-                            hacc += harm_level[h] * (two_pi * self.harmonia_phase[h]).sin() as f32;
+                            if harm_level[h] != 0.0 {
+                                hacc += harm_level[h] * (two_pi * self.harmonia_phase[h]).sin() as f32;
+                            }
                             self.harmonia_phase[h] += inc * harm_ratio[h];
                         }
                         acc = (acc + hacc) / harm_norm;
@@ -1066,13 +1239,15 @@ impl LayerOsc {
                     if harm_on {
                         let mut hacc = 0.0f32;
                         for h in 0..HARMONIA_OSCS {
-                            let a = read_loop(&data_lo, self.harmonia_phase[h]);
-                            let val = if mix > 0.0 {
-                                a * (1.0 - mix) + read_loop(&data_hi, self.harmonia_phase[h]) * mix
-                            } else {
-                                a
-                            };
-                            hacc += harm_level[h] * val;
+                            if harm_level[h] != 0.0 {
+                                let a = read_loop(&data_lo, self.harmonia_phase[h]);
+                                let val = if mix > 0.0 {
+                                    a * (1.0 - mix) + read_loop(&data_hi, self.harmonia_phase[h]) * mix
+                                } else {
+                                    a
+                                };
+                                hacc += harm_level[h] * val;
+                            }
                             self.harmonia_phase[h] += rate * harm_ratio[h];
                         }
                         acc = (acc + hacc) / harm_norm;
@@ -1247,15 +1422,15 @@ fn read_loop(data: &SampleData, pos: f64) -> f32 {
         return data.read_linear(pos);
     }
     let loop_len = (n - SAMPLE_LOOP_XFADE) as f64;
-    let p = pos.rem_euclid(loop_len);
+    let p = wrap_len(pos, loop_len);
     let xf_start = loop_len - SAMPLE_LOOP_XFADE as f64;
     if p >= xf_start {
         let w = ((p - xf_start) / SAMPLE_LOOP_XFADE as f64) as f32;
-        let a = data.read_linear(p);
-        let b = data.read_linear(p - xf_start);
+        let a = data.read_wrapped(p);
+        let b = data.read_wrapped(p - xf_start);
         a * (1.0 - w) + b * w
     } else {
-        data.read_linear(p)
+        data.read_wrapped(p)
     }
 }
 
@@ -1338,6 +1513,8 @@ fn generated_wavetable_arc(index: usize) -> Arc<Wavetable> {
 pub fn prewarm_generated_wavetable(index: usize) {
     if (BANK_WAVETABLE_COUNT..WAVETABLE_COUNT).contains(&index) {
         generated_wavetable_arc(index);
+    } else if index < BANK_WAVETABLE_COUNT {
+        let _ = wt_bank_get(index); // lazy bank: decode at patch load, not first block
     }
 }
 
@@ -1785,6 +1962,38 @@ mod tests {
         }
         assert_eq!(files, 897);
         clear_bank();
+    }
+
+    #[test]
+    fn read_block_is_bit_identical_to_read() {
+        let wt = fallback_wavetable_clone();
+        let mut seed = 0x1234_5678u32;
+        for level in 0..WT_MIP_LEVELS {
+            for pos in [0.0f32, 0.5, 13.37, 63.0, 63.99] {
+                let fp = wt.frame_pair(level, pos);
+                for _ in 0..2000 {
+                    seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                    // phases the engine can hold: 0..1e6, plus scatter
+                    let ph = (seed >> 8) as f64 / 16_777_216.0 * 999_999.0;
+                    assert_eq!(wt.read(level, pos, ph).to_bits(),
+                               wt.read_block(level, fp, ph).to_bits(),
+                               "level {level} pos {pos} phase {ph}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn wrap_len_is_bit_identical_to_rem_euclid() {
+        let mut seed = 0x9e37_79b9u32;
+        for m in [441.0f64, 132_300.0, 352_800.0, 352_544.0, 1_764_000.0] {
+            for _ in 0..20000 {
+                seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                let pos = (seed >> 8) as f64 / 16_777_216.0 * 3.9e12;
+                assert_eq!(wrap_len(pos, m).to_bits(), pos.rem_euclid(m).to_bits(),
+                           "pos {pos} m {m}");
+            }
+        }
     }
 
     #[test]

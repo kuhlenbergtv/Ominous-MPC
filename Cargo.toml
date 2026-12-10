@@ -7,4 +7,7 @@ resolver = "2"
 members = ["engine"]
 
 [profile.release]
-lto = false
+# Dec 10 finish: fat LTO + one codegen unit (was lto=false). Rust keeps
+# IEEE float order, and the proof subset/CPU hashes stayed identical.
+lto = "fat"
+codegen-units = 1

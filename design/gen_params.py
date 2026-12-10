@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ominous — canonical parameter surface (single source of truth).
+"""Ominous MPC — canonical parameter surface (single source of truth).
 
 This is a faithful port of the Phase 0 spike enumeration in
 ~/workspace/omnisphere-study/spikes/tetra_surface.c (build_surface()).
@@ -22,7 +22,9 @@ Phase 0 Spike 3 design rules baked in:
     formatting is the only display path);
   - every stepped selection is int-stepped with integer or name displays;
   - no stepped range above 942 except the single Now Patch display
-    parameter (1200 steps);
+    parameter (1200 steps; int + dynamic_display + nudge_pct 10 since
+    Dec 10, 2026, so a data-wheel click steps exactly one preset —
+    same index/range/default/state value as the earlier option form);
   - stack-slot patch indices are patch STATE, not parameters (edited via
     the 2-parameter slot editor: Stack Slot Select + Stack Patch Step).
 
@@ -52,12 +54,15 @@ def addf(n, lab="", defn=0.5, flags=None):
     add(n, FLOAT, label=lab, defn=defn, flags=flags)
 
 
-def addi(n, steps, off, defn=None):
+def addi(n, steps, off, defn=None, names=None, flags=None):
     # defn: explicit default in real units. Without one an Int parameter
     # defaults to its offset (the range minimum) — correct for counters
     # and zone bounds, wrong for centred semitone controls (see the
     # Coarse Tune / Harmonia Interval defaults below).
-    add(n, INT, steps=steps, offset=off, defn=defn)
+    # names on an Int are ENGINE-side only (Now Patch): they stay in
+    # params_gen.rs for program_name/dynamic_display, but the wrapper
+    # surface is a plain int, never an option list.
+    add(n, INT, steps=steps, offset=off, names=names, defn=defn, flags=flags)
 
 
 def addn(n, steps, names, defn=0.0, flags=None):
@@ -270,13 +275,13 @@ def build_surface():
     # FX rack (36)
     for s in range(1, 7):
         addn("FX %d Type" % s, 36, fxTypes)
-        addf("FX %d Mix" % s, "%")
+        addf("FX %d Mix" % s, "%", defn=0.0)  # Init gain (Dec 10): 10 choruses at 0.5 clipped 32 notes; library zeroes mixes anyway
         for k in range(1, 5):
             addf("FX %d Param %d" % (s, k))
     # master rack (16)
     for s in range(1, 5):
         addn("MST %d Type" % s, 36, fxTypes)
-        addf("MST %d Mix" % s, "%")
+        addf("MST %d Mix" % s, "%", defn=0.0)
         addf("MST %d Param 1" % s)
         addf("MST %d Param 2" % s)
     # send masters (2)
@@ -296,7 +301,20 @@ def build_surface():
     # live slot (1)
     addi("Live Slot", 8, 1)
     # display block (3)
-    addn("Now Patch", 1200, patchPtr)
+    # Now Patch is an INT, not a 1200-option list (Dec 10, 2026 data-wheel
+    # shim): the wrapper settles options before the engine sees them, so
+    # a wheel click (1/100 of range) crossed ~12 presets and a Q-Link
+    # event (1/128) ~9. "nudge_pct": 10 applies only to display:"int"
+    # params — any off-step move up to 10% of the range is ONE step, so
+    # wheel and Q-Link step exactly one preset; exact-step sets,
+    # presets.json programs (direct eng_set) and QDRA1 chunks still land
+    # outright. The name text comes from the engine ("now_patch_display",
+    # already answered) via "dynamic_display"; patchPtr rides along
+    # engine-side only (see addi), so names/browser rows are unchanged.
+    # Index (413), range (0..1199), default and state value are identical
+    # to the option form — no index moved, QDRA1 unchanged.
+    addi("Now Patch", 1200, 0, defn=0.0, names=patchPtr,
+         flags={"dynamic_display": True, "nudge_pct": 10})
     addn("Now Category", len(categories), categories)
     addn("Now Type", len(patchTypes), patchTypes)
     # master (3)
@@ -423,7 +441,7 @@ def main():
         d.update(p["flags"])
         params.append(d)
     with open(os.path.join(ROOT, "vst", "params.json"), "w") as f:
-        json.dump({"name": "Ominous", "params": params}, f, indent=1)
+        json.dump({"name": "Ominous MPC", "params": params}, f, indent=1)
         f.write("\n")
 
     with open(os.path.join(ROOT, "vst", "params.lock"), "w") as f:

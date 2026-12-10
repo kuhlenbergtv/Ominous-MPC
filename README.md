@@ -1,13 +1,12 @@
-# Ominous — AC3 Technologies
+# Ominous MPC — AC3 Technologies
 
-An original Omnisphere-class synthesis instrument for MPC standalone:
+An original quad-layer synthesis instrument for MPC standalone:
 one Patch of **4 Layers** (wavetable / sample / granular / FM-ring-
 waveshape oscillators, Harmonia, unison, per-layer frequency shifter and
-drift), dual filters (18 models), a **24-slot mod matrix**, the **Orb**,
+drift), dual filters (36 models), a **48-slot mod matrix**, the **Orb**,
 **Quadzone** layer zones, a 32-step arpeggiator, a performance **stack**
 of 4 patches with 8 live slots, a 6-slot FX rack + 4-slot Master rack +
-2 send buses (24 FX units), and six adaptive macros. 1,200-patch library
-(Phase 2). No third-party content: all DSP, soundsources and presets are
+2 send buses (36 FX units), and six adaptive macros. 1,200-patch library in 13 categories plus empty User. No third-party content: all DSP, soundsources and presets are
 authored in-house.
 
 - **uid:** `QDRA` · **VST2** via the family mpc-vst-plugins wrapper
@@ -17,12 +16,14 @@ authored in-house.
 
 ## Status
 
-Package A engine integration (see `PACKAGE-A.md`): every subsystem
-merged and sounding on the 467-parameter surface (matrix slots and
-LFO configurations are patch state behind editor parameters), with
-the View/browser/trigger surface and full stored-state round-trips.
-Library authoring, UI and packaging are the remaining phases;
-nothing has shipped yet.
+![Ominous MPC](docs/face.png)
+
+**v1.0.0** — 482 parameters, 1,200 presets, the approved 19-page face
+(every pictured wireable control works by touch; primary controls on
+Q-Links, big knob scrolls patches), universal Gen 1 + Gen 2, both
+install forms (copy-the-folder and installer). First Live III and
+Gen 1 hardware loads are still owed; extreme 32-voice CPU on Gen 1
+is a stated settler.
 
 ## Build
 

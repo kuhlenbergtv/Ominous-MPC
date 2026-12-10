@@ -519,6 +519,11 @@ impl FxUnit {
             }
         }
         let (a, b, c, d, mx) = (self.sm[0], self.sm[1], self.sm[2], self.sm[3], self.sm[4]);
+        if mx == 0.0 && tgt[4] == 0.0 {
+            return; // exact dry passthrough: a 0-mix slot costs nothing
+                    // (8-9 of 10 rack slots in every library patch; its
+                    // wet state simply starts when the mix is raised)
+        }
         let dry = 1.0 - mx;
         let t = self.unit_type;
 

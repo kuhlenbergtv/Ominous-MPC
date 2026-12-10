@@ -554,8 +554,22 @@ impl DualFilter {
         let bases = [cutoff_hz(params[P_L1_F1_CUTOFF + b]), cutoff_hz(params[P_L1_F2_CUTOFF + b])];
         let ress = [params[P_L1_F1_RES + b], params[P_L1_F2_RES + b]];
         let models = [self.model1, self.model2];
+        // Dec 10 finish: prepare only the units channel() can reach.
+        // Every library patch is mono (spread 0) with F2 off / Single
+        // routing, so this was 4 coefficient sets per layer per block
+        // for 1 sounding unit, recomputed whenever the env/LFO moved
+        // the cutoff. Static configurations render bit-identically;
+        // a unit switched in mid-note snaps its coefficients on first
+        // prepare instead of smoothing from a silent prepare.
+        let used = [
+            self.on[0],
+            self.on[1] && !(self.on[0] && self.routing == Routing::Single),
+        ];
         for f in 0..2 {
-            for ch in 0..2 {
+            if !used[f] {
+                continue;
+            }
+            for ch in 0..if self.mono { 1 } else { 2 } {
                 let detune = if ch == 0 { spread } else { -spread };
                 let fc = bases[f] * 2.0f32.powf(key + env_oct + detune);
                 self.units[f][ch].prepare(models[f], fc, ress[f], sat, sr);

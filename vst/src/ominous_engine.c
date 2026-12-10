@@ -1,4 +1,4 @@
-/* Ominous by AC3 Technologies — C shim for the MPC OS (VST2) wrapper.
+/* Ominous MPC by AC3 Technologies — C shim for the MPC OS (VST2) wrapper.
  * The engine is a Rust static library (engine/, crate ominous_engine);
  * this file only adapts its FFI to the family's mpc_engine_t interface
  * declared in mpc-vst-plugins/wrapper/engine.h. Instrument: render(),

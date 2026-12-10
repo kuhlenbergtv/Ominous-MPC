@@ -11,7 +11,8 @@
 //!   Fall; 48 matrix slots, 8 LFO configurations and 4 quad zones
 //!   are patch state behind editor parameters);
 //! * program handling over 1200 program slots;
-//! * chunk state save/restore ("state" key, QDRA1 format);
+//! * chunk state save/restore ("state" key, QDRA2 fixed-width
+//!   format, QDRA1 saves still read);
 //! * the two instance-level allocators (alloc.rs) enforced on every
 //!   note: 32 voices per instance (stack overlaps included), granular
 //!   voices capped at 8, 512 concurrent grains patch-wide with density
@@ -711,50 +712,215 @@ impl Engine {
         }
     }
 
+    /// QDRA2 chunk state (Dec 10, 2026 truncation fix). QDRA1 wrote
+    /// every float as `{:.9},` — 10,117 chars for a library patch —
+    /// but the family wrapper chunk buffer is 8,192 bytes, so the
+    /// host chunk was cut inside matrix48 and lfo/quad/prog never
+    /// reached the host. Trimming decimals cannot fix that: an
+    /// arbitrary f32 needs up to 9 significant digits, so a
+    /// worst-case decimal body (830 floats) still overflows, and
+    /// fixed decimals are not bit-lossless anyway. QDRA2 is fixed
+    /// width instead: every f32 is the 8 hex digits of its raw bits
+    /// (no separators), patch/program indices 4 hex, a stack slot's
+    /// enabled flag 1 digit (QDRA1 dropped it, losing an enabled
+    /// slot pointing at patch 0), quad key/vel bytes 2 hex, and the
+    /// quad fade is stored raw (QDRA1's editor units rounded it).
+    /// The length is therefore ALWAYS 6,774 chars whatever the
+    /// patch holds — 6,775 with the NUL, 1,417 bytes of margin in
+    /// the 8,192 buffer. QDRA1 (including host-truncated and
+    /// 467-era saves) is still read by the untouched path below;
+    /// only the writer moved.
     fn state_string(&self) -> String {
-        let mut s = String::with_capacity(NP * 10 + 256);
-        s.push_str("QDRA1;");
-        for i in 0..NP {
-            s.push_str(&format!("{:.9},", self.p[i]));
+        let mut s = String::with_capacity(6774);
+        s.push_str("QDRA2;");
+        for v in self.p.iter() {
+            s.push_str(&format!("{:08x}", v.to_bits()));
         }
         s.push_str(";stack;");
         for sl in self.stack.slots.iter() {
-            s.push_str(&format!("{},", sl.patch));
+            s.push_str(&format!("{:04x}{}", sl.patch, u8::from(sl.enabled)));
         }
         s.push_str(";live;");
         for lp in self.stack.live_patch.iter() {
-            s.push_str(&format!("{},", lp));
+            s.push_str(&format!("{:04x}", lp));
         }
-        // stored patch state: ALL 48 matrix slots (6 fields; the old
-        // 24x5 ";matrix;" section is still READ, never written), ALL 8
+        // stored patch state: ALL 48 matrix slots (6 fields), ALL 8
         // LFO configurations and ALL 4 quad zones, not just the
         // selected editor fields
         s.push_str(";matrix48;");
         for m in self.mod_engine.matrix.iter() {
             for v in m {
-                s.push_str(&format!("{:.9},", v));
+                s.push_str(&format!("{:08x}", v.to_bits()));
             }
         }
         s.push_str(";lfo;");
         for c in self.mod_engine.lfo_cfg.iter() {
             for v in c {
-                s.push_str(&format!("{:.9},", v));
+                s.push_str(&format!("{:08x}", v.to_bits()));
             }
         }
         s.push_str(";quad;");
         for z in self.quad.layers.iter() {
-            // editor units: key/vel lo/hi, fade 0..1, fader lo/hi
+            // key/vel lo/hi bytes, then raw fade (semitones) and
+            // fader lo/hi bits
             s.push_str(&format!(
-                "{:.9},{:.9},{:.9},{:.9},{:.9},{:.9},{:.9},",
+                "{:02x}{:02x}{:02x}{:02x}{:08x}{:08x}{:08x}",
                 z.key_lo, z.key_hi, z.vel_lo, z.vel_hi,
-                z.fade / orbzone::QUAD_FADE_MAX, z.fader_lo, z.fader_hi
+                z.fade.to_bits(), z.fader_lo.to_bits(), z.fader_hi.to_bits()
             ));
         }
-        s.push_str(&format!(";prog;{}", self.program));
+        s.push_str(&format!(";prog;{:04x}", self.program));
         s
     }
 
+    /// QDRA2 reader. A complete chunk restores every stored field
+    /// bit-for-bit: the 482 params verbatim (no editor re-sync —
+    /// recomputing e.g. the Quad Fade editor as fade/24 can shift
+    /// it an ulp from what was saved), stack/live, matrix48, lfo,
+    /// quad and prog (QDRA1's reader ignored its prog section and
+    /// recovered the program from p[now_patch] alone). Range clamps
+    /// stay, as in QDRA1, purely as corrupt-chunk safety: every
+    /// reachable value is already in range (set_param clamps, the
+    /// library is proven in range by test), so they never bite a
+    /// real save. A truncated or corrupt chunk never crashes:
+    /// missing/invalid/non-finite fields keep their defaults and
+    /// the editors are re-synced from whatever stored state did
+    /// arrive, the QDRA1 tolerance law.
+    fn apply_state_v2(&mut self, s: &str) {
+        fn hex(b: &[u8]) -> Option<u32> {
+            let mut v = 0u32;
+            for &c in b {
+                v = v.checked_mul(16)?.checked_add((c as char).to_digit(16)?)?;
+            }
+            Some(v)
+        }
+        fn field(s: &str, at: usize, n: usize) -> Option<u32> {
+            s.as_bytes().get(at..at + n).filter(|b| b.len() == n).and_then(hex)
+        }
+        fn float(s: &str, at: usize, lo: f32, hi: f32) -> Option<f32> {
+            let v = f32::from_bits(field(s, at, 8)?);
+            v.is_finite().then(|| v.clamp(lo, hi))
+        }
+        let parts: Vec<&str> = s.split(';').collect();
+        let body = match parts.get(1) {
+            Some(b) => *b,
+            None => return,
+        };
+        let sec = |name: &str| {
+            parts.iter().position(|x| *x == name)
+                .and_then(|j| parts.get(j + 1).copied()).unwrap_or("")
+        };
+        // start from defaults, never the previous patch's leavings
+        self.p = DEFAULTS;
+        self.mod_engine.matrix = modulation::default_matrix();
+        self.mod_engine.lfo_cfg = [modulation::DEFAULT_LFO_CFG; modulation::LFO_COUNT];
+        self.quad = QuadZone::new();
+        self.stack = StackState::new();
+        self.mod_global = VoiceMod::new();
+        let mut complete = true;
+        for i in 0..NP {
+            let (lo, hi) = RANGES[i];
+            match float(body, i * 8, lo, hi) {
+                Some(v) => self.p[i] = v,
+                None => complete = false,
+            }
+        }
+        // prog is authoritative when present; p[now_patch] is still
+        // restored verbatim above (they agree in every real save)
+        self.program = match field(sec("prog"), 0, 4) {
+            Some(n) => (n as usize).min(NUM_PROGRAMS - 1),
+            None => {
+                complete = false;
+                (self.p[P_NOW_PATCH] as usize).min(NUM_PROGRAMS - 1)
+            }
+        };
+        { let mut authored = DEFAULTS; let mut m = self.mod_engine.matrix;
+          let mut l = self.mod_engine.lfo_cfg;
+          let routes = library::author(self.program, &mut authored, &mut m, &mut l, &mut self.arp.steps);
+          self.macros.load_patch(&routes); }
+        let stack = sec("stack");
+        for k in 0..stack::STACK_SLOTS {
+            match (field(stack, k * 5, 4), stack.as_bytes().get(k * 5 + 4)) {
+                (Some(n), Some(&e)) if e == b'0' || e == b'1' => {
+                    self.stack.slots[k].patch = (n as usize).min(stack::NUM_PATCHES - 1);
+                    self.stack.slots[k].enabled = e == b'1';
+                }
+                _ => complete = false,
+            }
+        }
+        let live = sec("live");
+        for k in 0..stack::LIVE_SLOTS {
+            match field(live, k * 4, 4) {
+                Some(n) => self.stack.live_patch[k] = (n as usize).min(stack::NUM_PATCHES - 1),
+                None => complete = false,
+            }
+        }
+        let matrix = sec("matrix48");
+        for (k, m) in self.mod_engine.matrix.iter_mut().enumerate() {
+            for f in 0..6 {
+                let (lo, hi) = if f < 5 {
+                    RANGES[P_MOD_SOURCE + f]
+                } else {
+                    RANGES[P_MOD_SMOOTH_FALL]
+                };
+                match float(matrix, (k * 6 + f) * 8, lo, hi) {
+                    Some(v) => m[f] = v,
+                    None => complete = false,
+                }
+            }
+        }
+        let lfo = sec("lfo");
+        for (k, c) in self.mod_engine.lfo_cfg.iter_mut().enumerate() {
+            for (f, slot) in c.iter_mut().enumerate() {
+                let (lo, hi) = RANGES[P_LFO_SHAPE + f];
+                match float(lfo, (k * 6 + f) * 8, lo, hi) {
+                    Some(v) => *slot = v,
+                    None => complete = false,
+                }
+            }
+        }
+        let quad = sec("quad");
+        for (k, z) in self.quad.layers.iter_mut().enumerate() {
+            let at = k * 32;
+            let bytes = [&mut z.key_lo, &mut z.key_hi, &mut z.vel_lo, &mut z.vel_hi];
+            for (f, slot) in bytes.into_iter().enumerate() {
+                match field(quad, at + f * 2, 2) {
+                    Some(n) => *slot = n.min(127) as u8,
+                    None => complete = false,
+                }
+            }
+            match float(quad, at + 8, 0.0, orbzone::QUAD_FADE_MAX) {
+                Some(v) => z.fade = v,
+                None => complete = false,
+            }
+            for (f, (slot, pi)) in [(&mut z.fader_lo, P_QUAD_FADER_LO),
+                                   (&mut z.fader_hi, P_QUAD_FADER_HI)].into_iter().enumerate() {
+                let (lo, hi) = RANGES[pi];
+                match float(quad, at + 16 + f * 8, lo, hi) {
+                    Some(v) => *slot = v,
+                    None => complete = false,
+                }
+            }
+        }
+        // triggers/rows never restore latched (they are always 0 in
+        // a reachable save: self-resetting triggers, row taps)
+        for i in P_MUTATE..=P_BROWSER_ROW_12 {
+            self.p[i] = 0.0;
+        }
+        if !complete {
+            self.sync_editors();
+        }
+        self.prewarm_wavetables();
+        self.display_rev += 1;
+    }
+
     fn apply_state(&mut self, s: &str) {
+        if s.starts_with("QDRA2;") {
+            self.apply_state_v2(s);
+            return;
+        }
+        // QDRA1, untouched: full, host-truncated (8,192-buffer) and
+        // 467-era saves restore exactly as they did before QDRA2
         let mut parts = s.split(';');
         if parts.next() != Some("QDRA1") {
             return;
@@ -1149,6 +1315,11 @@ mod tests {
             let (lo, hi) = RANGES[i];
             assert!(p.def >= lo && p.def <= hi, "{} default out of range", p.name);
         }
+        // Now Patch is int + dynamic_display + nudge_pct in the wrapper
+        // (data-wheel shim), names kept engine-side for the display text
+        assert_eq!(PARAMS[P_NOW_PATCH].kind, Kind::Int);
+        assert_eq!(PARAMS[P_NOW_PATCH].names.len(), 1200);
+        assert_eq!(RANGES[P_NOW_PATCH], (0.0, 1199.0));
         // patch-name displays fit the proven shape (<= 26 chars)
         let maxlen = PARAMS[P_NOW_PATCH].names.iter().map(|n| n.len()).max().unwrap();
         assert!(maxlen <= 26, "patch name max len {}", maxlen);
@@ -1631,6 +1802,207 @@ mod tests {
         assert_eq!(e.p[P_L2_DRIFT], 0.0);
         assert_eq!(e.p[P_MUTATION_DEPTH], 0.5);
         assert_eq!(e.p[P_MOD_SMOOTH_FALL], 0.25, "editor shows stored slot 1");
+    }
+
+    #[test]
+    fn qdra2_worst_case_fits_the_chunk_buffer_bit_for_bit() {
+        // Every field non-default and decimal-hostile (arbitrary
+        // in-range f32 bits, the case a trimmed-decimal QDRA1 could
+        // never guarantee), program/stack/live at the top of the
+        // library, an enabled stack slot on patch 0 (QDRA1 dropped
+        // the enabled flag) and a disabled slot with a patch.
+        // Triggers/rows stay 0: that is their only reachable value
+        // (self-resetting), and the reader keeps the invariant.
+        let hard = |seed: u64, lo: f32, hi: f32, def: f32| {
+            let mut x = seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ 0x0ac3_5144_5241;
+            loop {
+                x ^= x >> 30; x = x.wrapping_mul(0xbf58_476d_1ce4_e5b9); x ^= x >> 27;
+                let frac = (x >> 40) as f32 / 16_777_216.0;
+                let v = lo + (hi - lo) * (0.000_123 + 0.999_5 * frac);
+                if v != def && v > lo && v < hi { break v; }
+            }
+        };
+        let mut e = Engine::new();
+        for i in 0..NP {
+            let (lo, hi) = RANGES[i];
+            e.p[i] = hard(i as u64 + 1, lo, hi, DEFAULTS[i]);
+        }
+        for i in P_MUTATE..=P_BROWSER_ROW_12 { e.p[i] = 0.0; }
+        e.p[P_NOW_PATCH] = 1199.0;
+        e.program = 1199;
+        let def_m = modulation::default_matrix();
+        for k in 0..48 {
+            for f in 0..6 {
+                let (lo, hi) = if f < 5 { RANGES[P_MOD_SOURCE + f] }
+                               else { RANGES[P_MOD_SMOOTH_FALL] };
+                e.mod_engine.matrix[k][f] =
+                    hard(10_000 + (k * 6 + f) as u64, lo, hi, def_m[k][f]);
+            }
+        }
+        for k in 0..8 {
+            for f in 0..6 {
+                let (lo, hi) = RANGES[P_LFO_SHAPE + f];
+                e.mod_engine.lfo_cfg[k][f] = hard(20_000 + (k * 6 + f) as u64,
+                                                  lo, hi, modulation::DEFAULT_LFO_CFG[f]);
+            }
+        }
+        for k in 0..4 {
+            let z = &mut e.quad.layers[k];
+            z.key_lo = 3 + k as u8; z.key_hi = 120 - k as u8;
+            z.vel_lo = 5 + k as u8; z.vel_hi = 121 - k as u8;
+            z.fade = hard(30_000 + k as u64, 0.0, orbzone::QUAD_FADE_MAX, 0.0);
+            z.fader_lo = hard(31_000 + k as u64, 0.0, 1.0, 0.0);
+            z.fader_hi = hard(32_000 + k as u64, 0.0, 1.0, 1.0);
+        }
+        for (k, (patch, on)) in [(1199, true), (0, true), (1198, false), (777, true)]
+            .into_iter().enumerate() {
+            e.stack.slots[k].patch = patch; e.stack.slots[k].enabled = on;
+        }
+        e.stack.live_patch = [1199, 1198, 1197, 1196, 1195, 1194, 1193, 1192];
+        let s = e.state_string();
+        assert!(s.starts_with("QDRA2;"));
+        // fixed width: 6,774 always, so 6,775 with the NUL and
+        // 1,417 bytes of margin in the wrapper's 8,192 buffer
+        assert_eq!(s.len(), 6774);
+        assert!(s.len() + 1 <= 8192);
+        let mut e2 = Engine::new();
+        e2.load_program(500); // dirty target: nothing may leak through
+        e2.apply_state(&s);
+        let bits = |p: &[f32]| p.iter().map(|v| v.to_bits()).collect::<Vec<_>>();
+        assert_eq!(bits(&e2.p), bits(&e.p), "all 482 params bit-for-bit");
+        for k in 0..48 {
+            assert_eq!(bits(&e2.mod_engine.matrix[k]), bits(&e.mod_engine.matrix[k]),
+                       "matrix slot {}", k + 1);
+        }
+        for k in 0..8 {
+            assert_eq!(bits(&e2.mod_engine.lfo_cfg[k]), bits(&e.mod_engine.lfo_cfg[k]),
+                       "lfo {}", k + 1);
+        }
+        for k in 0..4 {
+            let (a, b) = (e.quad.layers[k], e2.quad.layers[k]);
+            assert_eq!((a.key_lo, a.key_hi, a.vel_lo, a.vel_hi),
+                       (b.key_lo, b.key_hi, b.vel_lo, b.vel_hi), "zone {} bytes", k);
+            assert_eq!([a.fade.to_bits(), a.fader_lo.to_bits(), a.fader_hi.to_bits()],
+                       [b.fade.to_bits(), b.fader_lo.to_bits(), b.fader_hi.to_bits()],
+                       "zone {} floats", k);
+        }
+        assert_eq!(e2.stack.slots.iter().map(|x| (x.patch, x.enabled)).collect::<Vec<_>>(),
+                   vec![(1199, true), (0, true), (1198, false), (777, true)]);
+        assert_eq!(e2.stack.live_patch, e.stack.live_patch);
+        assert_eq!(e2.program, 1199);
+        assert_eq!(e2.state_string(), s, "re-save byte-identical");
+        // length really is patch-independent
+        let mut e3 = Engine::new();
+        for prog in [0, 626, 720, 1199] {
+            e3.load_program(prog);
+            assert_eq!(e3.state_string().len(), 6774, "program {}", prog);
+        }
+    }
+
+    #[test]
+    fn library_state_is_in_range_so_qdra2_clamps_never_bite() {
+        // The reader's clamps are corrupt-chunk safety only: every
+        // authored param/matrix/LFO value in all 1,200 patches is
+        // already inside the range the reader clamps to, so a real
+        // save restores bit-for-bit (set_param clamps user edits the
+        // same way; quad defaults and editor writes are in range).
+        for idx in 0..NUM_PROGRAMS {
+            let mut p = DEFAULTS;
+            let mut m = modulation::default_matrix();
+            let mut l = [modulation::DEFAULT_LFO_CFG; modulation::LFO_COUNT];
+            let mut steps = [arp::Step::DEFAULT; arp::STEPS];
+            library::author(idx, &mut p, &mut m, &mut l, &mut steps);
+            for i in 0..NP {
+                let (lo, hi) = RANGES[i];
+                assert!(p[i].is_finite() && (lo..=hi).contains(&p[i]),
+                        "program {} param {} = {} not in {}..={}", idx, i, p[i], lo, hi);
+            }
+            for (k, slot) in m.iter().enumerate() {
+                for f in 0..6 {
+                    let (lo, hi) = if f < 5 { RANGES[P_MOD_SOURCE + f] }
+                                   else { RANGES[P_MOD_SMOOTH_FALL] };
+                    assert!(slot[f].is_finite() && (lo..=hi).contains(&slot[f]),
+                            "program {} matrix {} field {} = {}", idx, k, f, slot[f]);
+                }
+            }
+            for (k, cfg) in l.iter().enumerate() {
+                for f in 0..6 {
+                    let (lo, hi) = RANGES[P_LFO_SHAPE + f];
+                    assert!(cfg[f].is_finite() && (lo..=hi).contains(&cfg[f]),
+                            "program {} lfo {} field {} = {}", idx, k, f, cfg[f]);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn host_truncated_qdra1_and_corrupt_qdra2_restore_without_crashing() {
+        // Rebuild a QDRA1 exactly as the old writer did, cut it at
+        // the wrapper buffer (8,191 chars + NUL), and prove it
+        // restores as it did before QDRA2: params/stack/live and
+        // the matrix prefix arrive, the sections the buffer ate
+        // (lfo/quad/matrix tail) fall back to defaults, the program
+        // comes from p[now_patch], and nothing crashes.
+        let mut e = Engine::new();
+        e.load_program(720);
+        e.p[P_L1_F1_CUTOFF] = 0.25;
+        e.stack.slots[0].patch = 1199; e.stack.slots[0].enabled = true;
+        e.stack.live_patch[7] = 1198;
+        e.mod_engine.matrix[0][2] = 0.731;
+        e.mod_engine.matrix[47][2] = 0.99;
+        e.mod_engine.lfo_cfg[7][1] = 0.99;
+        e.quad.layers[0].key_lo = 90;
+        let mut st = String::from("QDRA1;");
+        for i in 0..NP { st.push_str(&format!("{:.9},", e.p[i])); }
+        st.push_str(";stack;");
+        for sl in e.stack.slots.iter() { st.push_str(&format!("{},", sl.patch)); }
+        st.push_str(";live;");
+        for lp in e.stack.live_patch.iter() { st.push_str(&format!("{},", lp)); }
+        st.push_str(";matrix48;");
+        for m in e.mod_engine.matrix.iter() {
+            for v in m { st.push_str(&format!("{:.9},", v)); }
+        }
+        st.push_str(";lfo;");
+        for c in e.mod_engine.lfo_cfg.iter() {
+            for v in c { st.push_str(&format!("{:.9},", v)); }
+        }
+        st.push_str(";quad;");
+        for z in e.quad.layers.iter() {
+            st.push_str(&format!("{:.9},{:.9},{:.9},{:.9},{:.9},{:.9},{:.9},",
+                z.key_lo, z.key_hi, z.vel_lo, z.vel_hi,
+                z.fade / orbzone::QUAD_FADE_MAX, z.fader_lo, z.fader_hi));
+        }
+        st.push_str(&format!(";prog;{}", e.program));
+        assert!(st.len() > 8191, "old state {} chars overflowed the buffer", st.len());
+        let cut = &st[..8191];
+        assert!(!cut.contains(";lfo;") && !cut.contains(";quad;"),
+                "the buffer really ate lfo/quad");
+        let mut e2 = Engine::new();
+        e2.load_program(500);
+        e2.apply_state(cut);
+        assert_eq!(e2.program, 720);
+        assert_eq!(e2.p[P_L1_F1_CUTOFF], 0.25);
+        assert_eq!((e2.stack.slots[0].patch, e2.stack.slots[0].enabled), (1199, true));
+        assert_eq!(e2.stack.live_patch[7], 1198);
+        assert_eq!(e2.mod_engine.matrix[0][2], 0.731, "matrix prefix kept");
+        assert_eq!(e2.mod_engine.matrix[47],
+                   modulation::default_matrix()[47], "eaten matrix tail = default");
+        assert_eq!(e2.mod_engine.lfo_cfg,
+                   [modulation::DEFAULT_LFO_CFG; 8], "eaten lfo = defaults");
+        assert_eq!(e2.quad.layer_gains(60, 100), [1.0; 4], "eaten quad = full/unity");
+        // corrupt / truncated QDRA2: defaults for what is missing
+        // or invalid, never a crash, never a NaN param
+        let good = e.state_string();
+        for bad in ["QDRA2;".to_string(), "QDRA2;zz".to_string(),
+                    good[..4000].to_string(), good[..6770].to_string(),
+                    format!("QDRA2;7fc00000{}", &good[14..]),
+                    "QDRA2;\u{e9}\u{e9}\u{e9}".to_string()] {
+            let mut e3 = Engine::new();
+            e3.apply_state(&bad);
+            assert!(e3.p.iter().all(|v| v.is_finite()));
+            assert!(e3.program < NUM_PROGRAMS);
+            assert_eq!(e3.state_string().len(), 6774, "still saves whole");
+        }
     }
 
     #[test]

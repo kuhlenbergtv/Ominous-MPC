@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ominous install test — the family MPC_INSTALL_TEST pattern (mpc-vst-plugins
+"""Ominous MPC install test — the family MPC_INSTALL_TEST pattern (mpc-vst-plugins
 tools/test_catalog.py InstallerTest), run for BOTH architectures.
 
 For each arch: package the built .so with tools/release.py (the skin
@@ -24,7 +24,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MPC_VST = os.environ.get("MPC_VST", os.path.expanduser(
     "~/workspace/open-mpc-restored/mpc-vst-plugins"))
-SKIN_NAME = "AC3 Technologies - VST - Ominous"
+SKIN_NAME = "AC3 Technologies - VST - Ominous MPC"
 UID_HEX = "51445241"  # 'QDRA'
 
 SETTINGS_XML = """<PROPERTIES>
@@ -50,7 +50,7 @@ VERSION_XML = """<?xml version='1.0' encoding='utf-8'?>
 \t<version>1.0.0.0</version>
 </plugincontent>
 """
-TUI_JSON = '{\n "foundation": "scaffold skin for install testing only; the Ominous face is Phase 3"\n}\n'
+TUI_JSON = '{\n "foundation": "scaffold skin for install testing only; the Ominous MPC face is Phase 3"\n}\n'
 
 
 def run(cmd, **kw):
@@ -81,7 +81,7 @@ def package(arch, so_src, work):
     run([sys.executable, os.path.join(MPC_VST, "tools", "release.py"),
          "--so", so, "--skin", skin,
          "--entry", entry, "--version", "1.0.0",
-         "--about", "Ominous foundation build (Phase 1) — install-path test package.",
+         "--about", "Ominous MPC foundation build (Phase 1) — install-path test package.",
          "-o", out], cwd=ROOT)
     zips = [f for f in os.listdir(out) if f.endswith(".zip")]
     assert len(zips) == 1, zips
@@ -122,7 +122,7 @@ def check_arch(arch, so_src):
         assert len(by_file) == 1, "trial %d: %d entries by file: %s" % (trial, len(by_file), es)
         assert len(by_uid) == 1, "trial %d: %d entries by uid: %s" % (trial, len(by_uid), es)
         assert by_file[0] == by_uid[0], "file/uid entries differ: %s" % (es,)
-        assert by_file[0][0] == "Ominous", by_file
+        assert by_file[0][0] == "Ominous MPC", by_file
         folder = os.path.join(synths, SKIN_NAME)
         for f in ("ominous.so", "plugin-meta.xml", "version.xml",
                   os.path.join("Plugin Skins", "TUI.json")):
