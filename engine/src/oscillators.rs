@@ -45,7 +45,17 @@
 //! shifter** (63-tap Hilbert FIR single-sideband shifter; the shift
 //! scales with the note's frequency relative to C4), **Oscillator Drift**
 //! (a slow bounded random-walk per oscillator, depth from `ctx.drift`),
-//! and **glide** (5 curves incl. semitone-quantised Glissando).
+//! and **glide** (7 modes incl. semitone-quantised Glissando and
+//! note-onset Auto Bend Up/Down).
+//!
+//! Omni3 surface (482): the Wavetable menu is 638 entries. Entries
+//! 0..220 are the authored bank exactly as before; 220..638 are
+//! original AC3 tables generated deterministically in code (16 families
+//! matching the menu names, band-limited spectral synthesis), built
+//! lazily on first use and held in a bounded LRU cache — never all
+//! resident. Granular layers blend unison and Harmonia simultaneously
+//! by sharing the granted grains across lanes (see `render_granular`),
+//! so the allocator's 512-grain patch cap is never multiplied.
 //!
 //! Parameter reads are per block; per-sample inner loops are
 //! allocation-free (all state lives in fixed arrays in [`LayerOsc`]).
@@ -61,12 +71,20 @@
 //! missing bank.
 
 use crate::params_gen::NP;
-use std::sync::{Arc, OnceLock, RwLock};
+use std::sync::{Arc, Mutex, OnceLock, RwLock};
 
 pub const LAYERS: usize = 4;
 pub const MAX_UNISON_VOICES: usize = 8;
 pub const HARMONIA_OSCS: usize = 4;
-pub const WAVETABLE_COUNT: usize = 220;
+pub const WAVETABLE_COUNT: usize = 638;
+/// Authored `.wtb` tables in the bank (menu entries 0..220, the
+/// generated `bank_index.rs`). Entries 220..638 are generated in code.
+pub const BANK_WAVETABLE_COUNT: usize = 220;
+/// Bounded LRU for generated tables. One table with its mip chain is
+/// ~1.0 MB, so the cache tops out near 24 MB; 24 seats cover every
+/// layer of a 4-patch stack (16) with headroom, so a sounding patch
+/// never thrashes it.
+pub const GENERATED_WT_CACHE: usize = 24;
 pub const SOUNDSOURCE_COUNT: usize = 140;
 /// Real soundsources in the Phase 1 library data (the Soundsource
 /// parameter's 140 steps are the design surface; entries above the bank
@@ -377,6 +395,7 @@ pub fn install_sample(entry: usize, data: SampleData) {
 pub fn clear_bank() {
     WT_BANK.write().unwrap().clear();
     SAMPLE_BANK.write().unwrap().clear();
+    GENERATED_WT.lock().unwrap().clear();
 }
 
 /// (wavetables installed, sample entries installed, decoded sample floats)
@@ -548,9 +567,17 @@ struct Grain {
     inc: f64,
     age: u32,
     len: u32,
+    /// lane gain (unison mix / Harmonia level) this grain was spawned for
+    gain: f32,
+    /// lane pitch ratio (1.0 = main voice; proof surface for the blend)
+    ratio: f64,
 }
 
-const GRAIN_NONE: Grain = Grain { active: false, pos: 0.0, inc: 0.0, age: 0, len: 0 };
+const GRAIN_NONE: Grain = Grain { active: false, pos: 0.0, inc: 0.0, age: 0, len: 0, gain: 1.0, ratio: 1.0 };
+
+/// One granular lane: a unison voice or a Harmonia oscillator, as a
+/// (pitch ratio, gain) pair. At most 8 unison + 4 Harmonia lanes.
+const MAX_GRAIN_LANES: usize = MAX_UNISON_VOICES + HARMONIA_OSCS;
 
 /// One layer's oscillator state for one voice. Covers all four engine
 /// kinds plus Harmonia adds, unison, FM/ring/waveshape, the per-layer
@@ -590,6 +617,12 @@ pub struct LayerOsc {
     pos_init: bool,
     glide_from: f32,
     glide_progress: f32,
+    /// set by `reset` (and at birth); consumed by the first rendered
+    /// block so Auto Bend fires on every note onset, first included
+    note_onset: bool,
+    auto_bend_progress: f32,
+    /// next granular lane to spawn for (round-robin over the lanes)
+    grain_lane_cursor: usize,
     shift_buf: [f32; HILBERT_TAPS],
     shift_idx: usize,
     shift_phase: f64,
@@ -622,6 +655,9 @@ impl LayerOsc {
             pos_init: false,
             glide_from: 0.0,
             glide_progress: 1.0,
+            note_onset: true,
+            auto_bend_progress: 1.0,
+            grain_lane_cursor: 0,
             shift_buf: [0.0; HILBERT_TAPS],
             shift_idx: 0,
             shift_phase: 0.0,
@@ -647,9 +683,11 @@ impl LayerOsc {
             self.glide_progress = 1.0;
             self.pitch_init = true;
         }
+        self.note_onset = true;
         self.grains = [GRAIN_NONE; MAX_GRAINS];
         self.grains_active = 0;
         self.grain_cursor = 0.0;
+        self.grain_lane_cursor = 0;
         self.grain_fill = true;
         self.shift_buf = [0.0; HILBERT_TAPS];
         self.shift_idx = 0;
@@ -675,14 +713,16 @@ impl LayerOsc {
         self.grains.iter().filter(|g| g.active).count() as u32
     }
 
-    fn spawn_grain(&mut self, data_len: f64, centre: f64, spread: f64, len_samples: f32, rate: f64, jitter_semi: f32, pre_age: bool) {
+    fn spawn_grain(&mut self, data_len: f64, centre: f64, spread: f64, len_samples: f32, rate: f64, jitter_semi: f32, pre_age: bool, lane: (f64, f32)) {
         if let Some(slot) = self.grains.iter_mut().find(|g| !g.active) {
             let r1 = rand01(&mut self.grain_seed);
             let r2 = rand01(&mut self.grain_seed);
             let r3 = rand01(&mut self.grain_seed);
             let len = (len_samples * (0.75 + 0.5 * r3)).max(16.0);
             slot.pos = (centre + (r1 as f64 * 2.0 - 1.0) * spread).rem_euclid(data_len.max(1.0));
-            slot.inc = rate * 2f64.powf(((r2 * 2.0 - 1.0) * jitter_semi / 12.0) as f64);
+            slot.inc = rate * lane.0 * 2f64.powf(((r2 * 2.0 - 1.0) * jitter_semi / 12.0) as f64);
+            slot.ratio = lane.0;
+            slot.gain = lane.1;
             slot.len = len as u32;
             slot.age = if pre_age { (rand01(&mut self.grain_seed) * len * 0.9) as u32 } else { 0 };
             slot.active = true;
@@ -710,17 +750,48 @@ impl LayerOsc {
         let block_secs = n as f32 / sr;
         self.block_count = self.block_count.wrapping_add(1);
 
-        // ---- pitch: glide (5 curves) + coarse/fine + drift ----
+        // ---- pitch: glide (7 modes) + coarse/fine + drift ----
         let target = ctx.note as f32 + g(P_L1_COARSE_TUNE) + (g(P_L1_FINE_TUNE) - 0.5);
         let glide_ms = g(P_L1_GLIDE_TIME) * g(P_L1_GLIDE_TIME) * 2000.0;
-        if !self.pitch_init {
+        let curve = g(P_L1_GLIDE_CURVE) as usize;
+        let onset = self.note_onset;
+        self.note_onset = false;
+        if curve >= 5 {
+            // Auto Bend Up (5) / Down (6): every note onset starts
+            // displaced from the note and bends into it over Glide Time
+            // — Up starts Bend Up semitones below and rises, Down starts
+            // Bend Down semitones above and falls. Depth reuses the
+            // layer's Bend Up/Down ranges (ENGINE-DELTA item 6: no new
+            // parameters), so a zero range or zero Glide Time is exactly
+            // the plain note. Original S-curve (smoothstep) trajectory:
+            // gentle leave, gentle arrival, exact pitch at the end. It
+            // is a note-onset bend, not a portamento: the previous note
+            // plays no part, and the first note of a voice bends too.
+            self.pitch_init = true;
+            if onset {
+                self.auto_bend_progress = 0.0;
+            }
+            if glide_ms <= 5.0 {
+                self.auto_bend_progress = 1.0;
+            }
+            let p = self.auto_bend_progress.clamp(0.0, 1.0);
+            let eased = p * p * (3.0 - 2.0 * p);
+            self.glide_pitch = if curve == 5 {
+                target - g(P_L1_BEND_UP).clamp(0.0, 12.0) * (1.0 - eased)
+            } else {
+                target + g(P_L1_BEND_DOWN).clamp(0.0, 12.0) * (1.0 - eased)
+            };
+            if glide_ms > 5.0 {
+                self.auto_bend_progress = (p + block_secs * 1000.0 / glide_ms).min(1.0);
+            }
+            self.glide_progress = self.auto_bend_progress;
+        } else if !self.pitch_init {
             self.glide_pitch = target;
             self.pitch_init = true;
         } else if glide_ms <= 5.0 {
             self.glide_pitch = target;
             self.glide_progress = 1.0;
         } else {
-            let curve = g(P_L1_GLIDE_CURVE) as usize;
             match curve {
                 0 => {
                     // Linear: constant semitone rate across the interval
@@ -750,7 +821,7 @@ impl LayerOsc {
             }
         }
         let mut eff_pitch = self.glide_pitch;
-        if g(P_L1_GLIDE_CURVE) as usize == 4 && glide_ms > 5.0 {
+        if curve == 4 && glide_ms > 5.0 {
             eff_pitch = eff_pitch.round(); // Glissando: semitone steps
         }
         // ---- oscillator drift: slow bounded random walk ----
@@ -822,9 +893,16 @@ impl LayerOsc {
         match mode {
             OscMode::Wavetable => {
                 let wt_idx = (g(P_L1_WAVETABLE) as usize).min(WAVETABLE_COUNT - 1);
-                let wt = match wt_bank_get(wt_idx) {
-                    Some(w) => w,
-                    None => fallback_wavetable_arc(),
+                // 0..220: the authored bank, unchanged (deterministic
+                // fallback until a bank is installed). 220..638: the
+                // generated tables, lazily built + LRU-cached.
+                let wt = if wt_idx < BANK_WAVETABLE_COUNT {
+                    match wt_bank_get(wt_idx) {
+                        Some(w) => w,
+                        None => fallback_wavetable_arc(),
+                    }
+                } else {
+                    generated_wavetable_arc(wt_idx)
                 };
                 // position: per-block one-pole smoothing (modulated
                 // positions arrive already summed in `params`)
@@ -929,9 +1007,31 @@ impl LayerOsc {
                 }
             }
             OscMode::Sample | OscMode::Granular if granular => {
+                // Omni3 blend: granular + unison + Harmonia at once.
+                // The lanes are this block's unison voices plus every
+                // Harmonia oscillator with a level above zero, carrying
+                // the same ratios/gains the other engines use (Harmonia
+                // norm included); the grain pool is shared across them
+                // inside the one grant, never multiplied by lane count.
+                // A plain layer is one lane at (1.0, 1.0) — byte-identical
+                // to the pre-blend granular render.
+                let mut lanes = [(1.0f64, 0.0f32); MAX_GRAIN_LANES];
+                let mut lane_n = 0usize;
+                for v in 0..uni_n {
+                    lanes[lane_n] = (uni_ratio[v], uni_gain[v] / harm_norm);
+                    lane_n += 1;
+                }
+                if harm_on {
+                    for h in 0..HARMONIA_OSCS {
+                        if harm_level[h] > 0.0 {
+                            lanes[lane_n] = (harm_ratio[h], harm_level[h] / harm_norm);
+                            lane_n += 1;
+                        }
+                    }
+                }
                 // fills `out` unscaled; the shared frequency-shifter +
                 // Osc Level tail below applies to granular layers too
-                self.render_granular(params, layer, ctx, out, hz);
+                self.render_granular(params, layer, ctx, out, hz, &lanes[..lane_n]);
             }
             OscMode::Sample => {
                 let src = g(P_L1_SOUNDSOURCE) as usize;
@@ -1019,7 +1119,17 @@ impl LayerOsc {
     }
 
     /// Granular engine: Hann grains, Catmull-Rom reads, strictly within
-    /// `ctx.grain_grant`. Fills `out` unscaled — the caller's shared
+    /// `ctx.grain_grant`. `lanes` are the unison + Harmonia (ratio, gain)
+    /// lanes blended simultaneously: spawns round-robin over the lanes,
+    /// so each lane holds an equal share of the *one* granted pool and
+    /// its gain carries the mix (equal counts make lane power follow
+    /// gain squared, as in the sample engine). Richer stacking therefore
+    /// means thinner clouds per lane — the allocator's 512-grain patch
+    /// cap and this voice's grant are the ceiling, never lane count ×
+    /// grant. Grains keep the lane they were spawned for until they
+    /// expire, so a mid-note lane change crossfades naturally. Grain
+    /// position jitter already scatters phase, so Phase Scatter adds no
+    /// extra offset here. Fills `out` unscaled — the caller's shared
     /// frequency-shifter + Osc Level tail applies.
     fn render_granular(
         &mut self,
@@ -1028,6 +1138,7 @@ impl LayerOsc {
         ctx: &VoiceCtx,
         out: &mut [f32],
         hz: f64,
+        lanes: &[(f64, f32)],
     ) {
         use crate::params_gen::*;
         let base = layer * 66;
@@ -1081,21 +1192,30 @@ impl LayerOsc {
         // spawn rate that sustains exactly the granted count
         let rate_per_sample = grant as f32 / grain_len;
 
+        let lanes: &[(f64, f32)] = if lanes.is_empty() { &[(1.0, 1.0)] } else { lanes };
         if self.grain_fill {
             self.grain_fill = false;
             for _ in 0..grant {
-                self.spawn_grain(data_len, centre, spread, grain_len, base_rate, jitter_semi, true);
+                let lane = lanes[self.grain_lane_cursor % lanes.len()];
+                self.grain_lane_cursor = self.grain_lane_cursor.wrapping_add(1);
+                self.spawn_grain(data_len, centre, spread, grain_len, base_rate, jitter_semi, true, lane);
             }
             active = self.active_grains();
         }
 
-        let norm = 0.9 / (active.max(1) as f32).sqrt();
+        // Lane gains are power-normalised as a set (unison gains square-
+        // sum to 1; Harmonia divides through harm_norm), and each lane
+        // holds active/lanes grains, so the cloud's level is held by
+        // scaling with sqrt(lanes/active) — one lane is the old norm.
+        let norm = 0.9 * (lanes.len() as f32).sqrt() / (active.max(1) as f32).sqrt();
         for s in out.iter_mut() {
             self.grain_cursor += rate_per_sample;
             while self.grain_cursor >= 1.0 {
                 self.grain_cursor -= 1.0;
                 if self.active_grains() < grant {
-                    self.spawn_grain(data_len, centre, spread, grain_len, base_rate, jitter_semi, false);
+                    let lane = lanes[self.grain_lane_cursor % lanes.len()];
+                    self.grain_lane_cursor = self.grain_lane_cursor.wrapping_add(1);
+                    self.spawn_grain(data_len, centre, spread, grain_len, base_rate, jitter_semi, false, lane);
                 }
             }
             let mut acc = 0.0f32;
@@ -1105,7 +1225,7 @@ impl LayerOsc {
                 }
                 let t = gr.age as f32 / gr.len.max(1) as f32;
                 let hann = 0.5 - 0.5 * (2.0 * std::f32::consts::PI * t).cos();
-                acc += data.read_catmull(gr.pos) * hann;
+                acc += data.read_catmull(gr.pos) * hann * gr.gain;
                 gr.pos += gr.inc;
                 gr.age += 1;
                 if gr.age >= gr.len {
@@ -1168,6 +1288,303 @@ fn fold(x: f32) -> f32 {
     } else {
         3.0 - t
     }
+}
+
+// ------------------------------------------- generated wavetables (220..638)
+//
+// Original AC3 tables, generated in code: no third-party wavetable,
+// sample or preset data anywhere in the recipe. Each table is band-
+// limited spectral synthesis — a harmonic magnitude/phase recipe per
+// frame, realised with a 2048-point inverse FFT — so every frame is
+// exactly periodic, DC-free by construction, and morphs smoothly
+// (phases are held across frames; only magnitudes travel). The family
+// follows the menu name (the surface cycles Formant, Analog, Digital,
+// Vocal, Metal, Glass, PWM, Sync, Waves, Spectral, Choir, Grain,
+// Pulse, Saw, Square, Tri), and the table index seeds the recipe, so
+// a table is the same table on every load. Built lazily on first use
+// (one table is 64 small FFTs) and kept in a bounded LRU cache.
+
+static GENERATED_WT: Mutex<Vec<(usize, Arc<Wavetable>)>> = Mutex::new(Vec::new());
+
+fn generated_wavetable_arc(index: usize) -> Arc<Wavetable> {
+    {
+        let mut cache = GENERATED_WT.lock().unwrap();
+        if let Some(i) = cache.iter().position(|(k, _)| *k == index) {
+            let hit = cache.remove(i);
+            let wt = hit.1.clone();
+            cache.push(hit); // most-recently-used at the back
+            return wt;
+        }
+    }
+    // generate outside the lock, then re-check (another voice may have
+    // seated the same table meanwhile)
+    let wt = Arc::new(generate_wavetable(index));
+    let mut cache = GENERATED_WT.lock().unwrap();
+    if let Some((_, seated)) = cache.iter().find(|(k, _)| *k == index) {
+        return seated.clone();
+    }
+    cache.push((index, wt.clone()));
+    while cache.len() > GENERATED_WT_CACHE {
+        cache.remove(0);
+    }
+    wt
+}
+
+/// Build + cache a generated table ahead of use (patch load / parameter
+/// set), so the first rendered block never pays the one-time generation
+/// (~6 ms a table measured in release on the desk VM). No-op for bank
+/// entries and out-of-range indices. Render also builds lazily if this
+/// was never called.
+pub fn prewarm_generated_wavetable(index: usize) {
+    if (BANK_WAVETABLE_COUNT..WAVETABLE_COUNT).contains(&index) {
+        generated_wavetable_arc(index);
+    }
+}
+
+/// In-place inverse FFT (positive exponent, unscaled), power-of-two len.
+fn ifft(re: &mut [f32], im: &mut [f32]) {
+    let n = re.len();
+    let bits = n.trailing_zeros();
+    for i in 0..n {
+        let j = i.reverse_bits() >> (usize::BITS - bits);
+        if j > i {
+            re.swap(i, j);
+            im.swap(i, j);
+        }
+    }
+    let mut len = 2usize;
+    while len <= n {
+        let ang = 2.0 * std::f32::consts::PI / len as f32;
+        let (wlr, wli) = (ang.cos(), ang.sin());
+        for base in (0..n).step_by(len) {
+            let (mut wr, mut wi) = (1.0f32, 0.0f32);
+            for k in 0..len / 2 {
+                let (a, b) = (base + k, base + k + len / 2);
+                let tr = re[b] * wr - im[b] * wi;
+                let ti = re[b] * wi + im[b] * wr;
+                re[b] = re[a] - tr;
+                im[b] = im[a] - ti;
+                re[a] += tr;
+                im[a] += ti;
+                let nwr = wr * wlr - wi * wli;
+                wi = wr * wli + wi * wlr;
+                wr = nwr;
+            }
+        }
+        len *= 2;
+    }
+}
+
+/// Bessel J_n(x) by series — the Waves family's FM sideband law.
+fn bessel_j(n: usize, x: f32) -> f32 {
+    let mut term = 1.0f64;
+    for k in 1..=n {
+        term *= (x as f64 / 2.0) / k as f64;
+    }
+    let (mut sum, mut k) = (term, 1usize);
+    while k <= 24 && term.abs() > 1e-12 {
+        term *= -(x as f64 * x as f64 / 4.0) / (k as f64 * (k + n) as f64);
+        sum += term;
+        k += 1;
+    }
+    sum as f32
+}
+
+/// Build menu table `index` (220..638). Deterministic in the index.
+fn generate_wavetable(index: usize) -> Wavetable {
+    const HMAX: usize = 384;
+    let family = index % 16;
+    let mut seed = 0xAC30_0000u32 ^ (index as u32).wrapping_mul(2_654_435_761);
+    let mut r = [0.0f32; 8];
+    for v in r.iter_mut() {
+        *v = rand01(&mut seed);
+    }
+    // per-harmonic seeded weights + phases, held across frames so the
+    // morph travels magnitudes only (no phase churn between frames)
+    let mut weight = [0.0f32; HMAX + 1];
+    let mut phase = [0.0f32; HMAX + 1];
+    for h in 1..=HMAX {
+        weight[h] = rand01(&mut seed);
+        let u = rand01(&mut seed) * 2.0 - 1.0;
+        phase[h] = match family {
+            // classic shapes stay phase-coherent, as the shapes demand
+            6 | 12 | 13 | 14 | 15 => 0.0,
+            // scattered families: full random phase
+            2 | 4 | 5 | 9 | 11 => u * std::f32::consts::PI,
+            // voiced families: a little scatter, growing with harmonic
+            _ => u * (0.15 + 0.5 * r[7]) * (h as f32 / 24.0).min(1.0),
+        };
+    }
+    let lerp = |a: f32, b: f32, t: f32| a + (b - a) * t;
+    let elerp = |a: f32, b: f32, t: f32| a * (b / a).powf(t); // log-domain travel
+    let peak = |h: f32, centre: f32, width: f32| {
+        let d = (h / centre).log2() / width;
+        (-0.5 * d * d).exp()
+    };
+    let lowpass = |h: f32, cutoff: f32| 1.0 / (1.0 + (h / cutoff).powi(4));
+
+    let mut frames = vec![0.0f32; WT_FRAMES * WT_FRAME_SAMPLES];
+    let (mut re, mut im) = (vec![0.0f32; WT_FRAME_SAMPLES], vec![0.0f32; WT_FRAME_SAMPLES]);
+    for f in 0..WT_FRAMES {
+        let t = f as f32 / (WT_FRAMES - 1) as f32;
+        re.iter_mut().for_each(|v| *v = 0.0);
+        im.iter_mut().for_each(|v| *v = 0.0);
+        for h in 1..=HMAX {
+            let hf = h as f32;
+            let odd = h % 2 == 1;
+            let amp = match family {
+                0 => {
+                    // Formant: two travelling peaks over a soft saw bed
+                    let c1 = elerp(2.0 + 3.0 * r[0], 6.0 + 10.0 * r[1], t);
+                    let c2 = elerp(9.0 + 10.0 * r[2], 24.0 + 40.0 * r[3], t);
+                    (0.30 + 1.6 * peak(hf, c1, 0.45 + 0.4 * r[4]) + 1.1 * peak(hf, c2, 0.35 + 0.35 * r[5]))
+                        / hf.powf(0.55 + 0.25 * r[6])
+                }
+                1 => {
+                    // Analog: saw through a sweeping lowpass, odd/even lean
+                    let lean = if odd { 1.0 } else { 0.55 + 0.45 * r[2] };
+                    lean / hf.powf(0.85 + 0.30 * r[0])
+                        * lowpass(hf, elerp(5.0 + 9.0 * r[1], 70.0 + 180.0 * r[3], t))
+                }
+                2 => {
+                    // Digital: comb-spaced partials, seeded weights; the
+                    // comb fills in as the position rises
+                    let k = 2 + (r[0] * 5.0) as usize; // 2..6
+                    let on = h == 1 || h % k == 0;
+                    let floor = lerp(0.04, 0.35 + 0.4 * r[4], t);
+                    (if on { 1.0 } else { floor }) * (0.35 + 0.65 * weight[h])
+                        / hf.powf(0.6 + 0.4 * r[1])
+                        * lowpass(hf, elerp(16.0 + 24.0 * r[2], 90.0 + 200.0 * r[3], t))
+                }
+                3 => {
+                    // Vocal: three formants travelling between two
+                    // vowel-like seats (harmonic-number centres)
+                    const SEATS: [[f32; 3]; 5] = [
+                        [3.0, 9.0, 22.0], [2.0, 14.0, 28.0], [4.0, 7.0, 18.0],
+                        [2.5, 5.0, 16.0], [5.0, 11.0, 26.0],
+                    ];
+                    let a = SEATS[(r[0] * 5.0) as usize % 5];
+                    let b = SEATS[((r[0] * 5.0) as usize + 1 + (r[1] * 4.0) as usize) % 5];
+                    let scale = 0.8 + 0.5 * r[2];
+                    let mut v = 0.22;
+                    for i in 0..3 {
+                        v += [1.5, 1.1, 0.7][i] * peak(hf, elerp(a[i], b[i], t) * scale, 0.32 + 0.2 * r[3]);
+                    }
+                    v / hf.powf(0.5 + 0.3 * r[4])
+                }
+                4 => {
+                    // Metal: narrow high clusters on a firm fundamental,
+                    // clusters climbing with position
+                    let mut v = if h == 1 { 0.85 } else { 0.05 };
+                    for i in 0..4 {
+                        let c = (4.0 + 7.0 * r[i]) * (2.2f32).powi(i as i32) * elerp(0.8, 1.5 + r[5], t);
+                        v += (1.2 - 0.18 * i as f32) * peak(hf, c, 0.10 + 0.10 * r[6]);
+                    }
+                    v / hf.powf(0.25 + 0.25 * r[7])
+                }
+                5 => {
+                    // Glass: sine fundamental, sparse bright partials
+                    // blooming in
+                    let mut v = if h == 1 { 1.0 } else { 0.0 };
+                    for i in 0..3 {
+                        let c = (6.0 + 10.0 * r[i]) * (2.6f32).powi(i as i32);
+                        v += t * (0.8 - 0.15 * i as f32) * peak(hf, c, 0.07 + 0.08 * r[4]);
+                    }
+                    v + lerp(0.0, 0.10 + 0.15 * r[5], t) / hf.powf(1.2)
+                }
+                6 => {
+                    // PWM: true pulse spectrum, duty travelling from
+                    // near-square to narrow (sign carried in the amp)
+                    let duty = lerp(0.40 + 0.09 * r[0], 0.06 + 0.12 * r[1], t);
+                    (std::f32::consts::PI * hf * duty).sin() / hf
+                        * lowpass(hf, 120.0 + 200.0 * r[2])
+                }
+                7 => {
+                    // Sync: a resonant peak sweeping up the harmonic
+                    // series over a saw bed
+                    let c = elerp(1.8 + 1.5 * r[0], 9.0 + 22.0 * r[1], t);
+                    (0.25 + 2.4 * peak(hf, c, 0.16 + 0.18 * r[2])) / hf.powf(0.5 + 0.3 * r[3])
+                }
+                8 => {
+                    // Waves: FM sideband law, index opening with position
+                    if h > 80 {
+                        0.0
+                    } else {
+                        let beta = lerp(0.4 + r[0], 4.0 + 7.0 * r[1], t);
+                        let v = bessel_j(h - 1, beta) + 0.6 * bessel_j(h + 1, beta);
+                        (if h == 1 { v + 0.35 } else { v }) * (0.7 + 0.6 * r[2])
+                            / hf.powf(0.15 * r[3])
+                    }
+                }
+                9 => {
+                    // Spectral: seeded harmonic field, tilt travelling
+                    // dark to bright
+                    (0.15 + weight[h] * weight[h])
+                        / hf.powf(lerp(1.5 + 0.5 * r[0], 0.35 + 0.35 * r[1], t))
+                        * lowpass(hf, elerp(10.0 + 14.0 * r[2], 110.0 + 220.0 * r[3], t))
+                }
+                10 => {
+                    // Choir: low formants, odd-leaning, soft top
+                    let c1 = elerp(2.0 + 2.0 * r[0], 4.0 + 4.0 * r[1], t);
+                    let c2 = elerp(7.0 + 5.0 * r[2], 12.0 + 10.0 * r[3], t);
+                    let lean = if odd { 1.0 } else { 0.45 + 0.35 * r[4] };
+                    lean * (0.35 + 1.3 * peak(hf, c1, 0.5) + 0.8 * peak(hf, c2, 0.4))
+                        / hf.powf(0.8 + 0.3 * r[5])
+                }
+                11 => {
+                    // Grain: narrow bands drifting, fundamental anchor
+                    let mut v = if h == 1 { 0.7 } else { 0.03 };
+                    for i in 0..3 {
+                        let c = (3.0 + 6.0 * r[i]) * (3.0f32).powi(i as i32) * elerp(0.7, 1.8 + r[4], t);
+                        v += (1.1 - 0.2 * i as f32) * peak(hf, c, 0.13 + 0.12 * r[5]) * (0.4 + 0.6 * weight[h]);
+                    }
+                    v / hf.powf(0.3 + 0.3 * r[6])
+                }
+                12 => {
+                    // Pulse: fixed narrow duty, brightness travelling
+                    let duty = 0.05 + 0.15 * r[0];
+                    (std::f32::consts::PI * hf * duty).sin() / hf
+                        * lowpass(hf, elerp(9.0 + 12.0 * r[1], 130.0 + 220.0 * r[2], t))
+                }
+                13 => {
+                    // Saw: rolloff + cutoff sweep variants
+                    1.0 / hf.powf(0.9 + 0.25 * r[0])
+                        * lowpass(hf, elerp(6.0 + 10.0 * r[1], 140.0 + 240.0 * r[2], t))
+                }
+                14 => {
+                    // Square: odd series with a little even leakage
+                    let v = if odd { 1.0 } else { 0.08 * r[3] };
+                    v / hf.powf(0.9 + 0.3 * r[0])
+                        * lowpass(hf, elerp(7.0 + 10.0 * r[1], 110.0 + 220.0 * r[2], t))
+                }
+                _ => {
+                    // Tri: odd series, alternating sign, rolloff opening
+                    if !odd {
+                        0.02 * r[3] / hf.powf(2.0)
+                    } else {
+                        let sign = if ((h - 1) / 2) % 2 == 0 { 1.0 } else { -1.0 };
+                        sign / hf.powf(lerp(2.2 + 0.4 * r[0], 1.2 + 0.4 * r[1], t))
+                    }
+                }
+            };
+            if amp != 0.0 {
+                // amp*sin(2*pi*h*n/N + phase) as a conjugate bin pair
+                let a = phase[h] - std::f32::consts::FRAC_PI_2;
+                re[h] = 0.5 * amp * a.cos();
+                im[h] = 0.5 * amp * a.sin();
+                re[WT_FRAME_SAMPLES - h] = re[h];
+                im[WT_FRAME_SAMPLES - h] = -im[h];
+            }
+        }
+        ifft(&mut re, &mut im);
+        // seat the frame at the bank's own ceiling (peak 0.9)
+        let peak_v = re.iter().fold(0.0f32, |m, &v| m.max(v.abs())).max(1e-9);
+        let dst = &mut frames[f * WT_FRAME_SAMPLES..(f + 1) * WT_FRAME_SAMPLES];
+        for (d, &v) in dst.iter_mut().zip(re.iter()) {
+            *d = v / peak_v * 0.9;
+        }
+    }
+    Wavetable::from_frames(frames)
 }
 
 fn fallback_wavetable_arc() -> Arc<Wavetable> {
@@ -1755,6 +2172,262 @@ mod tests {
         osc.reset(57);
         let out = render_blocks(&mut osc, &p, &ctx(57, 0.9, 0), 8, 128);
         assert!(rms(&out) > 0.01, "WT220 silent");
+        clear_bank();
+    }
+
+    #[test]
+    fn auto_bend_trajectories() {
+        let _lk = BANK_LOCK.lock().unwrap();
+        clear_bank();
+        let mut p = test_params();
+        p[P_L1_OSC_MODE] = 3.0; // Synth
+        p[P_L1_GLIDE_TIME] = 0.5; // 0.5^2 * 2000 = 500 ms
+        p[P_L1_BEND_UP] = 12.0;
+        p[P_L1_BEND_DOWN] = 7.0;
+        // 441 samples = 10 ms a block; glide_pitch after a block is the
+        // pitch that block sounded at
+        let track = |p: &[f32; NP], osc: &mut LayerOsc, note: u8, blocks: usize| -> Vec<f32> {
+            (0..blocks)
+                .map(|_| {
+                    render_blocks(osc, p, &ctx(note, 0.9, 0), 1, 441);
+                    osc.glide_pitch
+                })
+                .collect()
+        };
+        // Up: first note of a fresh voice starts a full Bend Up below
+        // and rises into the note, exact at the end
+        p[P_L1_GLIDE_CURVE] = 5.0;
+        let mut osc = LayerOsc::new(61);
+        osc.reset(60);
+        let up = track(&p, &mut osc, 60, 56);
+        assert_eq!(up[0], 48.0, "auto bend up must start Bend Up below");
+        assert!(up.windows(2).all(|w| w[1] >= w[0]), "up trajectory not monotonic: {:?}", up);
+        // S-curve, not linear: at a quarter of the time (125 ms, block
+        // 12 is 120 ms in) it has travelled well under a quarter of the
+        // depth, and halfway (block 25) it is at the midpoint
+        assert!(up[12] < 50.5, "up leave too fast for an S-curve: {}", up[12]);
+        assert!((up[25] - 54.0).abs() < 0.05, "up midpoint: {}", up[25]);
+        assert_eq!(*up.last().unwrap(), 60.0, "up must land exact");
+        // a retrigger bends again from the new note, previous note
+        // playing no part
+        osc.reset(64);
+        let again = track(&p, &mut osc, 64, 3);
+        assert_eq!(again[0], 52.0);
+        // Down: starts Bend Down above and falls in
+        p[P_L1_GLIDE_CURVE] = 6.0;
+        let mut osc = LayerOsc::new(61);
+        osc.reset(60);
+        let down = track(&p, &mut osc, 60, 56);
+        assert_eq!(down[0], 67.0, "auto bend down must start Bend Down above");
+        assert!(down.windows(2).all(|w| w[1] <= w[0]), "down trajectory not monotonic");
+        assert!((down[25] - 63.5).abs() < 0.05, "down midpoint: {}", down[25]);
+        assert_eq!(*down.last().unwrap(), 60.0);
+        // zero Glide Time and zero depth are both exactly the plain note
+        p[P_L1_GLIDE_TIME] = 0.0;
+        let mut osc = LayerOsc::new(61);
+        osc.reset(60);
+        assert!(track(&p, &mut osc, 60, 4).iter().all(|&v| v == 60.0));
+        p[P_L1_GLIDE_TIME] = 0.5;
+        p[P_L1_BEND_DOWN] = 0.0;
+        let mut osc = LayerOsc::new(61);
+        osc.reset(60);
+        assert!(track(&p, &mut osc, 60, 4).iter().all(|&v| v == 60.0));
+        // the trajectory is in the audio, not just the state: one long
+        // block at onset sounds at the displaced pitch
+        p[P_L1_GLIDE_CURVE] = 5.0;
+        let mut osc = LayerOsc::new(61);
+        osc.reset(60);
+        let out = render_blocks(&mut osc, &p, &ctx(60, 0.9, 0), 1, 8192);
+        assert!(goertzel(&out, 44100.0, midi_hz(48.0)) > 5.0 * goertzel(&out, 44100.0, midi_hz(60.0)),
+            "onset audio not at the bent pitch");
+    }
+
+    #[test]
+    fn granular_unison_harmonia_blend_under_grant() {
+        let _lk = BANK_LOCK.lock().unwrap();
+        clear_bank();
+        let mut p = test_params();
+        p[P_L1_OSC_MODE] = 2.0; // Granular
+        p[P_L1_GRAIN_SIZE] = 1.0; // 1 s grains: none expire mid-probe
+        p[P_L1_GRAIN_POSITION] = 0.1;
+        p[P_L1_GRAIN_SPREAD] = 0.2;
+        p[P_L1_GRAIN_PITCH_JIT] = 0.0;
+        p[P_L1_UNISON_VOICES] = 4.0;
+        p[P_L1_UNISON_DETUNE] = 1.0;
+        p[P_L1_UNISON_MIX] = 0.5;
+        p[P_L1_PHASE_SCATTER] = 0.0;
+        p[P_L1_HARM_1_INTERVAL] = 12.0;
+        p[P_L1_HARM_1_LEVEL] = 0.8;
+        p[P_L1_HARM_1_DETUNE] = 0.5;
+        p[P_L1_HARM_2_LEVEL] = 0.0;
+        p[P_L1_HARM_3_LEVEL] = 0.0;
+        p[P_L1_HARM_4_LEVEL] = 0.0;
+        // 5 lanes (4 unison + 1 Harmonia) share the one grant of 20:
+        // 4 grains a lane, unison at its detune ratios, Harmonia at 2.0
+        let mut osc = LayerOsc::new(67);
+        osc.reset(60);
+        render_blocks(&mut osc, &p, &ctx(60, 0.9, 20), 1, 256);
+        assert_eq!(osc.grains_active, 20, "blend must use the grant, not multiply it");
+        let lanes = [
+            2f64.powf(-0.5 / 12.0), 2f64.powf(-1.0 / 72.0),
+            2f64.powf(1.0 / 72.0), 2f64.powf(0.5 / 12.0), 2.0,
+        ];
+        for want in lanes {
+            let n = osc.grains.iter().filter(|g| g.active && (g.ratio - want).abs() < 1e-6).count();
+            assert_eq!(n, 4, "lane {} holds {} grains, want 4", want, n);
+        }
+        let harm_gain = osc.grains.iter().find(|g| g.active && g.ratio == 2.0).unwrap().gain;
+        assert!((harm_gain - 0.8 / (1.0f32 + 0.64).sqrt()).abs() < 1e-6, "harmonia grain gain {}", harm_gain);
+        // all three at once sounds different from any subset
+        let render = |p: &[f32; NP]| -> Vec<f32> {
+            let mut o = LayerOsc::new(67);
+            o.reset(60);
+            render_blocks(&mut o, p, &ctx(60, 0.9, 20), 8, 256)
+        };
+        let blend = render(&p);
+        let mut q = p;
+        q[P_L1_HARM_1_LEVEL] = 0.0;
+        let uni_only = render(&q);
+        q = p;
+        q[P_L1_UNISON_VOICES] = 1.0;
+        let harm_only = render(&q);
+        q[P_L1_HARM_1_LEVEL] = 0.0;
+        let plain = render(&q);
+        let diff = |a: &[f32], b: &[f32]| rms(&a.iter().zip(b).map(|(x, y)| x - y).collect::<Vec<_>>());
+        for (name, other) in [("unison only", &uni_only), ("harmonia only", &harm_only), ("plain", &plain)] {
+            assert!(diff(&blend, other) > 0.25 * rms(&blend), "blend sounds like {} (diff {} rms {})", name, diff(&blend, other), rms(&blend));
+        }
+        assert!(rms(&blend) > 0.3 * rms(&plain) && rms(&blend) < 3.0 * rms(&plain),
+            "blend level off the plain cloud: {} vs {}", rms(&blend), rms(&plain));
+        // worst case: 8 unison + 4 Harmonia, an oversize grant ask —
+        // still one pool at MAX_GRAINS, every lane seated, and a cut
+        // grant is obeyed at once (the 512 patch cap is the allocator's;
+        // this voice can never exceed its grant to feed the lanes)
+        p[P_L1_UNISON_VOICES] = 8.0;
+        for lv in [P_L1_HARM_2_LEVEL, P_L1_HARM_3_LEVEL, P_L1_HARM_4_LEVEL] {
+            p[lv] = 0.6;
+        }
+        p[P_L1_HARM_2_INTERVAL] = 19.0;
+        p[P_L1_HARM_3_INTERVAL] = 24.0;
+        p[P_L1_HARM_4_INTERVAL] = -12.0;
+        for dt in [P_L1_HARM_2_DETUNE, P_L1_HARM_3_DETUNE, P_L1_HARM_4_DETUNE] {
+            p[dt] = 0.5;
+        }
+        let mut osc = LayerOsc::new(71);
+        osc.reset(60);
+        render_blocks(&mut osc, &p, &ctx(60, 0.9, 10_000), 1, 256);
+        assert_eq!(osc.grains_active, MAX_GRAINS as u32);
+        let mut ratios: Vec<u64> = osc.grains.iter().filter(|g| g.active).map(|g| g.ratio.to_bits()).collect();
+        ratios.sort();
+        ratios.dedup();
+        assert_eq!(ratios.len(), 12, "all 12 lanes must be seated: {}", ratios.len());
+        render_blocks(&mut osc, &p, &ctx(60, 0.9, 8), 1, 256);
+        assert!(osc.grains_active <= 8, "cut grant not obeyed: {}", osc.grains_active);
+    }
+
+    /// QC census over `indices`: returns how many distinct signatures.
+    fn qc_generated(indices: &[usize]) -> usize {
+        // IFFT sanity first: a lone bin pair is a clean sine
+        let (mut re, mut im) = (vec![0.0f32; 2048], vec![0.0f32; 2048]);
+        im[3] = -0.5;
+        im[2045] = 0.5;
+        ifft(&mut re, &mut im);
+        for n in 0..2048 {
+            let want = (2.0 * std::f32::consts::PI * 3.0 * n as f32 / 2048.0).sin();
+            assert!((re[n] - want).abs() < 1e-4, "ifft off at {}: {} vs {}", n, re[n], want);
+        }
+        // every generated table, one at a time (never all resident):
+        // finite, DC-free, at the bank ceiling, no silent frame, a real
+        // morph, and a signature no other table shares
+        let mut signatures = std::collections::HashSet::new();
+        for &index in indices {
+            let wt = generate_wavetable(index);
+            let data = &wt.mips[0];
+            assert_eq!(data.len(), WT_FRAMES * WT_FRAME_SAMPLES);
+            assert!(data.iter().all(|v| v.is_finite()), "table {} not finite", index);
+            let mean = data.iter().map(|&v| v as f64).sum::<f64>() / data.len() as f64;
+            assert!(mean.abs() < 1e-4, "table {} DC {}", index, mean);
+            for f in 0..WT_FRAMES {
+                let frame = &data[f * WT_FRAME_SAMPLES..(f + 1) * WT_FRAME_SAMPLES];
+                let peak = frame.iter().fold(0.0f32, |m, &v| m.max(v.abs()));
+                assert!((0.89..=0.9001).contains(&peak), "table {} frame {} peak {}", index, f, peak);
+                assert!(rms(frame) > 0.05, "table {} frame {} near-silent: rms {}", index, f, rms(frame));
+            }
+            let (a, b) = (&data[..WT_FRAME_SAMPLES], &data[(WT_FRAMES - 1) * WT_FRAME_SAMPLES..]);
+            let morph = rms(&a.iter().zip(b).map(|(x, y)| x - y).collect::<Vec<_>>());
+            assert!(morph > 0.01, "table {} does not morph: {}", index, morph);
+            // FNV-1a over a sampled signature of the whole table
+            let mut hash = 0xcbf2_9ce4_8422_2325u64;
+            for v in data.iter().step_by(13) {
+                hash ^= v.to_bits() as u64;
+                hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+            }
+            assert!(signatures.insert(hash), "table {} duplicates another table", index);
+        }
+        signatures.len()
+    }
+
+    #[test]
+    fn generated_wavetables_qc() {
+        // every family several times over, plus both ends of the menu
+        let mut indices: Vec<usize> = (0..16)
+            .flat_map(|f| [220 + f, 380 + f, 540 + f])
+            .chain([636, 637])
+            .collect();
+        indices.sort();
+        indices.dedup();
+        assert_eq!(qc_generated(&indices), indices.len());
+        // family character is real, not a name: the Saw seat carries its
+        // second harmonic, the Square seat (odd series) barely does
+        let frame_h = |index: usize, h: f32| -> f32 {
+            let wt = generate_wavetable(index);
+            goertzel(&wt.mips[0][(WT_FRAMES - 1) * WT_FRAME_SAMPLES..], WT_FRAME_SAMPLES as f32, h)
+        };
+        assert_eq!(221 % 16, 13); // Saw
+        assert_eq!(222 % 16, 14); // Square
+        assert!(frame_h(221, 2.0) > 0.25 * frame_h(221, 1.0), "saw second harmonic missing");
+        assert!(frame_h(222, 2.0) < 0.12 * frame_h(222, 1.0), "square even harmonic too strong");
+        assert!(frame_h(222, 3.0) > 0.15 * frame_h(222, 1.0), "square third harmonic missing");
+    }
+
+    /// The whole 418-table census. Ignored in the regular suite only for
+    /// time (418 tables is ~2.5 s in release, a minute unoptimised):
+    /// `cargo test --release generated_wavetables_full_qc -- --ignored`
+    #[test]
+    #[ignore = "418-table census; run in release with --ignored"]
+    fn generated_wavetables_full_qc() {
+        let indices: Vec<usize> = (BANK_WAVETABLE_COUNT..WAVETABLE_COUNT).collect();
+        assert_eq!(qc_generated(&indices), 418);
+    }
+
+    #[test]
+    fn generated_wavetable_cache_is_lazy_and_bounded() {
+        let _lk = BANK_LOCK.lock().unwrap();
+        clear_bank();
+        assert_eq!(GENERATED_WT.lock().unwrap().len(), 0, "nothing resident before first use");
+        let first = generated_wavetable_arc(220);
+        assert!(Arc::ptr_eq(&first, &generated_wavetable_arc(220)), "cache hit must be the same table");
+        for index in 221..=260 {
+            generated_wavetable_arc(index);
+        }
+        assert_eq!(GENERATED_WT.lock().unwrap().len(), GENERATED_WT_CACHE, "cache must stay bounded");
+        // 220 was evicted; regenerating it is bit-identical (the index
+        // is the recipe)
+        let again = generated_wavetable_arc(220);
+        assert_eq!(again.mips[0], first.mips[0], "generated table not deterministic");
+        // the render path reaches the top of the menu, non-silent, and
+        // 637 is not 220 in disguise
+        let mut p = test_params();
+        let render_idx = |p: &mut [f32; NP], idx: f32| -> Vec<f32> {
+            p[P_L1_WAVETABLE] = idx;
+            let mut o = LayerOsc::new(73);
+            o.reset(57);
+            render_blocks(&mut o, p, &ctx(57, 0.9, 0), 8, 128)
+        };
+        let top = render_idx(&mut p, 637.0);
+        let low = render_idx(&mut p, 220.0);
+        assert!(rms(&top) > 0.01 && rms(&low) > 0.01, "generated render silent");
+        assert!(top.iter().zip(&low).any(|(x, y)| (x - y).abs() > 0.05), "637 renders as 220");
         clear_bank();
     }
 }

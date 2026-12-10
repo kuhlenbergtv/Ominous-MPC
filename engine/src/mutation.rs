@@ -1,6 +1,6 @@
 //! Patch mutation — Phase 1 subsystem.
 //!
-//! Owns NO parameters. Mutation is an engine verb (set_param "mutate")
+//! Owns Mutation Depth (482 surface). Mutation is an engine verb
 //! plus the header Mutate button in the face phase. One tap generates a
 //! variation of the current patch from curated related-source sets:
 //! a Layer's wavetable/soundsource may be swapped for a tagged relative;
@@ -21,11 +21,11 @@
 //! carries exactly one TAG — the trailing word of its display name in
 //! `params_gen`:
 //!
-//! * Wavetables (220, `P_L*_WAVETABLE`): names are `WTnnn <Tag>` with a
+//! * Wavetables (638, `P_L*_WAVETABLE`): names are `WTnnn <Tag>` with a
 //!   16-tag cycle in index order — Formant, Analog, Digital, Vocal,
 //!   Metal, Glass, PWM, Sync, Waves, Spectral, Choir, Grain, Pulse,
 //!   Saw, Square, Tri — so `tag(idx) = WT_TAGS[idx % 16]`. Family
-//!   sizes are 13–14 members per tag.
+//!   sizes are 39–40 members per tag.
 //! * Soundsources (140, `P_L*_SOUNDSOURCE`): names are `SRCnnn <Tag>`
 //!   with a 12-tag cycle — Strings, Keys, Winds, Metals, Glass, Voice,
 //!   Found, Synth, Pluck, Bow, Breath, Hit — so
@@ -48,8 +48,19 @@
 //! F1 Res ±0.05 — plus Master Cutoff ±0.05 once per patch. Nudges are
 //! the whole timbral latitude: levels, tuning, envelopes, matrix, FX,
 //! arp and stack params are structure and never move.
+//!
+//! ## Mutation Depth (subtle -> extreme, default 0.5)
+//!
+//! Depth scales all three dice, anchored so 0.5 is EXACTLY the
+//! original law above: swap probability 0.05 + 0.9d (0.05 / 0.5 /
+//! 0.95), nudge probability 0.3 + 0.8d capped at 1 (0.3 / 0.7 / 1),
+//! nudge size x0.25 at 0, x1 at 0.5, x3 at 1 (piecewise linear).
+//! Extreme never leaves the whitelist or the tag family — it swaps
+//! nearly every source for a relative and pushes the timbre three
+//! times as far; subtle mostly keeps the sources and barely moves
+//! the timbre. Depth itself is structure and never mutates.
 
-use crate::params_gen::{NP, P_L1_F1_CUTOFF, P_L1_F1_RES, P_L1_SOUNDSOURCE, P_L1_TIMBRE_SHIFT, P_L1_WAVETABLE, P_L1_WT_POSITION, P_MASTER_CUTOFF, RANGES};
+use crate::params_gen::{NP, P_L1_F1_CUTOFF, P_L1_F1_RES, P_L1_SOUNDSOURCE, P_L1_TIMBRE_SHIFT, P_L1_WAVETABLE, P_L1_WT_POSITION, P_MASTER_CUTOFF, P_MUTATION_DEPTH, RANGES};
 
 /// Wavetable tag cycle (index % 16), from the frozen display names.
 pub const WT_TAGS: [&str; 16] = [
@@ -61,11 +72,11 @@ pub const SRC_TAGS: [&str; 12] = [
     "Strings", "Keys", "Winds", "Metals", "Glass", "Voice", "Found", "Synth", "Pluck", "Bow",
     "Breath", "Hit",
 ];
-pub const WT_COUNT: usize = 220;
+pub const WT_COUNT: usize = 638; // 482 menu; test pins it to params_gen
 pub const SRC_COUNT: usize = 140;
-/// Per source slot (per layer): probability of a tagged-relative swap.
+/// Per source slot: swap probability AT DEFAULT DEPTH 0.5 (depth_law).
 pub const SWAP_PROB: f32 = 0.5;
-/// Per nudge slot: probability the nudge is applied.
+/// Per nudge slot: nudge probability AT DEFAULT DEPTH 0.5 (depth_law).
 pub const NUDGE_PROB: f32 = 0.7;
 
 const LAYERS: usize = 4;
@@ -152,8 +163,15 @@ pub fn is_mutable(idx: usize) -> bool {
     false
 }
 
-fn nudge(rng: &mut MutRng, out: &mut [f32; NP], idx: usize, amount: f32) {
-    if rng.next_f32() < NUDGE_PROB {
+/// (swap prob, nudge prob, nudge scale) for a depth — module docs.
+pub fn depth_law(depth: f32) -> (f32, f32, f32) {
+    let d = depth.clamp(0.0, 1.0);
+    let scale = if d <= 0.5 { 0.25 + 1.5 * d } else { 1.0 + 4.0 * (d - 0.5) };
+    (0.05 + 0.9 * d, (0.3 + 0.8 * d).min(1.0), scale)
+}
+
+fn nudge(rng: &mut MutRng, out: &mut [f32; NP], idx: usize, amount: f32, prob: f32) {
+    if rng.next_f32() < prob {
         let d = (rng.next_f32() * 2.0 - 1.0) * amount;
         out[idx] += d;
     }
@@ -163,25 +181,26 @@ fn nudge(rng: &mut MutRng, out: &mut [f32; NP], idx: usize, amount: f32) {
 /// (params, seed), under the invariants in the module docs.
 pub fn mutate(params: &[f32; NP], seed: u64, out: &mut [f32; NP]) {
     *out = *params;
+    let (swap_prob, nudge_prob, scale) = depth_law(params[P_MUTATION_DEPTH]);
     let mut rng = MutRng::new(seed);
     for l in 0..LAYERS {
         let b = l * LAYER_STRIDE;
         // source swaps: tagged relatives only, never the source itself
-        if rng.next_f32() < SWAP_PROB {
+        if rng.next_f32() < swap_prob {
             let cur = (params[b + O_WAVETABLE] as usize).min(WT_COUNT - 1);
             out[b + O_WAVETABLE] = relative(&mut rng, cur, WT_COUNT, WT_TAGS.len()) as f32;
         }
-        if rng.next_f32() < SWAP_PROB {
+        if rng.next_f32() < swap_prob {
             let cur = (params[b + O_SOUNDSOURCE] as usize).min(SRC_COUNT - 1);
             out[b + O_SOUNDSOURCE] = relative(&mut rng, cur, SRC_COUNT, SRC_TAGS.len()) as f32;
         }
         // small timbral nudges (whitelist only)
-        nudge(&mut rng, out, b + O_WT_POSITION, 0.08);
-        nudge(&mut rng, out, b + O_TIMBRE_SHIFT, 0.08);
-        nudge(&mut rng, out, b + O_F1_CUTOFF, 0.06);
-        nudge(&mut rng, out, b + O_F1_RES, 0.05);
+        nudge(&mut rng, out, b + O_WT_POSITION, 0.08 * scale, nudge_prob);
+        nudge(&mut rng, out, b + O_TIMBRE_SHIFT, 0.08 * scale, nudge_prob);
+        nudge(&mut rng, out, b + O_F1_CUTOFF, 0.06 * scale, nudge_prob);
+        nudge(&mut rng, out, b + O_F1_RES, 0.05 * scale, nudge_prob);
     }
-    nudge(&mut rng, out, P_MASTER_CUTOFF, 0.05);
+    nudge(&mut rng, out, P_MASTER_CUTOFF, 0.05 * scale, nudge_prob);
     for (i, v) in out.iter_mut().enumerate() {
         let (lo, hi) = RANGES[i];
         *v = v.clamp(lo, hi);
@@ -225,7 +244,8 @@ mod tests {
 
     #[test]
     fn invariants_over_1000_seeds() {
-        let base = varied_patch(42);
+        let mut base = varied_patch(42);
+        base[P_MUTATION_DEPTH] = 0.5; // listed amounts are the default-depth law
         let mut any_swap = false;
         let mut any_nudge = false;
         for seed in 0..1000u64 {
@@ -288,5 +308,45 @@ mod tests {
             let (lo, hi) = RANGES[i];
             assert!(out[i] >= lo && out[i] <= hi);
         }
+    }
+    #[test]
+    fn mutation_depth_subtle_to_extreme_default_unchanged() {
+        assert_eq!(DEFAULTS[P_MUTATION_DEPTH], 0.5);
+        let (sw, nu, sc) = depth_law(0.5);
+        assert!((sw - SWAP_PROB).abs() < 1e-6 && (nu - NUDGE_PROB).abs() < 1e-6 && sc == 1.0,
+                "0.5 is the original law: {} {} {}", sw, nu, sc);
+        assert_eq!(depth_law(0.0), (0.05, 0.3, 0.25));
+        let (sw, nu, sc) = depth_law(1.0);
+        assert!((sw - 0.95).abs() < 1e-6 && nu == 1.0 && sc == 3.0);
+        // measured over seeds: extreme swaps far more and moves timbre
+        // far further than subtle; whitelist/family hold at both ends
+        let measure = |depth: f32| {
+            let mut base = varied_patch(42);
+            base[P_MUTATION_DEPTH] = depth;
+            let (mut swaps, mut travel) = (0usize, 0.0f64);
+            for seed in 0..200u64 {
+                let mut out = [0.0f32; NP];
+                mutate(&base, seed, &mut out);
+                assert_eq!(out[P_MUTATION_DEPTH], depth, "depth never mutates");
+                for i in 0..NP {
+                    if !is_mutable(i) { assert_eq!(out[i].to_bits(), base[i].to_bits()); }
+                }
+                for l in 0..LAYERS {
+                    let b = l * LAYER_STRIDE;
+                    swaps += (out[b + O_WAVETABLE] != base[b + O_WAVETABLE]) as usize;
+                    swaps += (out[b + O_SOUNDSOURCE] != base[b + O_SOUNDSOURCE]) as usize;
+                    assert_eq!(wt_tag(base[b + O_WAVETABLE] as usize),
+                               wt_tag(out[b + O_WAVETABLE] as usize));
+                    travel += (out[b + O_WT_POSITION] - base[b + O_WT_POSITION]).abs() as f64;
+                    travel += (out[b + O_F1_CUTOFF] - base[b + O_F1_CUTOFF]).abs() as f64;
+                }
+            }
+            (swaps, travel)
+        };
+        let (s_sw, s_tr) = measure(0.0);
+        let (x_sw, x_tr) = measure(1.0);
+        // 200 seeds x 8 slots: subtle ~5%, extreme ~95%
+        assert!(s_sw < 200 && x_sw > 1300, "swaps subtle {} extreme {}", s_sw, x_sw);
+        assert!(x_tr > s_tr * 5.0, "timbre travel subtle {:.2} extreme {:.2}", s_tr, x_tr);
     }
 }

@@ -1,13 +1,13 @@
 //! Orb + Quadzone — Phase 1 subsystem.
 //!
-//! Owns params 452..=457 (Orb X, Orb Y, Orb Depth, Orb Inertia,
-//! Orb Attractor, Orb Attractor Rate). Quadzone layer zones are patch
-//! state in [`QuadZone::layers`] (the QUAD page editor writes them;
-//! there are no per-layer zone params in the frozen surface — the
-//! zones "ride" the layer/stack state per INTERFACES.md), plus the
-//! Fader zone: one assignable continuous source crossfading the four
-//! layers, also exposed to the matrix as the "Quad Fader" source
-//! (owned by modulation).
+//! Owns the Orb params and the 482 Quadzone editor (Quad Select +
+//! Key/Vel Lo/Hi, Fade, Fader Lo/Hi, plus the patch-global Fader
+//! Source). All four layer zones are patch state in
+//! [`QuadZone::layers`], edited one at a time (lib.rs owns the editor
+//! settle law and state section), plus the Fader zone: one selected
+//! continuous source (Off / Mod Wheel / Aftertouch / Orb X / Orb Y /
+//! Breath / Pedal) sounding each layer inside its own fader range,
+//! also exposed to the matrix as the "Quad Fader" source.
 //!
 //! Orb X/Y are also mod-matrix sources 17/18 (MOD_SOURCES in
 //! params_gen).
@@ -39,15 +39,24 @@
 //! ## QuadZone gains
 //!
 //! [`Zone::gain`] is 0 outside the key/velocity rectangle and ramps
-//! linearly across `fade` semitones / velocity units inside each edge.
-//! The Fader zone positions the four layers at 0, 1/3, 2/3, 1 across
-//! the fader travel with triangular gains `max(0, 1 − |f − pos|·3)`:
-//! at any fader value the gains sum to 1 (a true crossfade). The fader
-//! is patch-state opt-in (`fader_enabled`): a patch that assigns no
-//! fader source keeps unity gains, so the default patch is never
-//! silently rebalanced by the engine's block-level fader feed.
+//! linearly across `fade` semitones / velocity units inside each edge
+//! (the editor's Fade 0..1 maps to 0..=[`QUAD_FADE_MAX`] semitones).
+//! The Fader zone is per-layer ranges, the real Quadzone shape: a
+//! layer sounds at unity inside its Fader Lo..Hi, 0 outside, ramping
+//! across the same Fade width (proportionally, fade/127 of travel) at
+//! interior edges — overlapping ranges with fade are how a crossfade
+//! is authored, and disjoint or stacked ranges are equally legal.
+//! Defaults are full key/velocity, fader 0..1, source Off: unity
+//! everywhere, and even switching a source on changes nothing until
+//! ranges are narrowed. Source Off always means unity.
 
-use crate::params_gen::{NP, P_ORB_ATTRACTOR, P_ORB_ATTRACTOR_RATE, P_ORB_INERTIA, P_ORB_X, P_ORB_Y};
+use crate::params_gen::{
+    NP, P_ORB_ATTRACTOR, P_ORB_ATTRACTOR_RATE, P_ORB_INERTIA, P_ORB_X, P_ORB_Y,
+    P_QUAD_FADER_SOURCE,
+};
+
+/// Editor Fade 1.0 = this many semitones / velocity units.
+pub const QUAD_FADE_MAX: f32 = 24.0;
 
 pub const LAYERS: usize = 4;
 
@@ -60,10 +69,16 @@ pub struct Zone {
     pub vel_hi: u8,
     /// crossfade width in semitones / velocity units at each edge
     pub fade: f32,
+    /// fader travel this layer sounds in, 0..1 (editor units)
+    pub fader_lo: f32,
+    pub fader_hi: f32,
 }
 
 impl Zone {
-    pub const FULL: Zone = Zone { key_lo: 0, key_hi: 127, vel_lo: 0, vel_hi: 127, fade: 0.0 };
+    pub const FULL: Zone = Zone {
+        key_lo: 0, key_hi: 127, vel_lo: 0, vel_hi: 127, fade: 0.0,
+        fader_lo: 0.0, fader_hi: 1.0,
+    };
 
     /// Layer gain 0..1 for a note under this zone (zone fades included).
     pub fn gain(&self, note: u8, velocity: u8) -> f32 {
@@ -87,6 +102,28 @@ impl Zone {
             if self.vel_hi as f32 - v < f {
                 g *= ((self.vel_hi as f32 - v + 1.0) / (f + 1.0)).min(1.0);
             }
+        }
+        g.clamp(0.0, 1.0)
+    }
+
+    /// Layer gain 0..1 for a fader value under this layer's range.
+    /// Lo/Hi are read as a range whichever way they were dialled;
+    /// edges at the ends of travel never fade (a 0..1 layer is unity
+    /// at both extremes whatever Fade says).
+    pub fn fader_gain(&self, fader: f32) -> f32 {
+        let f = fader.clamp(0.0, 1.0);
+        let lo = self.fader_lo.min(self.fader_hi).clamp(0.0, 1.0);
+        let hi = self.fader_lo.max(self.fader_hi).clamp(0.0, 1.0);
+        if f < lo || f > hi {
+            return 0.0;
+        }
+        let w = (self.fade / 127.0).max(0.0);
+        let mut g = 1.0f32;
+        if w > 0.0 && lo > 0.0 && f - lo < w {
+            g *= (f - lo) / w;
+        }
+        if w > 0.0 && hi < 1.0 && hi - f < w {
+            g *= (hi - f) / w;
         }
         g.clamp(0.0, 1.0)
     }
@@ -174,7 +211,7 @@ pub struct QuadZone {
     /// Orb X, selected as patch state) and the resulting layer gains
     pub fader: f32,
     pub fader_gains: [f32; LAYERS],
-    /// patch state: a fader source is assigned (see module docs)
+    /// a fader source is selected (mirrored from the param per block)
     pub fader_enabled: bool,
 }
 
@@ -188,18 +225,6 @@ impl QuadZone {
         }
     }
 
-    /// Triangular crossfade gains for a fader value (sums to 1).
-    pub fn fader_curve(fader: f32) -> [f32; LAYERS] {
-        let f = fader.clamp(0.0, 1.0);
-        let mut out = [0.0; LAYERS];
-        for (i, g) in out.iter_mut().enumerate() {
-            let pos = i as f32 / (LAYERS - 1) as f32;
-            let v = (1.0 - (f - pos).abs() * (LAYERS - 1) as f32).max(0.0);
-            *g = if v < 1e-6 { 0.0 } else { v };
-        }
-        out
-    }
-
     /// Evaluate all four layer gains for a note: zone gain × fader gain.
     pub fn layer_gains(&self, note: u8, velocity: u8) -> [f32; LAYERS] {
         let mut out = [0.0; LAYERS];
@@ -209,12 +234,16 @@ impl QuadZone {
         out
     }
 
-    /// Per block: follow the fader source and recompute fader gains.
-    /// With no fader source assigned (patch state), gains stay at unity.
-    pub fn process_block(&mut self, _params: &[f32; NP], fader_value: f32) {
+    /// Per block: follow the selected fader source (lib.rs resolves
+    /// the source param to a value) and recompute range gains.
+    /// Source Off keeps unity gains whatever is fed.
+    pub fn process_block(&mut self, params: &[f32; NP], fader_value: f32) {
         self.fader = fader_value.clamp(0.0, 1.0);
+        self.fader_enabled = params[P_QUAD_FADER_SOURCE] > 0.5;
         if self.fader_enabled {
-            self.fader_gains = Self::fader_curve(self.fader);
+            for (g, z) in self.fader_gains.iter_mut().zip(self.layers.iter()) {
+                *g = z.fader_gain(self.fader);
+            }
         } else {
             self.fader_gains = [1.0; LAYERS];
         }
@@ -327,7 +356,7 @@ mod tests {
 
     #[test]
     fn zone_gains_at_edges_with_fades() {
-        let z = Zone { key_lo: 24, key_hi: 96, vel_lo: 20, vel_hi: 110, fade: 12.0 };
+        let z = Zone { key_lo: 24, key_hi: 96, vel_lo: 20, vel_hi: 110, fade: 12.0, ..Zone::FULL };
         assert_eq!(z.gain(23, 60), 0.0);
         assert_eq!(z.gain(97, 60), 0.0);
         assert_eq!(z.gain(60, 19), 0.0);
@@ -347,30 +376,52 @@ mod tests {
     }
 
     #[test]
-    fn quadzone_fader_crossfades_and_defaults_to_unity() {
+    fn quadzone_fader_ranges_and_defaults_to_unity() {
         let mut q = QuadZone::new();
-        // unassigned fader: unity whatever the engine feeds
-        q.process_block(&DEFAULTS, 0.25);
+        let mut p = DEFAULTS;
+        // source Off (default): unity whatever the engine feeds
+        q.process_block(&p, 0.25);
         assert_eq!(q.fader_gains, [1.0; LAYERS]);
         assert_eq!(q.layer_gains(60, 100), [1.0; LAYERS]);
-        // assigned: triangular crossfade, gains sum to 1 everywhere
-        q.fader_enabled = true;
-        for f in [0.0f32, 0.17, 0.33, 0.5, 0.83, 1.0] {
-            q.process_block(&DEFAULTS, f);
-            let s: f32 = q.fader_gains.iter().sum();
-            assert!((s - 1.0).abs() < 1e-5, "fader {} sums to {}", f, s);
+        // source on, ranges still default 0..1: still unity everywhere
+        p[P_QUAD_FADER_SOURCE] = 1.0; // Mod Wheel
+        for f in [0.0f32, 0.5, 1.0] {
+            q.process_block(&p, f);
+            assert_eq!(q.fader_gains, [1.0; LAYERS], "default ranges at {}", f);
         }
-        q.process_block(&DEFAULTS, 0.0);
-        assert_eq!(q.fader_gains, [1.0, 0.0, 0.0, 0.0]);
-        q.process_block(&DEFAULTS, 1.0);
-        assert_eq!(q.fader_gains, [0.0, 0.0, 0.0, 1.0]);
-        q.process_block(&DEFAULTS, 0.5);
-        let mid = q.layer_gains(60, 100);
-        assert!(mid[0] == 0.0 && mid[3] == 0.0);
-        assert!((mid[1] - 0.5).abs() < 1e-5 && (mid[2] - 0.5).abs() < 1e-5, "midpoint split: {:?}", mid);
-        // zone × fader compose
-        q.layers[1] = Zone { key_lo: 0, key_hi: 59, vel_lo: 0, vel_hi: 127, fade: 0.0 };
+        // authored ranges: L1 low half, L2 high half, L3 middle, L4 full
+        q.layers[0].fader_hi = 0.5;
+        q.layers[1].fader_lo = 0.5;
+        q.layers[2].fader_lo = 0.25;
+        q.layers[2].fader_hi = 0.75;
+        q.process_block(&p, 0.0);
+        assert_eq!(q.fader_gains, [1.0, 0.0, 0.0, 1.0]);
+        q.process_block(&p, 1.0);
+        assert_eq!(q.fader_gains, [0.0, 1.0, 0.0, 1.0]);
+        q.process_block(&p, 0.5);
+        assert_eq!(q.fader_gains, [1.0; LAYERS], "hard edges include the boundary");
+        // fade ramps interior edges only: 12.7 st = 0.1 of travel
+        q.layers[0].fade = 12.7;
+        q.process_block(&p, 0.45);
+        assert!((q.fader_gains[0] - 0.5).abs() < 1e-5, "mid-fade {}", q.fader_gains[0]);
+        q.process_block(&p, 0.0);
+        assert_eq!(q.fader_gains[0], 1.0, "travel-end edge never fades");
+        // lo/hi dialled backwards still read as the same range
+        q.layers[3].fader_lo = 0.8;
+        q.layers[3].fader_hi = 0.2;
+        q.process_block(&p, 0.5);
+        assert_eq!(q.fader_gains[3], 1.0);
+        q.process_block(&p, 0.1);
+        assert_eq!(q.fader_gains[3], 0.0);
+        // zone x fader compose
+        q.layers[1] = Zone { key_lo: 0, key_hi: 59, ..q.layers[1] };
+        q.process_block(&p, 1.0);
         assert_eq!(q.layer_gains(90, 100)[1], 0.0, "zone kills it");
-        assert!((q.layer_gains(30, 100)[1] - 0.5).abs() < 1e-5, "zone passes, fader scales");
+        assert_eq!(q.layer_gains(30, 100)[1], 1.0, "zone passes, fader passes");
+        // and Off restores unity fader gains without touching ranges
+        p[P_QUAD_FADER_SOURCE] = 0.0;
+        q.process_block(&p, 0.0);
+        assert_eq!(q.fader_gains, [1.0; LAYERS]);
+        assert_eq!(q.layers[0].fader_hi, 0.5, "ranges kept");
     }
 }

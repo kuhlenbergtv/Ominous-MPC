@@ -1,27 +1,32 @@
 //! Envelopes, LFOs and the mod matrix — Phase 1 MODULATION subsystem.
 //!
 //! Owns the per-Layer Amp/Filter envelopes, the 4 Mod Envelopes, and
-//! the Package A editors (LFO Select + 6 fields, Mod Select + 5
-//! fields). All 6 LFO configurations and all 24 matrix slots are
+//! the editors (LFO Select + 6 fields, Mod Select + 6 fields incl.
+//! Smooth Fall). All 8 LFO configurations and all 48 matrix slots are
 //! PATCH STATE in [`ModEngine::lfo_cfg`] / [`ModEngine::matrix`],
 //! edited one at a time through the editor parameters (lib.rs owns
-//! the editor settle law and the state sections) — no slot or LFO was
-//! lost in the 467-parameter reduction.
+//! the editor settle law and the state sections) — going 24 -> 48
+//! slots and 6 -> 8 LFOs in the 482 surface cost no new parameters
+//! beyond Smooth Fall. Slots 25..=48 default INACTIVE (amount 0), so
+//! the expansion does not double the old 24 default slots' offsets.
 //!
 //! Model (DESIGN.md §4): sources are evaluated PER BLOCK; the matrix is
 //! applied as offset sums on target parameters; per-slot smoothing is a
 //! one-pole on the offset. Source indices follow the MOD_SOURCES name
-//! list (40) and targets the MOD_TARGETS list (150) in params_gen.
+//! list (47) and targets the MOD_TARGETS list (150) in params_gen.
 //!
 //! ## Source conventions (index = MOD_SOURCES list order)
 //!
-//! * Bipolar (−1..+1): LFO 1–6, Orb X/Y, Key Track (0 at note 60),
-//!   Pitch Bend, LFO 1/2 Inv (negated LFOs).
+//! * Bipolar (−1..+1): LFO 1–8, Orb X/Y, Key Track (0 at note 60),
+//!   Pitch Bend, LFO 1/2/7/8 Inv (negated LFOs), Alternating
+//!   (+1 / −1 on successive strikes, instance strike sequence).
 //! * Unipolar (0..1): Mod Env 1–4 (× their Amount param), Amp/Filt Env,
 //!   Velocity, Mod Wheel, Aftertouch, Poly AT, Macro 1–6 (the six
 //!   Adaptive Globals, params 458..=463), Breath, Pedal, Quad Fader,
 //!   Arp Step, Manual, Env Follower, Voice Num.
-//! * Constant = 1.0; Note Gate / Alt Gate are 0/1; Clock 16 is a 0/1
+//! * Constant = 1.0; Bias = a fixed 0.5 centre offset; Three Step
+//!   cycles 0 / 0.5 / 1 per strike; Note Gate / Alt Gate are 0/1;
+//!   Clock 16 is a 0/1
 //!   square at 16th-note rate (host bpm, silent at bpm 0); Random is a
 //!   per-voice value fixed at note-on (deterministic hash of the
 //!   strike, so a patch sounds the same every time it is played).
@@ -58,9 +63,10 @@
 //!
 //! Per slot: `raw = source × Amount × (−1 if Invert else +1)`; Amount
 //! is the frozen Float param read directly (0..1, default 0.5). Each
-//! slot's contribution runs through its own one-pole smoother
-//! (Smooth param: 0 = instant; otherwise τ = Smooth² × 250 ms,
-//! evaluated per block). Contributions sum per target into
+//! slot's contribution runs through its own one-pole smoother with
+//! separate rise/fall times (Smooth = rise, Smooth Fall = fall,
+//! chosen by whether the raw value is above or below the smoother
+//! state; 0 = instant, otherwise τ = value² × 250 ms, per block). Contributions sum per target into
 //! `VoiceMod::offsets`. [`target_param`] maps a target index onto the
 //! frozen parameter it offsets, and [`apply_to_params`] folds the
 //! offsets into a modulated param array clamped to `RANGES`.
@@ -68,18 +74,48 @@
 //! (kept verbatim in the frozen surface); they map onto the six Macro
 //! params cyclically so every one of the 150 targets is live.
 
+//! ## Intelligent poly modulation (automatic, 0 parameters)
+//!
+//! Envelopes were ALWAYS per-voice here (every [`VoiceMod`] owns its
+//! 4 amp + 4 filter + 4 mod envelopes); the LFOs were the one shared
+//! bank. Each voice now also owns 8 LFO states, reset at its note-on
+//! and advanced every block it sounds, so when poly aftertouch is
+//! detected ([`ModEngine::poly_modulation`], latched by lib.rs on the
+//! first 0xA0) the matrix simply reads the voice's own LFOs — phase,
+//! delay and fade per note, no restart jump at detection. Before
+//! detection the shared bank drives every voice identically, as
+//! before. Honest limits: LFO/envelope sources are block-rate, the
+//! global matrix pass (FX/master targets) stays shared, and there is
+//! no MPE (the MPC MIDI path does not offer it).
+//!
 use crate::params_gen::*;
 
 pub const MOD_ENV_COUNT: usize = 4;
-pub const LFO_COUNT: usize = 6;
-pub const MATRIX_SLOTS: usize = 24;
-pub const SOURCE_COUNT: usize = 40;
+pub const LFO_COUNT: usize = 8;
+pub const MATRIX_SLOTS: usize = 48;
+pub const SOURCE_COUNT: usize = 47;
 pub const TARGET_COUNT: usize = 150;
 const LAYER_STRIDE: usize = 66; // Package A: Harmonia On dropped
 
-/// One matrix slot as patch state: [source, target, amount, invert, smooth],
-/// in the editor parameters' own units and defaults.
-pub const DEFAULT_MATRIX_SLOT: [f32; 5] = [0.0, 0.0, 0.5, 0.0, 0.5];
+/// One matrix slot as patch state: [source, target, amount, invert,
+/// smooth rise, smooth fall], in the editor parameters' own units
+/// and defaults.
+pub const DEFAULT_MATRIX_SLOT: [f32; 6] = [0.0, 0.0, 0.5, 0.0, 0.5, 0.5];
+/// Slots 25..=48 as shipped: present and editable, amount 0 (see docs).
+pub const INACTIVE_MATRIX_SLOT: [f32; 6] = [0.0, 0.0, 0.0, 0.0, 0.5, 0.5];
+
+/// The stored matrix a fresh patch starts from.
+pub fn default_matrix() -> [[f32; 6]; MATRIX_SLOTS] {
+    let mut m = [INACTIVE_MATRIX_SLOT; MATRIX_SLOTS];
+    m[..24].fill(DEFAULT_MATRIX_SLOT);
+    m
+}
+
+/// Source index of LFO `i` (0-based): 1-6 sit at 0..=5, 7/8 were
+/// appended at 40/41 so no existing source index moved.
+pub fn lfo_source(i: usize) -> usize {
+    if i < 6 { i } else { SRC_LFO_7 + (i - 6) }
+}
 /// One LFO configuration as patch state:
 /// [shape, rate, rate sync, delay, fade, amount], editor units/defaults.
 pub const DEFAULT_LFO_CFG: [f32; 6] = [0.0, 0.5, 0.0, 0.5, 0.5, 0.5];
@@ -112,6 +148,14 @@ pub const SRC_VOICE_NUM: usize = 36;
 pub const SRC_ALT_GATE: usize = 37;
 pub const SRC_CLOCK_16: usize = 38;
 pub const SRC_MANUAL: usize = 39;
+// appended in the 482 surface; indices 0..=39 never moved
+pub const SRC_LFO_7: usize = 40;
+pub const SRC_LFO_8: usize = 41;
+pub const SRC_LFO_7_INV: usize = 42;
+pub const SRC_LFO_8_INV: usize = 43;
+pub const SRC_ALTERNATING: usize = 44;
+pub const SRC_THREE_STEP: usize = 45;
+pub const SRC_BIAS: usize = 46;
 
 /// Normalised envelope time param (0..1) → seconds, log law:
 /// 1 ms at 0, 100 ms at 0.5, 10 s at 1.
@@ -362,6 +406,8 @@ pub struct Lfo {
     pub value: f32,
     started: bool,
     rng: u32,
+    /// per-voice S&H/Noise seed salt (0 for the shared bank)
+    pub seed_salt: u32,
     sh_value: f32,
     noise_smooth: f32,
 }
@@ -375,6 +421,7 @@ impl Lfo {
             value: 0.0,
             started: false,
             rng: 0x9E37_79B9,
+            seed_salt: 0,
             sh_value: 0.0,
             noise_smooth: 0.0,
         }
@@ -449,7 +496,7 @@ impl Lfo {
             self.delay_left = (delay_ms * sr / 1000.0) as u32;
             self.fade_gain = if fade_ms <= 0.0 { 1.0 } else { 0.0 };
             // distinct deterministic seed per LFO for S&H / Noise
-            self.rng = 0x9E37_79B9u32 ^ ((lfo as u32 + 1).wrapping_mul(0x85EB_CA6B));
+            self.rng = 0x9E37_79B9u32 ^ ((lfo as u32 + 1).wrapping_mul(0x85EB_CA6B)) ^ self.seed_salt;
             if self.rng == 0 {
                 self.rng = 1;
             }
@@ -522,6 +569,8 @@ pub struct VoiceMod {
     pub amp_envs: [Envelope; 4],
     pub filt_envs: [Envelope; 4],
     pub mod_envs: [Envelope; MOD_ENV_COUNT],
+    /// this voice's own 8 LFO states (intelligent poly modulation)
+    pub lfos: [Lfo; LFO_COUNT],
     /// smoothed matrix offsets, one per target index
     pub offsets: [f32; TARGET_COUNT],
     /// per-slot smoother state (one-pole per slot, see module docs)
@@ -534,6 +583,11 @@ pub struct VoiceMod {
     pub voice_num: f32,
     pub alt_gate: f32,
     pub poly_at: f32,
+    /// +1/-1 alternating and 0/0.5/1 three-step, fixed at note-on
+    pub alternating: f32,
+    pub three_step: f32,
+    /// a real note struck this voice (the global pass never does)
+    pub struck: bool,
     strike_count: u32,
 }
 
@@ -543,6 +597,7 @@ impl VoiceMod {
             amp_envs: [Envelope::new(), Envelope::new(), Envelope::new(), Envelope::new()],
             filt_envs: [Envelope::new(), Envelope::new(), Envelope::new(), Envelope::new()],
             mod_envs: [Envelope::new(), Envelope::new(), Envelope::new(), Envelope::new()],
+            lfos: std::array::from_fn(|_| Lfo::new()),
             offsets: [0.0; TARGET_COUNT],
             slot_state: [0.0; MATRIX_SLOTS],
             note: 60,
@@ -552,29 +607,53 @@ impl VoiceMod {
             voice_num: 0.0,
             alt_gate: 0.0,
             poly_at: 0.0,
+            alternating: 0.0,
+            three_step: 0.0,
+            struck: false,
             strike_count: 0,
         }
     }
 
     /// Note-on with the voice's context (note, velocity 0..1, pool
     /// index 0..31). Fixes the per-voice sources for this strike.
+    #[allow(dead_code)] // engine uses _seq; kept for subsystem tests/callers
     pub fn note_on_ctx(&mut self, note: u8, velocity: f32, voice_idx: usize) {
+        let seq = self.strike_count.wrapping_add(1);
+        self.note_on_ctx_seq(note, velocity, voice_idx, seq);
+    }
+
+    /// As [`VoiceMod::note_on_ctx`], with the INSTANCE strike sequence
+    /// (lib.rs counts every musical note-on once, stack overlaps
+    /// sharing their note's number) so Alternating / Three Step /
+    /// Alt Gate cycle across the pool, not per recycled voice slot.
+    pub fn note_on_ctx_seq(&mut self, note: u8, velocity: f32, voice_idx: usize, seq: u32) {
         self.note = note;
         self.velocity = velocity.clamp(0.0, 1.0);
         self.voice_num = voice_idx.min(31) as f32 / 31.0;
-        self.strike_count = self.strike_count.wrapping_add(1);
+        self.strike_count = seq;
         self.random = hash01(
             0xA53A_9D01u32
                 ^ (note as u32).wrapping_mul(0x0100_0193)
                 ^ (self.velocity * 127.0) as u32 * 7919
                 ^ self.strike_count.wrapping_mul(0x85EB_CA6B),
         );
-        self.alt_gate = if self.strike_count % 2 == 1 { 1.0 } else { 0.0 };
+        self.alt_gate = if seq % 2 == 1 { 1.0 } else { 0.0 };
+        self.alternating = if seq % 2 == 1 { 1.0 } else { -1.0 };
+        self.three_step = (seq.saturating_sub(1) % 3) as f32 / 2.0;
+        for (i, l) in self.lfos.iter_mut().enumerate() {
+            l.seed_salt = seq.wrapping_mul(0x9E37_79B9)
+                ^ (note as u32).wrapping_mul(0x85EB_CA6B)
+                ^ ((i as u32 + 1) * 7919);
+        }
         self.note_on();
     }
 
     pub fn note_on(&mut self) {
         self.gate = true;
+        self.struck = true;
+        for l in self.lfos.iter_mut() {
+            l.reset(); // phase/delay/fade belong to this note
+        }
         for e in self.amp_envs.iter_mut().chain(self.filt_envs.iter_mut()) {
             e.trigger();
         }
@@ -659,9 +738,9 @@ impl Default for VoiceMod {
 /// Patch-shared modulation engine: LFO bank + matrix evaluation.
 pub struct ModEngine {
     pub lfos: [Lfo; LFO_COUNT],
-    /// PATCH STATE: all 24 matrix slots (see DEFAULT_MATRIX_SLOT)
-    pub matrix: [[f32; 5]; MATRIX_SLOTS],
-    /// PATCH STATE: all 6 LFO configurations (see DEFAULT_LFO_CFG)
+    /// PATCH STATE: all 48 matrix slots (see DEFAULT_MATRIX_SLOT)
+    pub matrix: [[f32; 6]; MATRIX_SLOTS],
+    /// PATCH STATE: all 8 LFO configurations (see DEFAULT_LFO_CFG)
     pub lfo_cfg: [[f32; 6]; LFO_COUNT],
     /// source values for the current block, indexed by MOD_SOURCES
     pub sources: [f32; SOURCE_COUNT],
@@ -683,16 +762,21 @@ pub struct ModEngine {
     pub arp_step: f32,
     /// input level for the Env Follower source (fed per block)
     pub input_level: f32,
+    /// poly aftertouch seen: LFO sources go per-voice (module docs).
+    /// A controller capability, latched for the instance — not patch
+    /// state, and a patch load does not un-detect the controller.
+    pub poly_modulation: bool,
     follower: f32,
     clock_phase: f64,
     sample_rate: f32,
+    bpm: f32,
 }
 
 impl ModEngine {
     pub fn new() -> ModEngine {
         ModEngine {
-            lfos: [Lfo::new(), Lfo::new(), Lfo::new(), Lfo::new(), Lfo::new(), Lfo::new()],
-            matrix: [DEFAULT_MATRIX_SLOT; MATRIX_SLOTS],
+            lfos: std::array::from_fn(|_| Lfo::new()),
+            matrix: default_matrix(),
             lfo_cfg: [DEFAULT_LFO_CFG; LFO_COUNT],
             sources: [0.0; SOURCE_COUNT],
             bend: 0.0,
@@ -704,14 +788,16 @@ impl ModEngine {
             quad_fader: 0.0,
             arp_step: 0.0,
             input_level: 0.0,
+            poly_modulation: false,
             follower: 0.0,
             clock_phase: 0.0,
             sample_rate: 44100.0,
+            bpm: 0.0,
         }
     }
 
     /// Per block: evaluate shared sources (LFOs, orb, macros, wheel,
-    /// pressure…) into `sources`, then sum the 24 matrix slots into each
+    /// pressure…) into `sources`, then sum the 48 matrix slots into each
     /// active voice's smoothed target offsets.
     pub fn process_block(
         &mut self,
@@ -721,13 +807,20 @@ impl ModEngine {
         bpm: f32,
     ) {
         self.sample_rate = if sample_rate > 0.0 { sample_rate } else { 44100.0 };
+        self.bpm = bpm;
         let s = &mut self.sources;
         for i in 0..LFO_COUNT {
             let cfg = self.lfo_cfg[i];
-            s[i] = self.lfos[i].process_block(&cfg, i, self.sample_rate, frames, bpm);
+            s[lfo_source(i)] =
+                self.lfos[i].process_block(&cfg, i, self.sample_rate, frames, bpm);
         }
         s[SRC_LFO_1_INV] = -s[0];
         s[SRC_LFO_2_INV] = -s[1];
+        s[SRC_LFO_7_INV] = -s[SRC_LFO_7];
+        s[SRC_LFO_8_INV] = -s[SRC_LFO_8];
+        s[SRC_ALTERNATING] = 0.0; // per-voice, overlaid in apply_matrix
+        s[SRC_THREE_STEP] = 0.0;
+        s[SRC_BIAS] = 0.5;
         // per-voice sources (envs, velocity…) are overlaid per voice in
         // apply_matrix; the shared slots here carry their defaults.
         s[SRC_MODENV_1] = 0.0;
@@ -798,6 +891,27 @@ impl ModEngine {
         src[SRC_NOTE_GATE] = if voice.gate { 1.0 } else { 0.0 };
         src[SRC_VOICE_NUM] = voice.voice_num;
         src[SRC_ALT_GATE] = voice.alt_gate;
+        src[SRC_ALTERNATING] = voice.alternating;
+        src[SRC_THREE_STEP] = voice.three_step;
+        // this voice's LFOs always advance while it sounds (block rate,
+        // 8 states) so detection mid-note finds true per-note phase;
+        // they are only READ once poly aftertouch has been detected
+        if voice.struck {
+            let mut vals = [0.0f32; LFO_COUNT];
+            for i in 0..LFO_COUNT {
+                let cfg = self.lfo_cfg[i];
+                vals[i] = voice.lfos[i].process_block(&cfg, i, self.sample_rate, frames, self.bpm);
+            }
+            if self.poly_modulation {
+                for i in 0..LFO_COUNT {
+                    src[lfo_source(i)] = vals[i];
+                }
+                src[SRC_LFO_1_INV] = -vals[0];
+                src[SRC_LFO_2_INV] = -vals[1];
+                src[SRC_LFO_7_INV] = -vals[6];
+                src[SRC_LFO_8_INV] = -vals[7];
+            }
+        }
 
         let block_ms = frames as f32 / self.sample_rate * 1000.0;
         let mut sums = [0.0f32; TARGET_COUNT];
@@ -806,9 +920,14 @@ impl ModEngine {
             let src_idx = (m[0] as usize).min(SOURCE_COUNT - 1);
             let tgt_idx = (m[1] as usize).min(TARGET_COUNT - 1);
             let amount = m[2].clamp(0.0, 1.0);
+            if amount == 0.0 && voice.slot_state[slot] == 0.0 {
+                continue; // inactive slots (25..=48 by default) cost nothing
+            }
             let invert = m[3] > 0.5;
-            let smooth = m[4].clamp(0.0, 1.0);
             let raw = src[src_idx] * amount * if invert { -1.0 } else { 1.0 };
+            // separate rise/fall: Smooth going up, Smooth Fall coming down
+            let smooth = if raw >= voice.slot_state[slot] { m[4] } else { m[5] }
+                .clamp(0.0, 1.0);
             let coeff = if smooth <= 0.001 || block_ms <= 0.0 {
                 1.0
             } else {
@@ -844,13 +963,14 @@ mod tests {
         let mut e = ModEngine::new();
         for m in e.matrix.iter_mut() {
             m[2] = 0.0; // amount
-            m[4] = 0.0; // smooth = instant
+            m[4] = 0.0; // smooth rise = instant
+            m[5] = 0.0; // smooth fall = instant
         }
         e
     }
 
     fn set_slot(e: &mut ModEngine, slot: usize, src: usize, tgt: usize, amt: f32, invert: bool) {
-        e.matrix[slot] = [src as f32, tgt as f32, amt, if invert { 1.0 } else { 0.0 }, 0.0];
+        e.matrix[slot] = [src as f32, tgt as f32, amt, if invert { 1.0 } else { 0.0 }, 0.0, 0.0];
     }
 
     // ------------------------------------------------ envelopes
@@ -1241,5 +1361,106 @@ mod tests {
         }
         assert!(v.offsets[6] < 0.05, "amp env released {}", v.offsets[6]);
         assert!(v.amp_envs[0].is_idle());
+    }
+    #[test]
+    fn counts_48_slots_8_lfos_47_sources_and_new_sources_sound() {
+        assert_eq!((MATRIX_SLOTS, LFO_COUNT, SOURCE_COUNT), (48, 8, 47));
+        let names = PARAMS[P_MOD_SOURCE].names;
+        assert_eq!(names.len(), 47);
+        assert_eq!(&names[40..], &["LFO 7", "LFO 8", "LFO 7 Inv", "LFO 8 Inv",
+                                   "Alternating", "Three Step", "Bias"]);
+        assert_eq!(names[SRC_POLY_AT], "Poly AT", "existing indices never moved");
+        // expansion is silent by default: slots 25..=48 inactive
+        let d = default_matrix();
+        assert!(d[..24].iter().all(|m| m[2] == 0.5));
+        assert!(d[24..].iter().all(|m| m[2] == 0.0));
+        // LFO 7 (square, +1 at phase 0) and LFO 8 (triangle, -1),
+        // their inverses, Bias, and the 48th slot all reach targets
+        let mut eng = cleared_engine();
+        let p = cleared_params();
+        eng.lfo_cfg[6] = [2.0, 0.5, 0.0, 0.0, 0.0, 1.0];
+        eng.lfo_cfg[7] = [1.0, 0.5, 0.0, 0.0, 0.0, 1.0];
+        set_slot(&mut eng, 0, SRC_LFO_7, 0, 1.0, false);
+        set_slot(&mut eng, 1, SRC_LFO_8, 1, 1.0, false);
+        set_slot(&mut eng, 2, SRC_LFO_7_INV, 2, 1.0, false);
+        set_slot(&mut eng, 3, SRC_LFO_8_INV, 3, 1.0, false);
+        set_slot(&mut eng, 47, SRC_BIAS, 4, 1.0, false); // slot 48 is real
+        eng.process_block(&p, SR, 128, 0.0);
+        let mut v = VoiceMod::new();
+        eng.apply_matrix(&p, &mut v, 128);
+        assert_eq!(v.offsets[0], 1.0, "LFO 7");
+        assert_eq!(v.offsets[1], -1.0, "LFO 8, its own config");
+        assert_eq!((v.offsets[2], v.offsets[3]), (-1.0, 1.0), "inverses negate");
+        assert_eq!(v.offsets[4], 0.5, "Bias through slot 48");
+        // Alternating / Three Step cycle on the instance strike sequence
+        let mut eng = cleared_engine();
+        set_slot(&mut eng, 0, SRC_ALTERNATING, 0, 1.0, false);
+        set_slot(&mut eng, 1, SRC_THREE_STEP, 1, 1.0, false);
+        eng.process_block(&p, SR, 128, 0.0);
+        let want = [(1.0, 0.0), (-1.0, 0.5), (1.0, 1.0), (-1.0, 0.0)];
+        for (k, w) in want.iter().enumerate() {
+            let mut v = VoiceMod::new();
+            v.note_on_ctx_seq(60, 0.8, k, k as u32 + 1);
+            eng.apply_matrix(&p, &mut v, 128);
+            assert_eq!((v.offsets[0], v.offsets[1]), *w, "strike {}", k + 1);
+        }
+    }
+
+    #[test]
+    fn smoothing_rise_and_fall_are_separate() {
+        let p = cleared_params();
+        // instant rise, slow fall
+        let mut eng = cleared_engine();
+        eng.process_block(&p, SR, 128, 0.0);
+        set_slot(&mut eng, 0, SRC_CONSTANT, 0, 1.0, false);
+        eng.matrix[0][5] = 1.0; // fall tau 250 ms
+        let mut v = VoiceMod::new();
+        eng.apply_matrix(&p, &mut v, 128);
+        assert_eq!(v.offsets[0], 1.0, "rise instant");
+        eng.matrix[0][2] = 0.0; // raw drops to 0
+        eng.apply_matrix(&p, &mut v, 128);
+        assert!(v.offsets[0] > 0.95, "fall lags: {}", v.offsets[0]);
+        // slow rise, instant fall (the old single Smooth could do neither)
+        let mut eng = cleared_engine();
+        eng.process_block(&p, SR, 128, 0.0);
+        set_slot(&mut eng, 0, SRC_CONSTANT, 0, 1.0, false);
+        eng.matrix[0][4] = 1.0;
+        let mut v = VoiceMod::new();
+        for _ in 0..50 { eng.apply_matrix(&p, &mut v, 128); }
+        assert!(v.offsets[0] > 0.2 && v.offsets[0] < 0.9, "rise still climbing {}", v.offsets[0]);
+        eng.matrix[0][2] = 0.0;
+        eng.apply_matrix(&p, &mut v, 128);
+        assert_eq!(v.offsets[0], 0.0, "fall instant");
+    }
+
+    #[test]
+    fn poly_detection_makes_lfos_per_voice_envs_already_were() {
+        let mut eng = cleared_engine();
+        let mut p = cleared_params();
+        p[P_L1_AMP_ATTACK] = 0.5; // 100 ms, so staggered envs visibly differ
+        eng.lfo_cfg[0] = [3.0, 0.8, 0.0, 0.0, 0.0, 1.0]; // saw up, no delay/fade
+        set_slot(&mut eng, 0, SRC_LFO_1, 0, 1.0, false);
+        let mut a = VoiceMod::new();
+        a.note_on_ctx_seq(60, 0.8, 0, 1);
+        for _ in 0..10 {
+            eng.process_block(&p, SR, 128, 0.0);
+            eng.apply_matrix(&p, &mut a, 128);
+        }
+        let mut b = VoiceMod::new();
+        b.note_on_ctx_seq(64, 0.8, 1, 2);
+        eng.process_block(&p, SR, 128, 0.0);
+        eng.apply_matrix(&p, &mut a, 128);
+        eng.apply_matrix(&p, &mut b, 128);
+        assert_eq!(a.offsets[0], b.offsets[0], "shared bank before detection");
+        assert!(a.amp_envs[0].value > b.amp_envs[0].value + 0.1,
+                "envelopes were always per-voice: {} vs {}",
+                a.amp_envs[0].value, b.amp_envs[0].value);
+        eng.poly_modulation = true; // lib.rs latches this on 0xA0
+        eng.process_block(&p, SR, 128, 0.0);
+        eng.apply_matrix(&p, &mut a, 128);
+        eng.apply_matrix(&p, &mut b, 128);
+        assert!(a.offsets[0] > b.offsets[0] + 0.2,
+                "each note hears its own LFO phase: {} vs {}", a.offsets[0], b.offsets[0]);
+        assert!(b.lfos[0].phase < a.lfos[0].phase);
     }
 }

@@ -67,11 +67,16 @@ def addn(n, steps, names, defn=0.0, flags=None):
 # ---- name lists (identical to tetra_surface.c) ----
 oscModes = ["Wavetable", "Sample", "Granular", "Synth"]
 waveshapes = ["Soft Clip", "Hard Clip", "Foldback", "Tube", "Rectify", "Bit Crush"]
-glideCurves = ["Linear", "OB Curve", "Mini Curve", "ARP Curve", "Glissando"]
+glideCurves = ["Linear", "OB Curve", "Mini Curve", "ARP Curve", "Glissando", "Auto Bend Up", "Auto Bend Down"]
 filterTypes = ["LP Gentle 6", "LP Crisp 12", "LP Warm 12", "LP Juicy 12",
                "LP Warm 24", "LP Smooth 24", "LP Edge 24", "LP Power 24",
                "LP Resonant", "HP Crisp 12", "HP Juicy 12", "HP Juicy 24",
-               "HP Power 24", "BP 12", "BP 24", "Notch", "Formant", "Resonator"]
+               "HP Power 24", "BP 12", "BP 24", "Notch", "Formant", "Resonator",
+               "Classic LP 12", "Classic LP 24", "Jupiter LP 12", "Jupiter LP 24",
+               "Beefy LP 12", "Beefy LP 24", "OB LP 12", "OB HP 12",
+               "French LP 12", "French LP 24", "Subtle LP 12", "Subtle HP 12",
+               "Sauce LP 12", "Sauce LP 24", "Sauce BP 12", "Beefy HP 24",
+               "Jupiter BP 12", "French Notch"]
 vcurves = ["Linear", "Exp Positive", "Exp Negative", "Flat", "Custom"]
 masterModes = ["LPF", "HPF"]
 routings = ["Series", "Parallel", "Single"]
@@ -82,7 +87,9 @@ arpModes = ["Up", "Down", "Up Down", "Random", "As Played", "Chord", "Strum", "E
 fxTypes = ["Chorus", "Flanger", "Phaser", "Delay", "Ping Pong", "Reverb Hall", "Reverb Plate",
            "Shimmer", "Compressor", "EQ Three", "Distortion", "Amp Sim", "Rotary", "Tremolo",
            "Vibrato", "Ring Mod", "Freq Shift", "Resonator", "Inner Morph", "Backward",
-           "Lo Fi", "Gate", "Limiter", "Widener"]
+           "Lo Fi", "Gate", "Limiter", "Widener", "Dual Freq Shift", "Shimmer Verb",
+           "Backward Verb", "Pump", "Tape Delay", "Granular Cloud", "Vocoder",
+           "Auto Pan", "Saturator", "Comb", "Ensemble", "Dimension"]
 categories = ["Pads Atmos", "Textures", "Arps Seq", "Synth Brass Str", "Acoustic Hybrid",
               "Cinematic", "Vintage Analog", "Keys EP", "Bass", "Leads", "Plucks Bells",
               "Drums Perc", "SFX Design", "User"]
@@ -94,11 +101,12 @@ views = ["Main", "Main Globals", "Browse", "Layer A", "Layer B", "Layer C",
          "Layer D", "Zoom", "Mod", "Orb", "Quad", "Arp", "Stack Live",
          "FX", "Mixer"]
 onOff = ["Off", "On"]
+quadSources = ["Off", "Mod Wheel", "Aftertouch", "Orb X", "Orb Y", "Breath", "Pedal"]
 
 # generated big lists, filled exactly as the spike fills them
 wa = ["Formant", "Analog", "Digital", "Vocal", "Metal", "Glass", "PWM", "Sync",
       "Waves", "Spectral", "Choir", "Grain", "Pulse", "Saw", "Square", "Tri"]
-wtPtr = ["WT%03d %s" % (i + 1, wa[i % 16]) for i in range(220)]
+wtPtr = ["WT%03d %s" % (i + 1, wa[i % 16]) for i in range(638)]
 sa = ["Strings", "Keys", "Winds", "Metals", "Glass", "Voice", "Found", "Synth",
       "Pluck", "Bow", "Breath", "Hit"]
 srcPtr = ["SRC%03d %s" % (i + 1, sa[i % 12]) for i in range(140)]
@@ -107,7 +115,8 @@ srcModPtr = ["LFO 1", "LFO 2", "LFO 3", "LFO 4", "LFO 5", "LFO 6", "Mod Env 1", 
              "Mod Wheel", "Aftertouch", "Poly AT", "Orb X", "Orb Y", "Macro 1", "Macro 2",
              "Macro 3", "Macro 4", "Macro 5", "Macro 6", "Random", "Constant", "Arp Step",
              "Pitch Bend", "Breath", "Pedal", "Quad Fader", "Note Gate", "LFO 1 Inv",
-             "LFO 2 Inv", "Env Follower", "Voice Num", "Alt Gate", "Clock 16", "Manual"]
+             "LFO 2 Inv", "Env Follower", "Voice Num", "Alt Gate", "Clock 16", "Manual",
+             "LFO 7", "LFO 8", "LFO 7 Inv", "LFO 8 Inv", "Alternating", "Three Step", "Bias"]
 tb = ["Cutoff 1", "Cutoff 2", "Res 1", "Res 2", "WT Pos", "Pitch", "Level", "Pan",
       "FM Amt", "Grain Dens", "Grain Size", "Harm Level", "Env Amt", "Saturation",
       "Freq Shift", "Detune", "Send Verb", "Send Dly", "Amp", "Timbre"]
@@ -143,7 +152,7 @@ def build_surface():
     for l in range(1, 5):
         # oscillator core (7)
         addn("L%d Osc Mode" % l, 4, oscModes)
-        addn("L%d Wavetable" % l, 220, wtPtr)
+        addn("L%d Wavetable" % l, 638, wtPtr)
         addf("L%d WT Position" % l)
         addn("L%d Soundsource" % l, 140, srcPtr)
         addi("L%d Coarse Tune" % l, 49, -24, defn=0.0)  # ±24 st, centred: default 0 (concert pitch)
@@ -178,16 +187,16 @@ def build_surface():
             addf("L%d Harm %d Detune" % (l, hh), "ct")
         # glide (4)
         addf("L%d Glide Time" % l, "ms")
-        addn("L%d Glide Curve" % l, 5, glideCurves)
+        addn("L%d Glide Curve" % l, 7, glideCurves)
         addi("L%d Bend Up" % l, 13, 0, defn=2.0)    # musical default: a whole tone
         addi("L%d Bend Down" % l, 13, 0, defn=2.0)  # (was 0: bend wired but range-less)
         # filters (11)
-        addn("L%d F1 Type" % l, 18, filterTypes)
+        addn("L%d F1 Type" % l, 36, filterTypes)
         addf("L%d F1 Cutoff" % l, "Hz", defn=0.8)
         addf("L%d F1 Res" % l, "%", defn=0.15)
         addf("L%d F1 Env Amt" % l, "%")
         addf("L%d F1 Key Track" % l, "%")
-        addn("L%d F2 Type" % l, 18, filterTypes)
+        addn("L%d F2 Type" % l, 36, filterTypes)
         addf("L%d F2 Cutoff" % l, "Hz", defn=0.8)
         addf("L%d F2 Res" % l, "%", defn=0.15)
         addn("L%d Filter Routing" % l, 3, routings)
@@ -222,7 +231,7 @@ def build_surface():
         addf("ModEnv %d Amount" % e, "%")
     # LFO editor (7; Package A: all 6 LFO configurations are patch
     # state, edited one at a time — 36 -> 7, no LFO lost)
-    addi("LFO Select", 6, 1)
+    addi("LFO Select", 8, 1)
     addn("LFO Shape", 8, lfoShapes)
     addf("LFO Rate", "Hz")
     addn("LFO Rate Sync", 13, syncRates)
@@ -231,8 +240,8 @@ def build_surface():
     addf("LFO Amount", "%")
     # mod matrix editor (6; Package A: all 24 slots are patch state,
     # edited one at a time — 120 -> 6, no slot lost)
-    addi("Mod Select", 24, 1)
-    addn("Mod Source", 40, srcModPtr)
+    addi("Mod Select", 48, 1)
+    addn("Mod Source", len(srcModPtr), srcModPtr)
     addn("Mod Target", 150, tgtPtr)
     addf("Mod Amount", "%")
     addn("Mod Invert", 2, onOff)
@@ -261,13 +270,13 @@ def build_surface():
     addn("Arp Step Tie", 2, onOff)
     # FX rack (36)
     for s in range(1, 7):
-        addn("FX %d Type" % s, 24, fxTypes)
+        addn("FX %d Type" % s, 36, fxTypes)
         addf("FX %d Mix" % s, "%")
         for k in range(1, 5):
             addf("FX %d Param %d" % (s, k))
     # master rack (16)
     for s in range(1, 5):
-        addn("MST %d Type" % s, 24, fxTypes)
+        addn("MST %d Type" % s, 36, fxTypes)
         addf("MST %d Mix" % s, "%")
         addf("MST %d Param 1" % s)
         addf("MST %d Param 2" % s)
@@ -335,6 +344,22 @@ def build_surface():
     for r in range(1, 13):
         addf("Browser Row %d" % r, defn=0.0, flags={"display": "string"})
 
+    # ---- Omnisphere 3 482 package (+15 exactly; Wallace Dec 10, 2026)
+    # Quadzone editor (9): zones/fader ranges are stored patch state.
+    addi("Quad Select", 4, 1)
+    addi("Quad Key Lo", 128, 0)
+    addi("Quad Key Hi", 128, 0, defn=127.0)
+    addi("Quad Vel Lo", 128, 0)
+    addi("Quad Vel Hi", 128, 0, defn=127.0)
+    addf("Quad Fade", defn=0.0)
+    addf("Quad Fader Lo", defn=0.0)
+    addf("Quad Fader Hi", defn=1.0)
+    addn("Quad Fader Source", len(quadSources), quadSources)
+    for l in range(1, 5):
+        addf("L%d Drift" % l, "%", defn=0.0)
+    addf("Mutation Depth", "%")
+    addf("Mod Smooth Fall", "ms")
+
 
 # ---- module ownership (interface freeze; see design/INTERFACES.md) ----
 def owner(name):
@@ -346,7 +371,7 @@ def owner(name):
         return "stack"
     if name.startswith("L"):
         return "oscillators"
-    if name.startswith("Orb "):
+    if name.startswith(("Orb ", "Quad ")) :
         return "orbzone"
     if name.startswith("Macro "):
         return "macros"
@@ -373,7 +398,7 @@ def real_default(p):
 
 def main():
     build_surface()
-    assert len(P) == 467, "Package A surface must be exactly 467 params (600 -114 -29 -8 +18), got %d" % len(P)
+    assert len(P) == 482, "482 package surface must be exactly 482 params (467 + Quadzone 9 + Drift 4 + mutation 1 + smoothing fall 1), got %d" % len(P)
     keys = [key_of(p["name"]) for p in P]
     assert len(set(keys)) == len(keys), "key collision"
     for p, k in zip(P, keys):
@@ -436,7 +461,7 @@ def main():
         return '"%s"' % s.replace("\\", "\\\\").replace('"', '\\"')
 
     out = []
-    out.append("// GENERATED by design/gen_params.py (Package A, 467 params,")
+    out.append("// GENERATED by design/gen_params.py (482 package, 482 params,")
     out.append("// Dec 10 2026). Do not edit by hand; indices are frozen from")
     out.append("// here — see design/gen_params.py, PACKAGE-A.md and PHASE0.md §4.")
     out.append("#![allow(clippy::all)]")

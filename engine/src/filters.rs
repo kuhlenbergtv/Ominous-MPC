@@ -14,10 +14,22 @@
 //! filter-envelope amount, power switches (both off = Gain only), gain
 //! to +9.54 dB, one self-oscillating resonant model. Derived
 //! (unpublished upstream): curve equations, Flat = 100, log taper, Q
-//! caps, key-track depth, ENV ±6 octaves, spread ±1 octave, the 18
-//! original models. The spec's list enumerates 19 types; the separate
+//! caps, key-track depth, ENV ±6 octaves, spread ±1 octave, the models
+//! themselves. The spec's list enumerates 19 types; the separate
 //! state-variable 12 is dropped (SVF cores sit in resonant/master),
-//! keeping the frozen 18.
+//! keeping the frozen first 18 at their original indices.
+//!
+//! 18 -> 36 (ENGINE-DELTA §4/6.1, Dec 10, 2026): 18 original AC3 colour
+//! variants appended at 18..=35 on the same proven non-oversampled
+//! cores (RBJ biquad cascade; the TPT SVF for the OB pair), coefficients
+//! still per block. No reference circuits, coefficients or claims — the
+//! colours are our own pole-Q distributions, section stagger, drive,
+//! passband compensation/makeup, resonance laws and cutoff travel (see
+//! COLOURS). Every LP/HP variant is calibrated so resonance-off is
+//! -3.01 dB at the nominal cutoff, so the knob means the same brightness
+//! in every colour and the differences are knee, resonance and drive,
+//! not a hidden level or cutoff offset. The first 18 keep their exact
+//! old code path (golden-fingerprint test).
 //!
 //! FROZEN DSP RULE: coefficients refresh PER BLOCK; per sample only a
 //! one-pole interpolation toward the block target (cutoff smoothing).
@@ -30,7 +42,7 @@
 
 use crate::params_gen::*;
 
-pub const FILTER_MODEL_COUNT: usize = 18;
+pub const FILTER_MODEL_COUNT: usize = 36;
 pub const FLAT_VELOCITY: f32 = 100.0;
 const LAYER_STRIDE: usize = 66; // Package A: Harmonia On dropped
 const APPEND_STRIDE: usize = 6; // Package A: overall Filter Power dropped
@@ -174,6 +186,7 @@ struct Section {
     y1: f32,
     y2: f32,
     svf: bool,
+    svf_hp: bool,
     g: f32,
     k: f32,
     tg: f32,
@@ -184,7 +197,7 @@ struct Section {
 
 impl Section {
     fn new() -> Section {
-        Section { cur: Coeffs::default(), tgt: Coeffs::default(), x1: 0.0, x2: 0.0, y1: 0.0, y2: 0.0, svf: false, g: 0.0, k: 1.414, tg: 0.0, tk: 1.414, ic1: 0.0, ic2: 0.0 }
+        Section { cur: Coeffs::default(), tgt: Coeffs::default(), x1: 0.0, x2: 0.0, y1: 0.0, y2: 0.0, svf: false, svf_hp: false, g: 0.0, k: 1.414, tg: 0.0, tk: 1.414, ic1: 0.0, ic2: 0.0 }
     }
     fn process(&mut self, x: f32, alpha: f32) -> f32 {
         if self.svf {
@@ -197,7 +210,8 @@ impl Section {
             let v2 = self.ic2 + self.g * v1;
             self.ic1 = soft(2.0 * v1 - self.ic1);
             self.ic2 = soft(2.0 * v2 - self.ic2);
-            return v2;
+            // v1 = band, v2 = low; high = in - k*band - low.
+            return if self.svf_hp { x - self.k * v1 - v2 } else { v2 };
         }
         let t = self.tgt;
         let c = &mut self.cur;
@@ -222,12 +236,97 @@ fn comp(q: f32) -> f32 {
     1.0 / (1.0 + (q - 1.3).max(0.0) * 0.045)
 }
 
+// ---------------------------------------------------------------- colours
+//
+// Models 18..=35, in menu order. Original voicings, one row each:
+//   shape, sections, cap, res_exp, growth, drive, comp, makeup, pull
+// `sections` are (frequency ratio, Q at resonance 0) pairs, ratio 0 =
+// no second section. Ratios live in the bilinear-warped domain (see
+// `warped`), so the prototype — and its -3.01 dB calibration at the
+// nominal cutoff — holds at every cutoff, not just low ones. The last
+// section is the resonant one: its Q follows q0*(cap/q0)^(res^res_exp),
+// so res_exp < 1 brings resonance in early (Sauce) and > 1 keeps it
+// back then sharp (French); a first section's Q grows by `growth` over
+// the same travel (distributed resonance vs one singing pair). `drive`
+// is the pre-filter soft clip (1.0 = clean), `comp` the passband loss
+// per unit of Q above q0 (French drops its bass as resonance rises,
+// ladder-fashion; Beefy barely does), `makeup` linear gain restored by
+// full resonance, `pull` the cutoff travel in octaves over the resonance
+// knob (0 for BP/notch, whose centre must stay where the knob puts it).
+// Saturation adds to drive on the same law as the first 18.
+//
+// The characters: Classic balanced and even; Jupiter smooth, gentle
+// knee, resonance that sings without thinning; Beefy hot, low cap,
+// bass kept; OB the open SVF pair, resonance in early and linear;
+// French driven, late sharp resonance, bass traded for it; Subtle
+// clean, shallow, capped low; Sauce bumped knee, early wet resonance
+// with makeup. Each is proven > 1 dB from every same-class neighbour
+// (linear response alone, before drive) in the tests.
+
+struct Colour {
+    shape: Shape,
+    sections: [(f32, f32); 2],
+    cap: f32,
+    res_exp: f32,
+    growth: f32,
+    drive: f32,
+    comp: f32,
+    makeup: f32,
+    pull: f32,
+    svf: bool,
+}
+
+const fn colour(shape: Shape, sections: [(f32, f32); 2], cap: f32, res_exp: f32, growth: f32, drive: f32, comp: f32, makeup: f32, pull: f32) -> Colour {
+    Colour { shape, sections, cap, res_exp, growth, drive, comp, makeup, pull, svf: false }
+}
+const fn svf_colour(shape: Shape, sections: [(f32, f32); 2], cap: f32, res_exp: f32, growth: f32, drive: f32, comp: f32, makeup: f32, pull: f32) -> Colour {
+    Colour { shape, sections, cap, res_exp, growth, drive, comp, makeup, pull, svf: true }
+}
+
+const COLOURS: [Colour; 18] = [
+    // 18 Classic LP 12 / 19 Classic LP 24
+    colour(Shape::Lp, [(0.946067, 0.75), (0.0, 0.0)], 9.0, 1.4, 0.0, 1.15, 0.050, 0.0, -0.02),
+    colour(Shape::Lp, [(1.009248, 0.62), (1.009248, 1.12)], 7.5, 1.35, 1.0, 1.15, 0.055, 0.0, -0.02),
+    // 20 Jupiter LP 12 / 21 Jupiter LP 24 (staggered pairs, one sings)
+    colour(Shape::Lp, [(1.095498, 0.65), (0.0, 0.0)], 13.0, 1.15, 0.0, 1.35, 0.030, 0.05, 0.03),
+    colour(Shape::Lp, [(0.981080, 0.60), (1.094679, 1.12)], 10.0, 1.15, 0.45, 1.35, 0.035, 0.05, 0.03),
+    // 22 Beefy LP 12 / 23 Beefy LP 24
+    colour(Shape::Lp, [(0.859294, 0.85), (0.0, 0.0)], 6.5, 1.25, 0.0, 3.2, 0.015, 0.15, -0.04),
+    colour(Shape::Lp, [(0.865065, 0.70), (0.910595, 1.35)], 6.0, 1.25, 1.1, 3.4, 0.020, 0.15, -0.04),
+    // 24 OB LP 12 / 25 OB HP 12 — the TPT SVF core, low and high outputs
+    svf_colour(Shape::Lp, [(1.041449, 0.68), (0.0, 0.0)], 13.0, 1.0, 0.0, 1.1, 0.040, 0.0, 0.02),
+    svf_colour(Shape::Hp, [(0.960201, 0.68), (0.0, 0.0)], 13.0, 1.0, 0.0, 1.1, 0.040, 0.0, 0.02),
+    // 26 French LP 12 / 27 French LP 24 (damped pair + one sharp pair)
+    colour(Shape::Lp, [(0.897160, 0.80), (0.0, 0.0)], 16.0, 1.8, 0.0, 3.0, 0.080, 0.0, -0.06),
+    colour(Shape::Lp, [(1.006308, 0.50), (0.929637, 1.55)], 13.0, 1.8, 0.25, 3.8, 0.090, 0.0, -0.06),
+    // 28 Subtle LP 12 / 29 Subtle HP 12 — clean, no drive at all
+    colour(Shape::Lp, [(1.209068, 0.60), (0.0, 0.0)], 2.8, 1.3, 0.0, 1.0, 0.020, 0.0, 0.0),
+    colour(Shape::Hp, [(0.827083, 0.60), (0.0, 0.0)], 2.8, 1.3, 0.0, 1.0, 0.020, 0.0, 0.0),
+    // 30 Sauce LP 12 / 31 Sauce LP 24 / 32 Sauce BP 12
+    colour(Shape::Lp, [(0.829469, 0.90), (0.0, 0.0)], 11.0, 0.85, 0.0, 2.3, 0.055, 0.25, 0.05),
+    colour(Shape::Lp, [(0.858051, 0.66), (0.910585, 1.45)], 9.0, 0.85, 0.9, 2.5, 0.060, 0.25, 0.05),
+    colour(Shape::Bp, [(1.0, 1.10), (0.0, 0.0)], 14.0, 0.85, 0.0, 2.3, 0.010, 0.10, 0.0),
+    // 33 Beefy HP 24 / 34 Jupiter BP 12 / 35 French Notch
+    colour(Shape::Hp, [(1.075677, 0.70), (1.132291, 1.30)], 6.0, 1.25, 1.1, 3.2, 0.020, 0.15, -0.03),
+    colour(Shape::Bp, [(1.0, 0.62), (0.0, 0.0)], 9.0, 1.15, 0.0, 1.35, 0.0, 0.05, 0.0),
+    colour(Shape::Notch, [(1.0, 0.90), (0.0, 0.0)], 16.0, 1.8, 0.0, 2.6, 0.0, 0.0, 0.0),
+];
+
+/// A section ratio in the bilinear-warped domain: the frequency whose
+/// tan(pi*f/sr) is `ratio` times the cutoff's, so an analogue prototype
+/// keeps its shape (and calibration) up to the top of the cutoff range.
+fn warped(fc: f32, ratio: f32, sr: f32) -> f32 {
+    sr / std::f32::consts::PI * (ratio * (std::f32::consts::PI * fc / sr).tan()).atan()
+}
+
 struct Unit {
     model: i32,
     sections: [Section; 3],
     count: usize,
     parallel: bool,
     drive: f32,
+    out_gain: f32,
+    gain_cur: f32,
     alpha: f32,
     ready: bool,
     last: (u32, u32, u32),
@@ -235,7 +334,7 @@ struct Unit {
 
 impl Unit {
     fn new() -> Unit {
-        Unit { model: -1, sections: [Section::new(); 3], count: 0, parallel: false, drive: 1.0, alpha: 1.0, ready: false, last: (0, 0, 0) }
+        Unit { model: -1, sections: [Section::new(); 3], count: 0, parallel: false, drive: 1.0, out_gain: 1.0, gain_cur: 1.0, alpha: 1.0, ready: false, last: (0, 0, 0) }
     }
     fn reset(&mut self) {
         *self = Unit::new();
@@ -256,6 +355,10 @@ impl Unit {
         self.alpha = 1.0 - (-1.0 / (0.010 * sr)).exp();
         let res = res.clamp(0.0, 1.0);
         let fc = fc.clamp(10.0, 19_000.0f32.min(0.45 * sr));
+        if model >= 18 {
+            self.prepare_colour(&COLOURS[model - 18], fc, res, saturate, sr);
+            return;
+        }
         let (shape, poles, cap, drive): (Shape, usize, f32, f32) = match model {
             0 => (Shape::Lp, 1, 0.707, 1.0),
             1 => (Shape::Lp, 2, 10.0, 1.0),
@@ -322,12 +425,51 @@ impl Unit {
         self.ready = true;
     }
 
+    /// Models 18..=35 (see COLOURS). Same per-block coefficient rule,
+    /// same smoothing and snap-on-first-prepare as the first 18; only
+    /// the prototype and its laws differ.
+    fn prepare_colour(&mut self, c: &Colour, fc: f32, res: f32, saturate: f32, sr: f32) {
+        self.drive = c.drive + saturate.clamp(0.0, 1.0).powi(2) * 6.0;
+        self.parallel = false;
+        self.count = if c.sections[1].0 > 0.0 { 2 } else { 1 };
+        let t = res.powf(c.res_exp);
+        let travel = 2.0f32.powf(c.pull * res);
+        let (_, q0) = c.sections[self.count - 1];
+        let q_res = q0 * (c.cap / q0).powf(t);
+        self.out_gain = (1.0 + c.makeup * res) / (1.0 + c.comp * (q_res - q0).max(0.0));
+        if !self.ready {
+            self.gain_cur = self.out_gain;
+        }
+        self.sections[0].svf = c.svf;
+        self.sections[0].svf_hp = c.svf && c.shape == Shape::Hp;
+        if c.svf {
+            // g straight from the warped ratio: no atan/tan round trip.
+            self.sections[0].tg = c.sections[0].0 * travel * (std::f32::consts::PI * fc / sr).tan();
+            self.sections[0].tk = 1.0 / q_res;
+            if !self.ready {
+                self.sections[0].g = self.sections[0].tg;
+                self.sections[0].k = self.sections[0].tk;
+            }
+        } else {
+            for i in 0..self.count {
+                let (ratio, q_start) = c.sections[i];
+                let q = if i + 1 == self.count { q_res } else { q_start * (1.0 + c.growth * t) };
+                let tgt = biquad(c.shape, warped(fc, ratio * travel, sr), q, sr, 1.0);
+                self.sections[i].tgt = tgt;
+                if !self.ready {
+                    self.sections[i].cur = tgt;
+                }
+            }
+        }
+        self.ready = true;
+    }
+
     fn process(&mut self, x: f32) -> f32 {
         if self.count == 0 {
             return x;
         }
         let x = if self.drive > 1.001 { fast_tanh(self.drive * x) / self.drive } else { x };
-        if self.parallel {
+        let y = if self.parallel {
             (0..self.count).map(|i| self.sections[i].process(x, self.alpha)).sum()
         } else {
             let mut y = x;
@@ -335,7 +477,12 @@ impl Unit {
                 y = self.sections[i].process(y, self.alpha);
             }
             y
-        }
+        };
+        // Compensation smooths with the coefficients, never steps per
+        // block under resonance modulation. 1.0 -> 1.0 for the first
+        // 18, so their output stays bit-identical.
+        self.gain_cur += self.alpha * (self.out_gain - self.gain_cur);
+        y * self.gain_cur
     }
 }
 
@@ -639,20 +786,22 @@ mod tests {
     #[test]
     fn stability_all_models_extremes() {
         let mut seed = 0x12345678u32;
-        for model in 0..18 {
+        for model in 0..FILTER_MODEL_COUNT {
             for fc in [10.0f32, 200.0, 5000.0, 19000.0] {
                 for res in [0.0f32, 0.5, 1.0] {
-                    let mut u = Unit::new();
-                    u.prepare(model, fc, res, 1.0, SR);
-                    let mut peak = 0.0f32;
-                    for _ in 0..8192 {
-                        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
-                        let x = (seed >> 9) as f32 / 8388608.0 - 1.0;
-                        let y = u.process(x);
-                        assert!(y.is_finite(), "model {} fc {} res {}", model, fc, res);
-                        peak = peak.max(y.abs());
+                    for sat in [0.0f32, 1.0] {
+                        let mut u = Unit::new();
+                        u.prepare(model, fc, res, sat, SR);
+                        let mut peak = 0.0f32;
+                        for _ in 0..8192 {
+                            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                            let x = (seed >> 9) as f32 / 4194304.0 - 1.0;
+                            let y = u.process(x);
+                            assert!(y.is_finite(), "model {} fc {} res {} sat {}", model, fc, res, sat);
+                            peak = peak.max(y.abs());
+                        }
+                        assert!(peak < 8.0, "model {} fc {} res {} sat {} peak {}", model, fc, res, sat, peak);
                     }
-                    assert!(peak < 8.0, "model {} fc {} res {} peak {}", model, fc, res, peak);
                 }
             }
         }
@@ -782,6 +931,220 @@ mod tests {
             db(mag(|x| d.process(x), 4000.0, 8192))
         };
         assert!(env_at(1.0) > env_at(0.0) + 20.0);
+    }
+
+
+    /// Deterministic noise fingerprint (sum, energy, sample 100) at a
+    /// moving-musical setting: resonance and saturation both engaged.
+    fn fingerprint(model: usize) -> (f32, f32, f32) {
+        let mut u = Unit::new();
+        u.prepare(model, 1000.0, 0.6, 0.25, SR);
+        let mut seed = 0x9e3779b9u32;
+        let (mut sum, mut energy, mut at100) = (0.0f32, 0.0f32, 0.0f32);
+        for i in 0..512 {
+            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+            let x = (seed >> 9) as f32 / 4194304.0 - 1.0;
+            let y = u.process(x * 0.7);
+            sum += y;
+            energy += y * y;
+            if i == 100 { at100 = y; }
+        }
+        (sum, energy, at100)
+    }
+
+    #[test]
+    fn original_18_unchanged() {
+        // Golden fingerprints captured from the pre-36 code (Dec 10,
+        // 2026), before any colour work. Tolerance is for libm
+        // sin/cos/powf differences across architectures only; any real
+        // voicing change moves these far more.
+        let want = [
+            (-2.809060, 4.455346, -0.080202), (-3.747717, 9.245593, -0.112433),
+            (-3.377635, 5.308671, -0.065639), (-3.594186, 8.360163, -0.105633),
+            (-2.528672, 4.698111, -0.095188), (-2.711786, 8.136091, -0.144313),
+            (-2.740148, 8.061532, -0.151020), (-2.406731, 4.370258, -0.108897),
+            (-4.192688, 20.250048, -0.207981), (1.141549, 64.950928, 0.362388),
+            (1.041735, 55.329929, 0.342608), (0.140726, 51.907745, 0.217942),
+            (0.113926, 31.178511, 0.197586), (-0.129570, 1.360546, 0.002960),
+            (0.160632, 0.749890, 0.049992), (-2.610235, 55.674263, 0.241620),
+            (0.057051, 0.330145, 0.001854), (0.101878, 0.297185, 0.007890),
+        ];
+        for (m, w) in want.iter().enumerate() {
+            let g = fingerprint(m);
+            for (got, want) in [(g.0, w.0), (g.1, w.1), (g.2, w.2)] {
+                assert!((got - want).abs() < want.abs() * 0.001 + 0.005, "model {}: {} vs golden {}", m, got, want);
+            }
+        }
+    }
+
+    #[test]
+    fn colour_lp_hp_magnitudes_slopes_and_minus3() {
+        assert_eq!(FILTER_MODEL_COUNT, 36);
+        let cases = [
+            (18, 12.0, true), (19, 24.0, true), (20, 12.0, true), (21, 24.0, true),
+            (22, 12.0, true), (23, 24.0, true), (24, 12.0, true), (25, 12.0, false),
+            (26, 12.0, true), (27, 24.0, true), (28, 12.0, true), (29, 12.0, false),
+            (30, 12.0, true), (31, 24.0, true), (33, 24.0, false),
+        ];
+        for (model, slope, lp) in cases {
+            // Calibrated prototypes: -3.01 dB at the knob, every cutoff.
+            for fc in [200.0f32, 1000.0, 5000.0, 12000.0] {
+                let m = db(unit_mag(model, fc, 0.0, fc));
+                assert!((m + 3.01).abs() < 0.35, "model {} fc {}: {:+.2} dB at fc", model, fc, m);
+            }
+            let (f1, f2) = if lp { (2000.0, 4000.0) } else { (125.0, 62.5) };
+            let s = (db(unit_mag(model, 500.0, 0.0, f1)) - db(unit_mag(model, 500.0, 0.0, f2))).abs();
+            assert!((s - slope).abs() < 1.5, "model {} slope {:.2} vs {}", model, s, slope);
+            // Passband is unity at resonance 0 (no hidden level offset).
+            let pass = db(unit_mag(model, 1000.0, 0.0, if lp { 60.0 } else { 16000.0 }));
+            assert!(pass.abs() < 0.35, "model {} passband {:+.2} dB", model, pass);
+            // Resonance raises the peak near cutoff, in order. The peak
+            // is searched, not assumed at fc: a calibrated bumped or
+            // gentle knee puts its pole off the knob by design.
+            let peak = |res: f32| [0.6f32, 0.75, 0.85, 0.95, 1.05, 1.2, 1.35].iter().map(|r| db(unit_mag(model, 1000.0, res, 1000.0 * r))).fold(f32::MIN, f32::max);
+            let (a, b, c) = (peak(0.0), peak(0.5), peak(1.0));
+            assert!(b > a + 0.8 && c > b + 1.5, "model {} res peaks {:.1} {:.1} {:.1}", model, a, b, c);
+        }
+        // BP pair: centre on the knob, bandwidth narrows with resonance.
+        for m in [32, 34] {
+            assert!(db(unit_mag(m, 1000.0, 0.5, 1000.0)) > db(unit_mag(m, 1000.0, 0.5, 250.0)) + 8.0, "bp {} skirt", m);
+            assert!(db(unit_mag(m, 1000.0, 1.0, 500.0)) < db(unit_mag(m, 1000.0, 0.0, 500.0)) - 6.0, "bp {} narrowing", m);
+            assert!(db(unit_mag(m, 1000.0, 1.0, 1000.0)).abs() < 1.5, "bp {} centre gain", m);
+        }
+        // French Notch: deep, on the knob, narrower as resonance rises.
+        assert!(db(unit_mag(35, 1000.0, 0.5, 1000.0)) < db(unit_mag(35, 1000.0, 0.5, 250.0)) - 20.0);
+        assert!(db(unit_mag(35, 1000.0, 1.0, 800.0)) > db(unit_mag(35, 1000.0, 0.0, 800.0)) + 1.0);
+    }
+
+    #[test]
+    fn colours_provably_different() {
+        // Linear response only (unit_mag removes drive): every new model
+        // must stand > 1 dB from every same-class model already in the
+        // menu, originals included, somewhere over resonance x frequency
+        // — or it would be menu padding (ENGINE-DELTA §4). Drive, proved
+        // separately, only widens these gaps.
+        let vector = |m: usize, ratios: &[f32]| -> Vec<f32> {
+            let mut v = Vec::new();
+            for res in [0.0f32, 0.5, 0.85, 1.0] {
+                for r in ratios {
+                    v.push(db(unit_mag(m, 1000.0, res, 1000.0 * r)));
+                }
+            }
+            v
+        };
+        let groups: &[(&[usize], &[f32])] = &[
+            (&[1, 2, 3, 18, 20, 22, 24, 26, 28, 30], &[0.5, 0.8, 1.0, 1.25, 2.0]), // LP 12
+            (&[4, 5, 6, 7, 19, 21, 23, 27, 31], &[0.5, 0.8, 1.0, 1.25, 2.0]),    // LP 24
+            (&[9, 10, 25, 29], &[0.5, 0.8, 1.0, 1.25, 2.0]),                      // HP 12
+            (&[11, 12, 33], &[0.5, 0.8, 1.0, 1.25, 2.0]),                         // HP 24
+            (&[13, 32, 34], &[0.5, 0.8, 1.0, 1.25, 2.0]),                         // BP 12
+            (&[15, 35], &[0.6, 0.8, 1.25, 1.6]),                                  // notch, off-centre
+        ];
+        for (models, ratios) in groups {
+            let vecs: Vec<Vec<f32>> = models.iter().map(|m| vector(*m, ratios)).collect();
+            for (i, a) in models.iter().enumerate() {
+                for (j, b) in models.iter().enumerate().skip(i + 1) {
+                    if *b < 18 {
+                        continue; // original-vs-original is the frozen 18's business
+                    }
+                    let d = vecs[i].iter().zip(&vecs[j]).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+                    assert!(d > 1.0, "models {} vs {}: only {:.2} dB apart", a, b, d);
+                }
+            }
+        }
+        // And no two menu neighbours from 17 on sound the same either.
+        let vecs: Vec<Vec<f32>> = (17..36).map(|m| vector(m, &[0.5, 0.8, 1.25, 2.0])).collect();
+        for i in 0..vecs.len() - 1 {
+            let d = vecs[i].iter().zip(&vecs[i + 1]).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+            assert!(d > 1.0, "neighbours {} vs {}: only {:.2} dB apart", 17 + i, 18 + i, d);
+        }
+    }
+
+    #[test]
+    fn colour_drive_and_compensation_are_real() {
+        // Loud low sine through a wide-open LP: only the drive can
+        // change the level. Clean > smooth > hot, and small signals
+        // pass every colour at the same level.
+        let rms = |model: usize, amp: f32, sat: f32| {
+            let mut u = Unit::new();
+            u.prepare(model, 5000.0, 0.0, sat, SR);
+            let mut e = 0.0f32;
+            for i in 0..10240 {
+                let y = u.process(amp * (std::f32::consts::TAU * 200.0 * i as f32 / SR).sin());
+                if i >= 2048 {
+                    e += y * y;
+                }
+            }
+            (e / 8192.0).sqrt()
+        };
+        let (subtle, jupiter, beefy, french) = (rms(28, 0.9, 0.0), rms(20, 0.9, 0.0), rms(22, 0.9, 0.0), rms(27, 0.9, 0.0));
+        assert!(subtle > jupiter + 0.03 && jupiter > beefy + 0.1, "drive ladder {} {} {}", subtle, jupiter, beefy);
+        assert!(french < subtle * 0.65, "french hot {} vs subtle {}", french, subtle);
+        assert!(rms(28, 0.9, 1.0) < subtle * 0.6, "saturation still drives Subtle");
+        for m in [18, 20, 22, 24, 26, 30] {
+            let small = rms(m, 0.01, 0.0) / rms(28, 0.01, 0.0);
+            assert!((small - 1.0).abs() < 0.05, "model {} small-signal ratio {}", m, small);
+        }
+        // Passband law: French trades bass for resonance, Beefy keeps it.
+        assert!(db(unit_mag(26, 1000.0, 1.0, 200.0)) < -4.0, "french bass drop");
+        assert!(db(unit_mag(22, 1000.0, 1.0, 200.0)) > -0.5, "beefy bass kept");
+        // Resonance law: Sauce is already most of the way there at half
+        // knob, French is still holding back.
+        let at = |m: usize, res: f32| db(unit_mag(m, 1000.0, res, 850.0));
+        assert!(at(30, 0.5) - at(30, 0.0) > at(26, 0.5) - at(26, 0.0) + 1.0, "early vs late resonance");
+    }
+
+    #[test]
+    fn colours_decay_sweep_and_reach_the_voice() {
+        let mut seed = 0x1234_5678u32;
+        let mut noise = move || {
+            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+            (seed >> 9) as f32 / 4194304.0 - 1.0
+        };
+        for model in 18..36 {
+            // No runaway: a full-resonance burst at the bottom of the
+            // cutoff range dies away in silence (none self-oscillates;
+            // that stays model 8's job).
+            let mut u = Unit::new();
+            u.prepare(model, 20.0, 1.0, 0.0, SR);
+            for _ in 0..4096 {
+                u.process(noise());
+            }
+            let mut tail = 0.0f32;
+            for i in 0..88200 {
+                let y = u.process(0.0);
+                if i >= 84104 {
+                    tail = tail.max(y.abs());
+                }
+            }
+            assert!(tail < 0.01, "model {} tail {}", model, tail);
+            // Hostile per-block sweeps across the whole cutoff range at
+            // full resonance stay finite and bounded through the
+            // coefficient smoothing.
+            let mut u = Unit::new();
+            let mut peak = 0.0f32;
+            for block in 0..64 {
+                u.prepare(model, [10.0, 19000.0, 200.0, 8000.0][block % 4], 1.0, 0.5, SR);
+                for _ in 0..128 {
+                    let y = u.process(noise() * 0.8);
+                    assert!(y.is_finite(), "model {} sweep", model);
+                    peak = peak.max(y.abs());
+                }
+            }
+            assert!(peak < 16.0, "model {} sweep peak {}", model, peak);
+        }
+        // The new indices reach a real voice, and past-the-end clamps.
+        for (ty, want) in [(18.0f32, 18usize), (35.0, 35), (99.0, 99)] {
+            let mut p = DEFAULTS;
+            p[P_L1_F1_TYPE] = ty;
+            p[P_L1_FILTER_ROUTING] = 2.0;
+            let mut d = DualFilter::new();
+            d.prepare_voice(&p, 0, SR, 60, 1.0, 0.0);
+            assert_eq!(d.model1, want);
+            for _ in 0..1024 {
+                assert!(d.process(noise() * 0.5).is_finite());
+            }
+        }
     }
 
     #[test]

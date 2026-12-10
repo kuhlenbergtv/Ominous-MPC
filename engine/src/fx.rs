@@ -1,7 +1,7 @@
-//! FX — Phase 1 subsystem (params 475..=528).
+//! FX — Phase 1 subsystem, 36-unit menu (482 surface, params 328..=381).
 //!
-//! Owns params 475..=528: the 6-slot patch FX rack (per slot: Type from
-//! the 24-unit FX_TYPES list, Mix, Param 1..4), the 4-slot Master rack
+//! Owns params 328..=381: the 6-slot patch FX rack (per slot: Type from
+//! the 36-unit FX type list, Mix, Param 1..4), the 4-slot Master rack
 //! (Type, Mix, Param 1..2 — Param 3/4 are fixed at the normalised 0.5
 //! neutral point, since the frozen surface gives master slots only two
 //! params), the two send-bus master levels (Send Verb Level, Send Delay
@@ -12,17 +12,16 @@
 //! buses (verb / delay) + the 6-slot insert rack → 4-slot Master rack →
 //! out. FX are stereo-sum processors (per-patch, not per-voice).
 //!
-//! Send-bus wiring note: the frozen `lib.rs` call passes ONE combined
-//! send buffer (per Layer it accumulates `max(send_verb, send_delay)`),
-//! so the two buses cannot be fed separately from outside this module.
-//! Inside the rack the combined send signal feeds both dedicated bus
-//! processors — a Hall reverb and a tempo-neutral dotted-eighth-style
-//! feedback delay — each scaled by its own master level param
-//! (527 / 528), and their returns are added into the patch sum BEFORE
-//! the insert rack, so inserts and the master rack process the returns
-//! too, exactly as the design's routing describes.
+//! Send-bus wiring: `lib.rs` passes the verb and delay buses separately
+//! (per-Layer Send Verb / Send Delay). Each feeds its dedicated bus
+//! processor — a Hall reverb and a tempo-neutral feedback delay — scaled
+//! by its own master level param (380 / 381), and the returns are added
+//! into the patch sum BEFORE the insert rack, so inserts and the master
+//! rack process the returns too, exactly as the design's routing describes.
 //!
-//! The 24 units (index = FX_TYPES order in the frozen surface):
+//! The 36 units (index = FX type order in the 482 surface; 0..23 are
+//! the original menu, unchanged in order, 24..35 the ENGINE-DELTA §6.1
+//! first wave — all 0-parameter menu growth on the existing slots):
 //!   0 Chorus        P1 rate,        P2 depth,     P3 feedback,  P4 stereo phase
 //!   1 Flanger       P1 rate,        P2 depth,     P3 feedback,  P4 base delay
 //!   2 Phaser        P1 rate,        P2 sweep ctr, P3 feedback,  P4 sweep width
@@ -47,6 +46,30 @@
 //!  21 Gate          P1 threshold,   P2 attack,    P3 release,   P4 floor (range)
 //!  22 Limiter       P1 ceiling,     P2 release,   P3 soft knee, P4 input gain
 //!  23 Widener       P1 width,       P2 mono-bass, P3 mid trim,  P4 Haas delay
+//!  24 Dual Freq Shift P1 shift 1 Hz, P2 shift 2 Hz, P3 feedback, P4 parallel->serial
+//!  25 Shimmer Verb  P1 decay,       P2 octave amt, P3 damping,  P4 size
+//!  26 Backward Verb P1 decay,       P2 segment,   P3 damping,  P4 size
+//!  27 Pump          P1 rate,        P2 depth,     P3 curve,    P4 smoothing
+//!  28 Tape Delay    P1 time,        P2 feedback,  P3 wear,     P4 R time ratio
+//!  29 Granular Cloud P1 grain size, P2 density,   P3 pitch scatter, P4 feedback
+//!  30 Vocoder       P1 carrier Hz,  P2 response,  P3 formant,  P4 sibilance
+//!  31 Auto Pan      P1 rate,        P2 depth,     P3 shape,    P4 centre
+//!  32 Saturator     P1 drive,       P2 character, P3 tone,     P4 output level
+//!  33 Comb          P1 freq Hz,     P2 resonance, P3 damping,  P4 R detune
+//!  34 Ensemble      P1 rate,        P2 depth,     P3 spread,   P4 tone
+//!  35 Dimension     P1 rate,        P2 depth,     P3 cross-mix, P4 tone
+//!
+//! First-wave honesty notes. Dual Freq Shift is the §6.1 stereo form —
+//! two independently-shifted Hilbert stages on the patch sum, NOT the
+//! polyphonic per-voice shifter (named out of the 482 package). Pump is
+//! free-running cyclic ducking (no host tempo reaches a unit, same as
+//! the tempo-neutral delays). Vocoder carries its own internal saw/sub
+//! carrier at P1 — no MIDI note reaches a unit either, so it does not
+//! claim note tracking. Shimmer Verb is a real octave-up pitch shifter
+//! (dual crossfaded taps) in the reverb's feedback path, distinct from
+//! unit 7's soft-clip lift. Every new unit puts its primary controls on
+//! P1/P2 and keeps P3/P4 musically neutral at 0.5, so the 2-param
+//! Master slots run all 36 properly, not as crippled versions.
 //!
 //! CPU discipline (PHASE0.md §3, same rule as the filters): every
 //! coefficient — biquad, one-pole alpha, allpass g, LFO increment — is
@@ -60,7 +83,7 @@
 use crate::params_gen::*;
 use crate::params_gen::NP;
 
-pub const FX_UNIT_COUNT: usize = 24;
+pub const FX_UNIT_COUNT: usize = 36;
 pub const RACK_SLOTS: usize = 6;
 pub const MASTER_SLOTS: usize = 4;
 pub const SEND_BUSES: usize = 2; // 0 = verb, 1 = delay
@@ -90,6 +113,19 @@ pub const FX_LOFI: usize = 20;
 pub const FX_GATE: usize = 21;
 pub const FX_LIMITER: usize = 22;
 pub const FX_WIDENER: usize = 23;
+// ENGINE-DELTA §6.1 first wave (482 surface, 0 new parameters).
+pub const FX_DUAL_FREQ_SHIFT: usize = 24;
+pub const FX_SHIMMER_VERB: usize = 25;
+pub const FX_BACKWARD_VERB: usize = 26;
+pub const FX_PUMP: usize = 27;
+pub const FX_TAPE_DELAY: usize = 28;
+pub const FX_GRANULAR_CLOUD: usize = 29;
+pub const FX_VOCODER: usize = 30;
+pub const FX_AUTO_PAN: usize = 31;
+pub const FX_SATURATOR: usize = 32;
+pub const FX_COMB: usize = 33;
+pub const FX_ENSEMBLE: usize = 34;
+pub const FX_DIMENSION: usize = 35;
 
 #[inline]
 fn clamp(x: f32, lo: f32, hi: f32) -> f32 {
@@ -217,12 +253,15 @@ impl Line {
 
 // ---------------------------------------------------------------- FX unit
 
-/// One FX unit instance. The 24 unit algorithms share this shell; each
+/// One FX unit instance. The 36 unit algorithms share this shell; each
 /// unit interprets Param 1..4 in its own way (names are skin-side).
+/// Lines/biquads are only allocated/sized by the units that need them
+/// (8 lines: backward segments + a 4-line FDN; 16 biquads: the vocoder's
+/// analysis + synthesis banks).
 pub struct FxUnit {
     pub unit_type: usize,
-    lines: [Line; 4],
-    bq: [Biquad; 8],
+    lines: [Line; 8],
+    bq: [Biquad; 16],
     /// one-pole lowpass states (damping loops, tone, followers' smoothing)
     op: [f32; 8],
     /// first-order allpass states: phaser (0..12 per ch) + Hilbert (24..)
@@ -232,6 +271,15 @@ pub struct FxUnit {
     phase2: f32,
     qcos: f32,
     qsin: f32,
+    /// second quadrature oscillator (Dual Freq Shift stage 2)
+    qcos2: f32,
+    qsin2: f32,
+    /// vocoder band envelopes (0..8) and other per-unit follower state
+    aux: [f32; 16],
+    /// granular cloud grains: [age, len (0 = idle), delay, rate, gain L, gain R]
+    grains: [[f32; 6]; 16],
+    /// samples until the next grain spawn
+    spawn: f32,
     env: f32,
     gain: f32,
     hold_l: f32,
@@ -249,8 +297,8 @@ impl FxUnit {
     pub fn new() -> FxUnit {
         FxUnit {
             unit_type: 0,
-            lines: [Line::default(), Line::default(), Line::default(), Line::default()],
-            bq: [Biquad::default(); 8],
+            lines: Default::default(),
+            bq: [Biquad::default(); 16],
             op: [0.0; 8],
             apx: [0.0; 48],
             apy: [0.0; 48],
@@ -258,6 +306,11 @@ impl FxUnit {
             phase2: 0.0,
             qcos: 1.0,
             qsin: 0.0,
+            qcos2: 1.0,
+            qsin2: 0.0,
+            aux: [0.0; 16],
+            grains: [[0.0; 6]; 16],
+            spawn: 0.0,
             env: 0.0,
             gain: 1.0,
             hold_l: 0.0,
@@ -282,6 +335,11 @@ impl FxUnit {
         self.phase2 = 0.0;
         self.qcos = 1.0;
         self.qsin = 0.0;
+        self.qcos2 = 1.0;
+        self.qsin2 = 0.0;
+        self.aux = [0.0; 16];
+        self.grains = [[0.0; 6]; 16];
+        self.spawn = 0.0;
         self.env = 0.0;
         self.gain = 1.0;
         self.hold_l = 0.0;
@@ -314,6 +372,115 @@ impl FxUnit {
         let y = -g * x + self.apx[idx] + g * self.apy[idx];
         self.apx[idx] = x;
         self.apy[idx] = y;
+        y
+    }
+
+    /// Hilbert pair via two 4-stage allpass chains (fixed coefficients,
+    /// classic phase-difference network). Shared by Freq Shift and Dual
+    /// Freq Shift; `base`..`base+8` are this chain's allpass states.
+    #[inline]
+    fn hilbert(&mut self, base: usize, x: f32) -> (f32, f32) {
+        const CA: [f32; 4] = [0.6923878, 0.9360654, 0.9882295, 0.9987488];
+        const CB: [f32; 4] = [0.4021921, 0.8561711, 0.9722910, 0.9952885];
+        let mut va = x;
+        let mut vb = x;
+        for s in 0..4 {
+            va = self.ap_stage(base + s, CA[s], va);
+            vb = self.ap_stage(base + 4 + s, CB[s], vb);
+        }
+        (va, vb)
+    }
+
+    /// 4-line feedback delay network, Hadamard feedback — the one reverb
+    /// core behind Hall / Plate / Shimmer / Shimmer Verb / Backward Verb.
+    /// `lift` is unit 7's in-loop soft-clip octave-lift amount (0 for the
+    /// others). The loop is soft-clipped and `fb` is clamped by callers,
+    /// so the network is bounded for any bounded input. Returns the four
+    /// line outputs; output mixing stays with the unit.
+    #[inline]
+    #[allow(clippy::too_many_arguments)]
+    fn fdn4(&mut self, line0: usize, op0: usize, base: [f32; 4], sc: f32,
+            inp: f32, fb: f32, damp: f32, lift: f32) -> [f32; 4] {
+        let o = [
+            self.lines[line0].read(base[0] * sc),
+            self.lines[line0 + 1].read(base[1] * sc),
+            self.lines[line0 + 2].read(base[2] * sc),
+            self.lines[line0 + 3].read(base[3] * sc),
+        ];
+        for i in 0..4 {
+            self.op[op0 + i] += (o[i] - self.op[op0 + i]) * damp;
+        }
+        let (f0, f1, f2, f3) = (self.op[op0], self.op[op0 + 1], self.op[op0 + 2], self.op[op0 + 3]);
+        let mut h = [
+            (f0 + f1 + f2 + f3) * 0.5,
+            (f0 - f1 + f2 - f3) * 0.5,
+            (f0 + f1 - f2 - f3) * 0.5,
+            (f0 - f1 - f2 + f3) * 0.5,
+        ];
+        if lift != 0.0 {
+            let f = [f0, f1, f2, f3];
+            for i in 0..4 {
+                h[i] += lift * soft(f[i] * 2.0) * 0.25;
+            }
+        }
+        for i in 0..4 {
+            self.lines[line0 + i].write(inp + soft(h[i]) * fb);
+        }
+        o
+    }
+
+    /// Reversed-segment core behind Backward and Backward Verb: lines
+    /// 0/1 capture L/R, lines 2/3 hold the segment being played reversed
+    /// (swapped by copy once per segment, no allocation). `repeats` feeds
+    /// the damped play output back into capture; `edge_amt` fades seams.
+    #[inline]
+    fn reversed_segment(&mut self, xl: f32, xr: f32, seg: usize,
+                        repeats: f32, damp: f32, edge_amt: f32) -> (f32, f32) {
+        let seg = seg.max(16).min(self.lines[0].buf.len().max(16));
+        if self.seg_pos >= seg {
+            let (cap, play) = self.lines.split_at_mut(2);
+            for ch in 0..2 {
+                play[ch].buf[..seg].copy_from_slice(&cap[ch].buf[..seg]);
+                for v in cap[ch].buf[..seg].iter_mut() { *v = 0.0; }
+            }
+            self.seg_pos = 0;
+            self.seg_play = true;
+        }
+        let pos = self.seg_pos;
+        let rev_idx = seg - 1 - pos.min(seg - 1);
+        let pl = if self.seg_play { self.lines[2].buf.get(rev_idx).copied().unwrap_or(0.0) } else { 0.0 };
+        let pr = if self.seg_play { self.lines[3].buf.get(rev_idx).copied().unwrap_or(0.0) } else { 0.0 };
+        self.op[0] += (pl - self.op[0]) * damp;
+        self.op[1] += (pr - self.op[1]) * damp;
+        if pos < self.lines[0].buf.len() {
+            self.lines[0].buf[pos] = xl + self.op[0] * repeats;
+            self.lines[1].buf[pos] = xr + self.op[1] * repeats;
+        }
+        let edge = (seg as f32 * 0.1 * edge_amt) as usize;
+        let fade = if edge > 0 && (pos < edge || pos >= seg - edge) {
+            let d = pos.min(seg - 1 - pos) as f32 / edge as f32;
+            0.3 + 0.7 * d
+        } else { 1.0 };
+        self.seg_pos += 1;
+        (pl * fade, pr * fade)
+    }
+
+    /// Octave-up pitch shift of line 4 by dual crossfaded taps: each tap's
+    /// delay falls one sample per sample (source advances at 2x), the two
+    /// taps sit half a window apart, and normalised parabola-squared
+    /// windows keep the crossfade at constant gain. `self.phase` is the
+    /// window position 0..1, advanced by the per-block `du` = 1/window.
+    #[inline]
+    fn octave_up(&mut self, window: f32, du: f32) -> f32 {
+        let u = self.phase;
+        let u2 = if u < 0.5 { u + 0.5 } else { u - 0.5 };
+        let w = |t: f32| { let q = 4.0 * t * (1.0 - t); q * q };
+        let (w1, w2) = (w(u), w(u2));
+        let y = (self.lines[4].read(32.0 + (1.0 - u) * window) * w1
+            + self.lines[4].read(32.0 + (1.0 - u2) * window) * w2)
+            / (w1 + w2).max(1e-6);
+        self.phase += du;
+        if self.phase >= 1.0 { self.phase -= 1.0; }
         y
     }
 
@@ -366,6 +533,13 @@ impl FxUnit {
         let mut inc2 = 0.0f32;
         let mut gr_t = 1.0f32; // per-block gain target (compressor) / quantiser steps (lo-fi)
         let mut mk_t = 1.0f32; // per-block makeup gain (compressor)
+        let mut k5 = 0.0f32; // first-wave units need a few more coefficients
+        let mut k6 = 0.0f32;
+        let mut k7 = 0.0f32;
+        let mut k8 = 0.0f32;
+        // quadrature-oscillator rotations [cos1, sin1, cos2, sin2],
+        // computed once per block (never per sample)
+        let mut rot = [1.0f32, 0.0, 1.0, 0.0];
         match t {
             FX_CHORUS => {
                 self.lines[0].ensure(8192); self.lines[1].ensure(8192);
@@ -409,7 +583,7 @@ impl FxUnit {
                 k4 = 1.0 - (-2.0 * std::f32::consts::PI * fc / sr).exp();
             }
             FX_REVERB_HALL | FX_REVERB_PLATE | FX_SHIMMER => {
-                for l in self.lines.iter_mut() { l.ensure(16384); }
+                for l in self.lines[..4].iter_mut() { l.ensure(16384); }
                 k3 = match t {
                     FX_REVERB_HALL => 0.35 + a * 0.57,  // fb -> ~0.92 max
                     FX_REVERB_PLATE => 0.30 + a * 0.58,
@@ -508,6 +682,7 @@ impl FxUnit {
                 let fc = 6000.0;
                 k3 = 1.0 - (-2.0 * std::f32::consts::PI * fc / sr).exp(); // fb damping
                 k4 = d; // width
+                rot = [inc.cos(), inc.sin(), 1.0, 0.0];
             }
             FX_RESONATOR => {
                 let f = 40.0 * (50.0f32).powf(a); // 40 Hz .. 2 kHz
@@ -538,7 +713,7 @@ impl FxUnit {
             FX_BACKWARD => {
                 let seg = ((0.05 + a * a * 0.95) * sr) as usize; // 50 ms..1 s
                 let seg = seg.max(16);
-                for l in self.lines.iter_mut() { l.ensure(seg); }
+                for l in self.lines[..4].iter_mut() { l.ensure(seg); }
                 k1 = seg as f32;
                 k2 = b * 0.5; // repeats (feedback into capture)
                 let fc = 800.0 + (1.0 - d) * 9200.0;
@@ -577,6 +752,148 @@ impl FxUnit {
                 let cap = (sr * 0.025) as usize + 16;
                 self.lines[0].ensure(cap);
                 k4 = d * 0.020 * sr; // Haas delay on side, 0..20 ms
+            }
+            FX_DUAL_FREQ_SHIFT => {
+                // Two INDEPENDENT Hilbert shift stages on the stereo sum
+                // (the 482 form; polyphonic per-voice is out, §6.1).
+                self.lines[0].ensure(4096); self.lines[1].ensure(4096);
+                inc = 2.0 * std::f32::consts::PI * ((a * 2.0 - 1.0) * 2000.0) / sr;
+                inc2 = 2.0 * std::f32::consts::PI * ((b * 2.0 - 1.0) * 2000.0) / sr;
+                rot = [inc.cos(), inc.sin(), inc2.cos(), inc2.sin()];
+                k1 = c * 0.55; // damped feedback around the pair
+                k2 = d; // 0 = stages in parallel, 1 = serial (shifts add)
+                k3 = 1.0 - (-2.0 * std::f32::consts::PI * 6000.0 / sr).exp();
+                k4 = 310.0 * sr / 44100.0; // feedback delay samples
+            }
+            FX_SHIMMER_VERB => {
+                let cap = (sr * 0.45) as usize + 64;
+                for l in self.lines[..4].iter_mut() { l.ensure(cap); }
+                k5 = 0.041 * sr; // pitch-shift window samples (~41 ms)
+                self.lines[4].ensure(k5 as usize + 256);
+                k6 = 1.0 / k5; // window advance per sample
+                k1 = 0.5 + d * 1.3; // size scale
+                k2 = b * 0.30; // octave injection into the loop (< 1: bounded)
+                k3 = 0.35 + a * 0.55; // FDN feedback <= 0.90
+                let fc = 800.0 + (1.0 - c) * 9200.0;
+                k4 = 1.0 - (-2.0 * std::f32::consts::PI * fc / sr).exp(); // damping
+                // gentle low-cut on the octave feed so the lift stays airy
+                k7 = 1.0 - (-2.0 * std::f32::consts::PI * 300.0 / sr).exp();
+            }
+            FX_BACKWARD_VERB => {
+                let seg = (((0.06 + b * b * 0.74) * sr) as usize).max(16);
+                for l in self.lines[..4].iter_mut() { l.ensure(seg); }
+                let cap = (sr * 0.45) as usize + 64;
+                for l in self.lines[4..8].iter_mut() { l.ensure(cap); }
+                k1 = seg as f32;
+                k2 = 0.5 + d * 1.3; // verb size scale
+                k3 = 0.35 + a * 0.57; // FDN feedback <= 0.92
+                let fc = 800.0 + (1.0 - c) * 9200.0;
+                k4 = 1.0 - (-2.0 * std::f32::consts::PI * fc / sr).exp(); // damping
+            }
+            FX_PUMP => {
+                // Free-running cyclic ducking: the gain drops at each cycle
+                // head and recovers on P3's curve (no host tempo in a unit).
+                inc = (0.25 * (32.0f32).powf(a)) / sr; // 0.25..8 Hz, cycles/sample
+                k1 = b * 0.95; // duck depth
+                k2 = 2.0 + c * c * 40.0; // recovery curve (higher = faster swell-back)
+                let tau = 0.001 + d * d * 0.08; // smoothing 1..81 ms
+                k3 = 1.0 - (-1.0 / (tau * sr)).exp();
+            }
+            FX_TAPE_DELAY => {
+                let time_s = 0.02 * (75.0f32).powf(a); // 20 ms .. 1.5 s
+                let cap = (sr * 2.4) as usize + 64;
+                self.lines[0].ensure(cap); self.lines[1].ensure(cap);
+                k1 = time_s * sr;
+                k2 = time_s * sr * (0.5 + d); // R ratio .5..1.5, 1.0 at neutral
+                k3 = b * 0.88; // feedback (loop is soft-clipped: bounded)
+                let fc = 900.0 + (1.0 - c) * 7100.0; // wear darkens each repeat
+                k4 = 1.0 - (-2.0 * std::f32::consts::PI * fc / sr).exp();
+                k5 = c * 0.0015 * sr; // wow depth samples (<= 1.5 ms)
+                k6 = 1.0 - (-2.0 * std::f32::consts::PI * 120.0 / sr).exp(); // loop low-cut
+                k7 = 1.0 + c * 2.0; // tape saturation drive in the loop
+                k8 = c * c * 0.006; // hiss
+                inc = 2.0 * std::f32::consts::PI * 0.6 / sr; // wow
+                inc2 = 2.0 * std::f32::consts::PI * 6.3 / sr; // flutter
+            }
+            FX_GRANULAR_CLOUD => {
+                let cap = (sr * 2.5) as usize + 64;
+                self.lines[0].ensure(cap); self.lines[1].ensure(cap);
+                k1 = (0.03 + a * a * 0.32) * sr; // grain length 30..350 ms
+                k2 = 2.0 + b * 14.0; // target overlap 2..16 grains
+                k3 = c; // pitch scatter (0 = all unison)
+                k4 = d * 0.45; // cloud feedback (soft-clipped: bounded)
+                k5 = k1 / k2; // spawn interval samples
+                k6 = 0.7 * sr; // random read-back span behind the write head
+                k8 = 2.2 / k2.sqrt(); // overlap gain compensation
+            }
+            FX_VOCODER => {
+                // 8 analysis bands on the input, 8 synthesis bands on an
+                // internal saw/sub carrier (P1; no MIDI reaches a unit, so
+                // no note tracking is claimed). P3 shifts only the
+                // synthesis bank — a real formant shift.
+                let q = 1.2 + b * 2.5;
+                let formant = (2.0f32).powf(c * 2.0 - 1.0); // 0.5..2, 1.0 neutral
+                for i in 0..8 {
+                    let f = 120.0 * (64.0f32).powf(i as f32 / 7.0); // 120 Hz..7.7 kHz
+                    self.bq[i].set(BqKind::BandPass, f, q, 0.0, sr);
+                    self.bq[8 + i].set(BqKind::BandPass, f * formant, q, 0.0, sr);
+                }
+                inc = (40.0 * (10.0f32).powf(a)) / sr; // carrier 40..400 Hz
+                let atk = 0.002 + (1.0 - b) * 0.03;
+                let rel = 0.03 + (1.0 - b) * 0.25;
+                k1 = 1.0 - (-1.0 / (atk * sr)).exp(); // band envelope attack
+                k2 = 1.0 - (-1.0 / (rel * sr)).exp(); // band envelope release
+                k3 = d; // sibilance (noise keyed by the top band)
+            }
+            FX_AUTO_PAN => {
+                inc = 2.0 * std::f32::consts::PI * (0.05 + a * a * 11.95) / sr;
+                k1 = b; // depth
+                k2 = c * c; // shape: sine -> squared-off
+                k3 = (d * 2.0 - 1.0) * 0.8; // centre, 0 at neutral
+            }
+            FX_SATURATOR => {
+                k1 = 1.0 + a * a * 11.0; // drive 1..12 (gentler than Distortion)
+                k2 = b; // character: even-harmonic bias + pre-emphasis
+                let tone = 800.0 * (15.0f32).powf(c);
+                k3 = 1.0 - (-2.0 * std::f32::consts::PI * tone / sr).exp(); // tone LP
+                k4 = 0.25 + d * 1.5; // output, 1.0 at neutral
+                k5 = b * 0.6; // asymmetry bias
+                k6 = 1.6 / (1.0 + k1 * 0.18); // drive compensation
+                k7 = 1.0 - (-2.0 * std::f32::consts::PI * 400.0 / sr).exp(); // pre-emphasis split
+                k8 = soft(k5); // bias offset, subtracted so silence stays silent
+                gr_t = 1.0 - (-2.0 * std::f32::consts::PI * 15.0 / sr).exp(); // DC blocker
+            }
+            FX_COMB => {
+                let f = 60.0 * (80.0f32).powf(a); // 60 Hz .. 4.8 kHz
+                let cap = (sr / 40.0) as usize + 64;
+                self.lines[0].ensure(cap); self.lines[1].ensure(cap);
+                k1 = (sr / f).max(4.0);
+                k2 = (sr / (f * (1.004 + (d - 0.5) * 0.04))).max(4.0); // R detune
+                k3 = b * 0.94; // resonance feedback (soft-clipped loop)
+                let fc = 600.0 + (1.0 - c) * 9400.0;
+                k4 = 1.0 - (-2.0 * std::f32::consts::PI * fc / sr).exp(); // damping
+            }
+            FX_ENSEMBLE => {
+                let cap = (sr * 0.09) as usize + 64;
+                self.lines[0].ensure(cap); self.lines[1].ensure(cap);
+                inc = 2.0 * std::f32::consts::PI * (0.1 + a * a * 3.9) / sr;
+                inc2 = inc * 1.37; // second, incommensurate LFO
+                k1 = 0.012 * sr; // first tap ~12 ms
+                k2 = b * 0.007 * sr; // modulation depth <= 7 ms
+                k3 = (0.002 + c * 0.014) * sr; // tap spacing 2..16 ms
+                let fc = 1000.0 + d * 9000.0;
+                k4 = 1.0 - (-2.0 * std::f32::consts::PI * fc / sr).exp(); // tone
+            }
+            FX_DIMENSION => {
+                let cap = (sr * 0.04) as usize + 64;
+                self.lines[0].ensure(cap); self.lines[1].ensure(cap);
+                inc = 2.0 * std::f32::consts::PI * (0.05 + a * 1.2) / sr; // slow
+                k1 = 0.007 * sr; // ~7 ms lines
+                k2 = b * 0.004 * sr; // depth <= 4 ms
+                k3 = c; // inverted cross-mix amount
+                let fc = 1200.0 + d * 8800.0;
+                k4 = 1.0 - (-2.0 * std::f32::consts::PI * fc / sr).exp(); // tone
+                k5 = 1.0 - (-2.0 * std::f32::consts::PI * 180.0 / sr).exp(); // bass stays mono
             }
             _ => {}
         }
@@ -649,44 +966,17 @@ impl FxUnit {
                     wl = fl; wr = fr;
                 }
                 FX_REVERB_HALL | FX_REVERB_PLATE | FX_SHIMMER => {
-                    // 4-line feedback delay network, Hadamard feedback.
                     let base: [f32; 4] = if t == FX_REVERB_PLATE {
                         [997.0, 1327.0, 1559.0, 1999.0]
                     } else {
                         [1557.0, 2053.0, 2443.0, 3121.0]
                     };
-                    let sc = k1 * sr / 44100.0;
-                    let o0 = self.lines[0].read(base[0] * sc);
-                    let o1 = self.lines[1].read(base[1] * sc);
-                    let o2 = self.lines[2].read(base[2] * sc);
-                    let o3 = self.lines[3].read(base[3] * sc);
-                    // damping one-poles in the loop
-                    self.op[0] += (o0 - self.op[0]) * k4;
-                    self.op[1] += (o1 - self.op[1]) * k4;
-                    self.op[2] += (o2 - self.op[2]) * k4;
-                    self.op[3] += (o3 - self.op[3]) * k4;
-                    let (f0, f1, f2, f3) = (self.op[0], self.op[1], self.op[2], self.op[3]);
-                    let mut h0 = (f0 + f1 + f2 + f3) * 0.5;
-                    let mut h1 = (f0 - f1 + f2 - f3) * 0.5;
-                    let mut h2 = (f0 + f1 - f2 - f3) * 0.5;
-                    let mut h3 = (f0 - f1 - f2 + f3) * 0.5;
-                    if t == FX_SHIMMER {
-                        // octave lift: rectify-derived harmonic folded
-                        // back into the loop, amount = P4
-                        let lift = k2 * 0.35;
-                        h0 += lift * soft(f0 * 2.0) * 0.25;
-                        h1 += lift * soft(f1 * 2.0) * 0.25;
-                        h2 += lift * soft(f2 * 2.0) * 0.25;
-                        h3 += lift * soft(f3 * 2.0) * 0.25;
-                    }
-                    let inp = (xl + xr) * 0.25;
-                    self.lines[0].write(inp + soft(h0) * k3);
-                    self.lines[1].write(inp + soft(h1) * k3);
-                    self.lines[2].write(inp + soft(h2) * k3);
-                    self.lines[3].write(inp + soft(h3) * k3);
+                    let lift = if t == FX_SHIMMER { k2 * 0.35 } else { 0.0 };
+                    let o = self.fdn4(0, 0, base, k1 * sr / 44100.0,
+                                      (xl + xr) * 0.25, k3, k4, lift);
                     let ow = if t == FX_SHIMMER { 0.5 + k2 * 0.5 } else { k2 };
-                    wl = (o0 + o2) * 0.5 + (o1 - o3) * 0.25 * ow;
-                    wr = (o1 + o3) * 0.5 + (o2 - o0) * 0.25 * ow;
+                    wl = (o[0] + o[2]) * 0.5 + (o[1] - o[3]) * 0.25 * ow;
+                    wr = (o[1] + o[3]) * 0.5 + (o[2] - o[0]) * 0.25 * ow;
                 }
                 FX_COMPRESSOR => {
                     // Gain target was computed once per block (see the
@@ -812,29 +1102,17 @@ impl FxUnit {
                     if self.phase2 > std::f32::consts::TAU { self.phase2 -= std::f32::consts::TAU; }
                 }
                 FX_FREQ_SHIFT => {
-                    // Hilbert pair via two 4-stage allpass chains (fixed
-                    // coefficients, classic phase-difference network).
-                    const CA: [f32; 4] = [0.6923878, 0.9360654, 0.9882295, 0.9987488];
-                    const CB: [f32; 4] = [0.4021921, 0.8561711, 0.9722910, 0.9952885];
-                    let shift1 = |u: &mut FxUnit, base: usize, x: f32| -> (f32, f32) {
-                        let mut va = x;
-                        let mut vb = x;
-                        for s in 0..4 {
-                            va = u.ap_stage(base + s, CA[s], va);
-                            vb = u.ap_stage(base + 4 + s, CB[s], vb);
-                        }
-                        (va, vb)
-                    };
-                    let (al, bl) = shift1(self, 16, xl);
-                    let (ar, br) = shift1(self, 24, xr);
+                    let (al, bl) = self.hilbert(16, xl);
+                    let (ar, br) = self.hilbert(24, xr);
                     // quadrature oscillator (rotation, renormalised per block end)
                     let (co, si) = (self.qcos, self.qsin);
                     let mut yl = al * co - bl * si;
                     let mut yr = ar * co - br * si;
                     if k2 > 0.01 {
-                        // second stage: shift the first stage's output again
-                        let (a2, b2) = shift1(self, 32, yl);
-                        let (a3, b3) = shift1(self, 40, yr);
+                        // second pass at the SAME shift (Dual Freq Shift,
+                        // unit 24, is the independent two-stage version)
+                        let (a2, b2) = self.hilbert(32, yl);
+                        let (a3, b3) = self.hilbert(40, yr);
                         let y2l = a2 * co - b2 * si;
                         let y2r = a3 * co - b3 * si;
                         yl = yl + (y2l - yl) * k2;
@@ -849,10 +1127,8 @@ impl FxUnit {
                     self.lines[1].write(yr + soft(self.op[1]) * k1);
                     wl = yl + fl * k1 * 0.5;
                     wr = yr + fr * k1 * 0.5;
-                    let (ci, si_i) = (inc.cos(), inc.sin());
-                    let nc = co * ci - si * si_i;
-                    let ns = si * ci + co * si_i;
-                    self.qcos = nc; self.qsin = ns;
+                    self.qcos = co * rot[0] - si * rot[1];
+                    self.qsin = si * rot[0] + co * rot[1];
                     let _ = k4;
                 }
                 FX_RESONATOR => {
@@ -880,43 +1156,9 @@ impl FxUnit {
                     if self.phase > std::f32::consts::TAU { self.phase -= std::f32::consts::TAU; }
                 }
                 FX_BACKWARD => {
-                    // Ping-pong segment buffers: lines 0/1 capture L/R,
-                    // lines 2/3 hold the segment being played reversed.
-                    let seg = k1 as usize;
-                    let cap = &mut self.lines[0];
-                    let _ = cap;
-                    if self.seg_pos >= seg {
-                        // swap capture <-> play by copying (once per
-                        // segment, block-spread cost is bounded by seg)
-                        for ch in 0..2 {
-                            let (src, dst) = if ch == 0 { (0usize, 2usize) } else { (1, 3) };
-                            let data: Vec<f32> = self.lines[src].buf[..seg].to_vec();
-                            self.lines[dst].buf[..seg].copy_from_slice(&data);
-                            for v in self.lines[src].buf[..seg].iter_mut() { *v = 0.0; }
-                        }
-                        self.seg_pos = 0;
-                        self.seg_play = true;
-                    }
-                    let pos = self.seg_pos;
-                    // capture (with repeat feedback from play output)
-                    let rev_idx = seg - 1 - pos.min(seg - 1);
-                    let pl = if self.seg_play { self.lines[2].buf.get(rev_idx).copied().unwrap_or(0.0) } else { 0.0 };
-                    let pr = if self.seg_play { self.lines[3].buf.get(rev_idx).copied().unwrap_or(0.0) } else { 0.0 };
-                    self.op[0] += (pl - self.op[0]) * k3;
-                    self.op[1] += (pr - self.op[1]) * k3;
-                    if pos < self.lines[0].buf.len() {
-                        self.lines[0].buf[pos] = xl + self.op[0] * k2;
-                        self.lines[1].buf[pos] = xr + self.op[1] * k2;
-                    }
-                    // edge fade to hide segment seams
-                    let edge = (seg as f32 * 0.1 * k4) as usize;
-                    let fade = if edge > 0 && (pos < edge || pos >= seg - edge) {
-                        let d = pos.min(seg - 1 - pos) as f32 / edge as f32;
-                        0.3 + 0.7 * d
-                    } else { 1.0 };
-                    wl = pl * fade;
-                    wr = pr * fade;
-                    self.seg_pos += 1;
+                    let (pl, pr) = self.reversed_segment(xl, xr, k1 as usize, k2, k3, k4);
+                    wl = pl;
+                    wr = pr;
                 }
                 FX_LOFI => {
                     if self.hold_n == 0 {
@@ -992,16 +1234,258 @@ impl FxUnit {
                     wl = mid + s;
                     wr = mid - s;
                 }
+                FX_DUAL_FREQ_SHIFT => {
+                    // Damped feedback around the pair, then two Hilbert
+                    // stages with independent shifts and oscillators.
+                    // P4 crossfades parallel (both stages on the input,
+                    // summed) to serial (stage 2 on stage 1, shifts add).
+                    let fl = self.lines[0].read(k4);
+                    let fr = self.lines[1].read(k4);
+                    self.op[0] += (fl - self.op[0]) * k3;
+                    self.op[1] += (fr - self.op[1]) * k3;
+                    let il = xl + soft(self.op[0]) * k1;
+                    let ir = xr + soft(self.op[1]) * k1;
+                    let (co, si, co2, si2) = (self.qcos, self.qsin, self.qcos2, self.qsin2);
+                    let (al, bl) = self.hilbert(16, il);
+                    let (ar, br) = self.hilbert(24, ir);
+                    let s1l = al * co - bl * si;
+                    let s1r = ar * co - br * si;
+                    let (a2, b2) = self.hilbert(32, il * (1.0 - k2) + s1l * k2);
+                    let (a3, b3) = self.hilbert(40, ir * (1.0 - k2) + s1r * k2);
+                    let s2l = a2 * co2 - b2 * si2;
+                    let s2r = a3 * co2 - b3 * si2;
+                    wl = (s1l + s2l) * 0.5 * (1.0 - k2) + s2l * k2;
+                    wr = (s1r + s2r) * 0.5 * (1.0 - k2) + s2r * k2;
+                    self.lines[0].write(wl);
+                    self.lines[1].write(wr);
+                    self.qcos = co * rot[0] - si * rot[1];
+                    self.qsin = si * rot[0] + co * rot[1];
+                    self.qcos2 = co2 * rot[2] - si2 * rot[3];
+                    self.qsin2 = si2 * rot[2] + co2 * rot[3];
+                }
+                FX_SHIMMER_VERB => {
+                    // The verb's own output, octave-up pitch shifted and
+                    // low-cut, injected back into the FDN input: each lap
+                    // climbs another octave, at P2's amount.
+                    let lifted = self.octave_up(k5, k6);
+                    self.op[4] += (lifted - self.op[4]) * k7;
+                    let o = self.fdn4(0, 0, [1557.0, 2053.0, 2443.0, 3121.0],
+                                      k1 * sr / 44100.0,
+                                      (xl + xr) * 0.25 + (lifted - self.op[4]) * k2,
+                                      k3, k4, 0.0);
+                    wl = (o[0] + o[2]) * 0.5 + (o[1] - o[3]) * 0.18;
+                    wr = (o[1] + o[3]) * 0.5 + (o[2] - o[0]) * 0.18;
+                    self.lines[4].write((wl + wr) * 0.5);
+                }
+                FX_BACKWARD_VERB => {
+                    // Reversed segments are the reverb's input, with a
+                    // little of the reversed signal itself at the output
+                    // so the swell's attack stays audible.
+                    let (pl, pr) = self.reversed_segment(xl, xr, k1 as usize, 0.0, k4, 0.8);
+                    let o = self.fdn4(4, 2, [1557.0, 2053.0, 2443.0, 3121.0],
+                                      k2 * sr / 44100.0, (pl + pr) * 0.25, k3, k4, 0.0);
+                    wl = (o[0] + o[2]) * 0.5 + (o[1] - o[3]) * 0.18 + pl * 0.30;
+                    wr = (o[1] + o[3]) * 0.5 + (o[2] - o[0]) * 0.18 + pr * 0.30;
+                }
+                FX_PUMP => {
+                    // Rational recovery curve: full duck at the cycle head,
+                    // swelling back at P3's rate; one smoothing pole keeps
+                    // the head click-free at any P4.
+                    let target = 1.0 - k1 / (1.0 + self.phase * k2);
+                    self.gain += (target - self.gain) * k3;
+                    wl = xl * self.gain;
+                    wr = xr * self.gain;
+                    self.phase += inc;
+                    if self.phase >= 1.0 { self.phase -= 1.0; }
+                }
+                FX_TAPE_DELAY => {
+                    // One transport: wow + flutter move both heads together.
+                    // Each repeat loses top (P3), loses bottom, and
+                    // saturates — repeats get darker and softer, not just
+                    // quieter. Hiss rides the wet only.
+                    let wow = self.phase.sin() * k5 + self.phase2.sin() * k5 * 0.25;
+                    let fl = self.lines[0].read((k1 + wow).max(16.0));
+                    let fr = self.lines[1].read((k2 + wow).max(16.0));
+                    self.op[0] += (fl - self.op[0]) * k4;
+                    self.op[1] += (fr - self.op[1]) * k4;
+                    self.op[2] += (self.op[0] - self.op[2]) * k6;
+                    self.op[3] += (self.op[1] - self.op[3]) * k6;
+                    self.lines[0].write(xl + soft((self.op[0] - self.op[2]) * k7) * k3 * 1.2);
+                    self.lines[1].write(xr + soft((self.op[1] - self.op[3]) * k7) * k3 * 1.2);
+                    wl = fl;
+                    wr = fr;
+                    if k8 > 0.0001 {
+                        wl += self.noise() * k8;
+                        wr += self.noise() * k8;
+                    }
+                    self.phase += inc;
+                    if self.phase > std::f32::consts::TAU { self.phase -= std::f32::consts::TAU; }
+                    self.phase2 += inc2;
+                    if self.phase2 > std::f32::consts::TAU { self.phase2 -= std::f32::consts::TAU; }
+                }
+                FX_GRANULAR_CLOUD => {
+                    // Up to 16 windowed grains read back over the last
+                    // ~second, at unison or (P3) musical pitch offsets,
+                    // panned per grain; P4 feeds the cloud back in.
+                    self.spawn -= 1.0;
+                    if self.spawn <= 0.0 {
+                        self.spawn += k5.max(1.0);
+                        if let Some(idx) = self.grains.iter().position(|g| g[1] <= 0.0) {
+                            let r1 = self.noise() * 0.5 + 0.5;
+                            let r2 = self.noise() * 0.5 + 0.5;
+                            let r3 = self.noise() * 0.5 + 0.5;
+                            let r4 = self.noise() * 0.5 + 0.5;
+                            let r5 = self.noise() * 0.5 + 0.5;
+                            let rate: f32 = if r2 > k3 { 1.0 } else {
+                                match (r3 * 4.0) as usize { 0 => 0.5, 1 => 0.75, 2 => 1.5, _ => 2.0 }
+                            };
+                            let len = k1 * (0.7 + r1 * 0.6);
+                            // enough headroom that a sped-up grain never
+                            // catches the write head
+                            let delay = 64.0 + len * (rate - 1.0).max(0.0) + r4 * k6;
+                            let pan = (r5 * 2.0 - 1.0) * 0.8;
+                            let gl = if pan > 0.0 { (1.0 - pan).sqrt() } else { 1.0 };
+                            let gr = if pan < 0.0 { (1.0 + pan).sqrt() } else { 1.0 };
+                            self.grains[idx] = [0.0, len, delay, rate, gl, gr];
+                        }
+                    }
+                    let (mut sl, mut sr2) = (0.0f32, 0.0f32);
+                    for g in self.grains.iter_mut() {
+                        if g[1] <= 0.0 { continue; }
+                        let u = g[0] / g[1];
+                        let q = 4.0 * u * (1.0 - u);
+                        let w = q * q;
+                        let a = self.lines[0].read(g[2].max(1.0));
+                        let b = self.lines[1].read(g[2].max(1.0));
+                        sl += (a * 0.75 + b * 0.25) * w * g[4];
+                        sr2 += (b * 0.75 + a * 0.25) * w * g[5];
+                        g[0] += 1.0;
+                        g[2] += 1.0 - g[3]; // source advances at the grain's rate
+                        if g[0] >= g[1] { g[1] = 0.0; }
+                    }
+                    wl = sl * k8;
+                    wr = sr2 * k8;
+                    self.lines[0].write(xl + soft(wl) * k4);
+                    self.lines[1].write(xr + soft(wr) * k4);
+                }
+                FX_VOCODER => {
+                    let mono = (xl + xr) * 0.5;
+                    let carrier = (self.phase * 2.0 - 1.0) * 0.8
+                        + if self.phase2 < 0.5 { 0.25 } else { -0.25 };
+                    self.phase += inc;
+                    if self.phase >= 1.0 { self.phase -= 1.0; }
+                    self.phase2 += inc * 0.5;
+                    if self.phase2 >= 1.0 { self.phase2 -= 1.0; }
+                    let nz = self.noise();
+                    wl = 0.0;
+                    wr = 0.0;
+                    for i in 0..8 {
+                        let a = self.bq[i].process(mono).abs();
+                        let alpha = if a > self.aux[i] { k1 } else { k2 };
+                        self.aux[i] += (a - self.aux[i]) * alpha;
+                        let contrib = self.bq[8 + i].process(carrier)
+                            * self.aux[i].min(2.0) * 6.0;
+                        // alternating bands lean L/R, so the mono carrier
+                        // still opens into a stereo image
+                        if i % 2 == 0 { wl += contrib; wr += contrib * 0.75; }
+                        else { wr += contrib; wl += contrib * 0.75; }
+                    }
+                    let sib = nz * self.aux[7].min(2.0) * k3 * 2.0;
+                    wl += sib;
+                    wr -= sib * 0.7;
+                }
+                FX_AUTO_PAN => {
+                    let s = self.phase.sin();
+                    let shaped = clamp(s + (soft(s * 3.0) * 1.333 - s) * k2, -1.0, 1.0);
+                    let pan = clamp(k3 + shaped * k1, -1.0, 1.0);
+                    // balance law: centre passes both sides untouched
+                    wl = xl * if pan > 0.0 { (1.0 - pan).sqrt() } else { 1.0 };
+                    wr = xr * if pan < 0.0 { (1.0 + pan).sqrt() } else { 1.0 };
+                    self.phase += inc;
+                    if self.phase > std::f32::consts::TAU { self.phase -= std::f32::consts::TAU; }
+                }
+                FX_SATURATOR => {
+                    // Asymmetric soft saturation with pre-emphasis, DC
+                    // blocking and a tone pole — colour, not Distortion's
+                    // shape-morphing clipper.
+                    let xs = [xl, xr];
+                    let mut ys = [0.0f32; 2];
+                    for ch in 0..2 {
+                        self.op[2 + ch] += (xs[ch] - self.op[2 + ch]) * k7;
+                        let pre = xs[ch] + (xs[ch] - self.op[2 + ch]) * 0.6 * k2;
+                        let mut y = (soft(pre * k1 + k5) - k8) * k6;
+                        self.op[4 + ch] += (y - self.op[4 + ch]) * gr_t;
+                        y -= self.op[4 + ch];
+                        self.op[ch] += (y - self.op[ch]) * k3;
+                        ys[ch] = self.op[ch] * k4;
+                    }
+                    wl = ys[0];
+                    wr = ys[1];
+                }
+                FX_COMB => {
+                    // Tuned feedforward + feedback comb: notches from the
+                    // direct/delayed sum, ring from the damped loop.
+                    let fl = self.lines[0].read(k1);
+                    let fr = self.lines[1].read(k2);
+                    self.op[0] += (fl - self.op[0]) * k4;
+                    self.op[1] += (fr - self.op[1]) * k4;
+                    self.lines[0].write(xl + soft(self.op[0]) * k3);
+                    self.lines[1].write(xr + soft(self.op[1]) * k3);
+                    wl = (xl + fl * 0.65) * 0.6;
+                    wr = (xr + fr * 0.65) * 0.6;
+                }
+                FX_ENSEMBLE => {
+                    // Three modulated taps a side on two incommensurate
+                    // LFOs — a section, where Chorus is one extra voice.
+                    let (p, p2) = (self.phase, self.phase2);
+                    let tl = self.lines[0].read(k1 + k2 * p.sin())
+                        + self.lines[0].read(k1 + k3 + k2 * (p + 2.1).sin())
+                        + self.lines[0].read(k1 + k3 * 2.0 + k2 * (p2 + 4.2).sin());
+                    let tr = self.lines[1].read(k1 + k2 * (p + std::f32::consts::PI).sin())
+                        + self.lines[1].read(k1 + k3 + k2 * (p2 + 1.0).sin())
+                        + self.lines[1].read(k1 + k3 * 2.0 + k2 * (p + 5.3).sin());
+                    self.lines[0].write(xl);
+                    self.lines[1].write(xr);
+                    self.op[0] += ((xl * 0.35 + tl * 0.30) - self.op[0]) * k4;
+                    self.op[1] += ((xr * 0.35 + tr * 0.30) - self.op[1]) * k4;
+                    wl = self.op[0];
+                    wr = self.op[1];
+                    self.phase += inc;
+                    if self.phase > std::f32::consts::TAU { self.phase -= std::f32::consts::TAU; }
+                    self.phase2 += inc2;
+                    if self.phase2 > std::f32::consts::TAU { self.phase2 -= std::f32::consts::TAU; }
+                }
+                FX_DIMENSION => {
+                    // Two slow, opposite-phase lines, bass kept mono, each
+                    // side hearing its own line plus the other side's
+                    // inverted (P3) — width without chorus wobble.
+                    let s = self.phase.sin();
+                    let dl = self.lines[0].read(k1 + k2 * s);
+                    let dr = self.lines[1].read(k1 - k2 * s);
+                    self.lines[0].write(xl);
+                    self.lines[1].write(xr);
+                    self.op[0] += (dl - self.op[0]) * k5;
+                    self.op[1] += (dr - self.op[1]) * k5;
+                    self.op[2] += ((dl - self.op[0]) - self.op[2]) * k4;
+                    self.op[3] += ((dr - self.op[1]) - self.op[3]) * k4;
+                    wl = (xl + self.op[2] * 0.55 - self.op[3] * k3 * 0.45) * 0.85;
+                    wr = (xr + self.op[3] * 0.55 - self.op[2] * k3 * 0.45) * 0.85;
+                    self.phase += inc;
+                    if self.phase > std::f32::consts::TAU { self.phase -= std::f32::consts::TAU; }
+                }
                 _ => {}
             }
             buf_l[i] = xl * dry + wl * mx;
             buf_r[i] = xr * dry + wr * mx;
         }
         // renormalise the freq-shift quadrature oscillator once per block
-        if t == FX_FREQ_SHIFT {
+        if t == FX_FREQ_SHIFT || t == FX_DUAL_FREQ_SHIFT {
             let m = (self.qcos * self.qcos + self.qsin * self.qsin).sqrt().max(1e-9);
             self.qcos /= m;
             self.qsin /= m;
+            let m = (self.qcos2 * self.qcos2 + self.qsin2 * self.qsin2).sqrt().max(1e-9);
+            self.qcos2 /= m;
+            self.qsin2 /= m;
         }
     }
 }
@@ -1186,8 +1670,8 @@ mod tests {
     }
 
     #[test]
-    fn all_24_units_process_sanely_at_defaults() {
-        assert_eq!(FX_UNIT_COUNT, 24);
+    fn all_36_units_process_sanely_at_defaults() {
+        assert_eq!(FX_UNIT_COUNT, 36);
         for ty in 0..FX_UNIT_COUNT {
             let (l, r) = run_unit(ty, [0.5; 4], 1.0, 120);
             let pk = peak(&l, &r);
@@ -1425,4 +1909,191 @@ mod tests {
             }
         }
     }
+    /// Deterministic stereo programme material: low/mid/high tones at
+    /// different phases a side, a little noise, and a 2 Hz burst envelope
+    /// so gates, compressors, pumps and envelopes all have work to do.
+    fn broadband_block(blk: usize) -> (Vec<f32>, Vec<f32>) {
+        let mut rng = 0x9e37_79b9u32 ^ (blk as u32).wrapping_mul(0x85eb_ca6b);
+        let mut noise = move || {
+            rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5;
+            (rng as f32 / u32::MAX as f32) * 2.0 - 1.0
+        };
+        let (mut l, mut r) = (vec![0.0; 256], vec![0.0; 256]);
+        for i in 0..256 {
+            let t = (blk * 256 + i) as f32 / SR;
+            let tau = std::f32::consts::TAU;
+            let env = 0.55 + 0.45 * (-(t * 2.0).fract() * 6.0).exp();
+            l[i] = ((tau * 110.0 * t).sin() * 0.35 + (tau * 223.0 * t).sin() * 0.22
+                + (tau * 1244.0 * t).sin() * 0.15 + (tau * 3310.0 * t).sin() * 0.08
+                + noise() * 0.05) * env;
+            r[i] = ((tau * 110.0 * t + 0.7).sin() * 0.32 + (tau * 331.0 * t).sin() * 0.20
+                + (tau * 987.0 * t + 1.3).sin() * 0.14 + (tau * 2710.0 * t).sin() * 0.08
+                + noise() * 0.05) * env;
+        }
+        (l, r)
+    }
+
+    fn render_broadband(ty: usize, p: [f32; 4], blocks: usize) -> Vec<f32> {
+        let mut u = FxUnit::new();
+        u.set_type(ty);
+        let mut out = Vec::with_capacity(blocks * 512);
+        for blk in 0..blocks {
+            let (mut l, mut r) = broadband_block(blk);
+            u.process_block(&mut l, &mut r, p[0], p[1], p[2], p[3], 1.0, SR);
+            assert_sane(&l, &r, &format!("unit {ty} broadband block {blk}"));
+            out.extend_from_slice(&l);
+            out.extend_from_slice(&r);
+        }
+        out
+    }
+
+    fn rms_diff(a: &[f32], b: &[f32]) -> f32 {
+        (a.iter().zip(b.iter()).map(|(x, y)| (x - y) * (x - y)).sum::<f32>()
+            / a.len() as f32).sqrt()
+    }
+
+    #[test]
+    fn all_36_audible_and_pairwise_different() {
+        // One active, off-neutral setting for every unit, ~1.9 s of
+        // programme material; compare everything after the first quarter
+        // (segment/buffer units have filled by then). No unit may be
+        // silent, and no two may be the same sound under two names.
+        let renders: Vec<Vec<f32>> = (0..FX_UNIT_COUNT)
+            .map(|ty| render_broadband(ty, [0.63, 0.58, 0.55, 0.62], 320))
+            .collect();
+        let skip = renders[0].len() / 4;
+        for (ty, out) in renders.iter().enumerate() {
+            let tail = &out[out.len() / 2..];
+            let pk = tail.iter().fold(0.0f32, |m, x| m.max(x.abs()));
+            assert!(pk > 0.01, "unit {ty} silent in the second half (peak {pk})");
+            assert!(pk < 10.0, "unit {ty} runaway (peak {pk})");
+        }
+        let (mut min, mut pair) = (f32::MAX, (0, 0));
+        let (mut min_new, mut pair_new) = (f32::MAX, (0, 0));
+        for a in 0..FX_UNIT_COUNT {
+            for b in a + 1..FX_UNIT_COUNT {
+                let d = rms_diff(&renders[a][skip..], &renders[b][skip..]);
+                if d < min { min = d; pair = (a, b); }
+                if b >= FX_DUAL_FREQ_SHIFT && d < min_new { min_new = d; pair_new = (a, b); }
+                assert!(d > 0.005,
+                    "units {a} and {b} are not provably different sounds (RMS diff {d})");
+            }
+        }
+        eprintln!("closest FX pair {:?} RMS diff {min}; closest first-wave pair {:?} {min_new}",
+                  pair, pair_new);
+    }
+
+    #[test]
+    fn dual_freq_shift_second_stage_and_routing_are_real() {
+        let neutral2 = render_broadband(FX_DUAL_FREQ_SHIFT, [0.65, 0.5, 0.2, 1.0], 80);
+        let serial = render_broadband(FX_DUAL_FREQ_SHIFT, [0.65, 0.8, 0.2, 1.0], 80);
+        let parallel = render_broadband(FX_DUAL_FREQ_SHIFT, [0.65, 0.8, 0.2, 0.0], 80);
+        let single = render_broadband(FX_FREQ_SHIFT, [0.65, 0.2, 0.0, 0.5], 80);
+        assert!(rms_diff(&neutral2, &serial) > 0.05,
+            "dual: stage 2 shift changed nothing ({})", rms_diff(&neutral2, &serial));
+        assert!(rms_diff(&parallel, &serial) > 0.05,
+            "dual: parallel vs serial identical ({})", rms_diff(&parallel, &serial));
+        assert!(rms_diff(&single, &serial) > 0.05,
+            "dual: indistinguishable from the single Freq Shift ({})",
+            rms_diff(&single, &serial));
+        // Opposite second shift must not land where the positive one did.
+        let opposed = render_broadband(FX_DUAL_FREQ_SHIFT, [0.65, 0.2, 0.2, 1.0], 80);
+        assert!(rms_diff(&opposed, &serial) > 0.05,
+            "dual: stage 2 direction ignored ({})", rms_diff(&opposed, &serial));
+    }
+
+    #[test]
+    fn new_units_work_in_two_param_master_slots() {
+        // Through the real rack: each first-wave unit alone in Master 1,
+        // where the surface gives it only P1/P2 (P3/P4 fixed neutral).
+        for ty in FX_DUAL_FREQ_SHIFT..FX_UNIT_COUNT {
+            let mut rack = FxRack::new();
+            let mut p = DEFAULTS;
+            for s in 0..RACK_SLOTS { p[P_FX_1_TYPE + s * 6 + 1] = 0.0; }
+            for s in 0..MASTER_SLOTS { p[P_MST_1_TYPE + s * 4 + 1] = 0.0; }
+            p[P_SEND_VERB_LEVEL] = 0.0;
+            p[P_SEND_DELAY_LEVEL] = 0.0;
+            p[P_MST_1_TYPE] = ty as f32;
+            p[P_MST_1_TYPE + 1] = 1.0;
+            p[P_MST_1_TYPE + 2] = 0.63;
+            p[P_MST_1_TYPE + 3] = 0.58;
+            let send = vec![0.0; 256];
+            let mut late_peak = 0.0f32;
+            for blk in 0..240 {
+                let (mut l, mut r) = broadband_block(blk);
+                rack.process_block(&p, &mut l, &mut r, &send, &send, &send, &send, SR);
+                assert_sane(&l, &r, &format!("master unit {ty} block {blk}"));
+                if blk >= 160 { late_peak = late_peak.max(peak(&l, &r)); }
+            }
+            assert!(late_peak > 0.01, "master unit {ty} silent on P1/P2 only (peak {late_peak})");
+            assert!(late_peak < 10.0, "master unit {ty} runaway (peak {late_peak})");
+        }
+    }
+
+    #[test]
+    fn feedback_units_stable_over_long_extreme_renders() {
+        // ~2.9 s at full feedback/decay extremes — long enough for a
+        // slow build-up the 60-block extremes sweep would miss.
+        for ty in [FX_REVERB_HALL, FX_RESONATOR, FX_DUAL_FREQ_SHIFT, FX_SHIMMER_VERB,
+                   FX_BACKWARD_VERB, FX_TAPE_DELAY, FX_GRANULAR_CLOUD, FX_COMB] {
+            for p in [[1.0f32; 4], [1.0, 1.0, 0.0, 1.0]] {
+                let out = render_broadband(ty, p, 500);
+                let pk = out.iter().fold(0.0f32, |m, x| m.max(x.abs()));
+                eprintln!("long extreme unit {ty} {p:?} peak {pk}");
+                assert!(pk < 10.0, "unit {ty} {p:?}: long-render runaway (peak {pk})");
+            }
+        }
+    }
+
+    #[test]
+    fn worst_rack_is_finite_and_bounded() {
+        // ENGINE-DELTA §3 item 4's worst case: six heavy inserts, four
+        // heavy masters, both sends hot — feedback, density and decay at
+        // the stops, with delay/segment times short enough that signal
+        // actually traverses the whole chain (all-stops times would just
+        // measure silence waiting in buffers).
+        let mut rack = FxRack::new();
+        let mut p = DEFAULTS;
+        let inserts: [(usize, [f32; 4]); 6] = [
+            (FX_SHIMMER_VERB, [1.0, 1.0, 0.0, 1.0]),
+            (FX_GRANULAR_CLOUD, [0.5, 1.0, 1.0, 1.0]),
+            (FX_BACKWARD_VERB, [1.0, 0.2, 0.0, 1.0]),
+            (FX_VOCODER, [0.5, 1.0, 0.5, 1.0]),
+            (FX_DUAL_FREQ_SHIFT, [1.0, 1.0, 1.0, 1.0]),
+            (FX_TAPE_DELAY, [0.3, 1.0, 0.0, 0.5]),
+        ];
+        let masters: [(usize, [f32; 2]); 4] = [
+            (FX_SHIMMER_VERB, [1.0, 1.0]),
+            (FX_GRANULAR_CLOUD, [0.5, 1.0]),
+            (FX_DIMENSION, [1.0, 1.0]),
+            (FX_COMB, [0.5, 1.0]),
+        ];
+        for (s, (ty, ps)) in inserts.iter().enumerate() {
+            let base = P_FX_1_TYPE + s * 6;
+            p[base] = *ty as f32;
+            p[base + 1] = 1.0;
+            p[base + 2..base + 6].copy_from_slice(ps);
+        }
+        for (s, (ty, ps)) in masters.iter().enumerate() {
+            let base = P_MST_1_TYPE + s * 4;
+            p[base] = *ty as f32;
+            p[base + 1] = 1.0;
+            p[base + 2..base + 4].copy_from_slice(ps);
+        }
+        p[P_SEND_VERB_LEVEL] = 1.0;
+        p[P_SEND_DELAY_LEVEL] = 1.0;
+        let (mut pk_all, mut late_peak) = (0.0f32, 0.0f32);
+        for blk in 0..500 {
+            let (mut l, mut r) = broadband_block(blk);
+            let (sl, sr2) = (l.clone(), r.clone());
+            rack.process_block(&p, &mut l, &mut r, &sl, &sr2, &sl, &sr2, SR);
+            assert_sane(&l, &r, &format!("worst rack block {blk}"));
+            pk_all = pk_all.max(peak(&l, &r));
+            if blk >= 400 { late_peak = late_peak.max(peak(&l, &r)); }
+        }
+        eprintln!("worst rack peak {pk_all}, late peak {late_peak}");
+        assert!(pk_all < 10.0, "worst rack runaway (peak {pk_all})");
+        assert!(late_peak > 0.001, "worst rack never passed signal (late peak {late_peak})");
+    }
+
 }

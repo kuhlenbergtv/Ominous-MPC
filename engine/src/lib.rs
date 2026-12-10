@@ -1,14 +1,15 @@
 //! Ominous engine root — Phase 1 foundation.
 //!
 //! An original Omnisphere-class instrument for MPC standalone: one Patch
-//! of 4 Layers, a 24-slot mod matrix, Orb + Quadzone, a 32-step arp, a
+//! of 4 Layers, a 48-slot mod matrix, Orb + Quadzone, a 32-step arp, a
 //! performance stack of 4 patches with 8 live slots, a 6-slot FX rack +
 //! 4-slot Master rack + 2 send buses, and six adaptive macros.
 //!
 //! This foundation wires the REAL architecture around silence:
-//! * the Package A 467-parameter surface (params_gen — see
-//!   design/gen_params.py and PACKAGE-A.md; matrix slots and LFO
-//!   configurations are patch state behind editor parameters);
+//! * the 482-parameter surface (params_gen — Package A's 467 plus
+//!   the Quadzone editor 9, Drift x4, Mutation Depth and Mod Smooth
+//!   Fall; 48 matrix slots, 8 LFO configurations and 4 quad zones
+//!   are patch state behind editor parameters);
 //! * program handling over 1200 program slots;
 //! * chunk state save/restore ("state" key, QDRA1 format);
 //! * the two instance-level allocators (alloc.rs) enforced on every
@@ -24,6 +25,12 @@
 //! the filters, solo, per-note quadzone gains, stack slot gain/pan,
 //! separate verb/delay send buses, amp-envelope voice retirement, the
 //! View/browser/trigger surface, and full stored-state round-trips.
+//! 482 central/modulation: 48 slots with rise/fall smoothing, 8 LFOs,
+//! 47 sources, automatic poly modulation on poly-aftertouch
+//! detection, the Quadzone editor driving real zones/fader ranges,
+//! per-layer Drift into VoiceCtx, Mutation Depth, and QDRA1 state
+//! that still reads 467-era saves (short body, 24x5 matrix with
+//! fall = rise, 6 LFOs, no quad section).
 
 mod alloc;
 mod arp;
@@ -80,7 +87,7 @@ impl VoiceDsp {
         }
     }
 
-    fn reset_with(&mut self, note: u8, velocity: u8, voice_idx: usize, curved: f32) {
+    fn reset_with(&mut self, note: u8, velocity: u8, voice_idx: usize, curved: f32, seq: u32) {
         self.curved = curved;
         self.slot_gain = 1.0;
         for o in self.oscs.iter_mut() {
@@ -90,7 +97,7 @@ impl VoiceDsp {
             f.reset();
         }
         self.vmod = VoiceMod::new();
-        self.vmod.note_on_ctx(note, velocity as f32 / 127.0, voice_idx);
+        self.vmod.note_on_ctx_seq(note, velocity as f32 / 127.0, voice_idx, seq);
     }
 }
 
@@ -135,6 +142,8 @@ pub struct Engine {
     dly_r: [f32; MAX_BLOCK],
     /// previous block's output peak, the Env Follower source feed
     last_peak: f32,
+    /// instance musical strike sequence (Alternating/Three Step/Alt Gate)
+    strike_counter: u32,
 }
 
 impl Engine {
@@ -177,6 +186,7 @@ impl Engine {
             dly_l: [0.0; MAX_BLOCK],
             dly_r: [0.0; MAX_BLOCK],
             last_peak: 0.0,
+            strike_counter: 0,
         };
         e.load_program(0);
         e
@@ -195,9 +205,12 @@ impl Engine {
         self.p[P_BROWSER_DIRECTORY] = (self.program / 12 + 1) as f32;
         // stored patch state resets with the patch (library patches will
         // load their own matrix/LFO sections through this same path)
-        self.mod_engine.matrix = [modulation::DEFAULT_MATRIX_SLOT; modulation::MATRIX_SLOTS];
+        self.mod_engine.matrix = modulation::default_matrix();
         self.mod_engine.lfo_cfg = [modulation::DEFAULT_LFO_CFG; modulation::LFO_COUNT];
+        self.quad = QuadZone::new(); // full zones, fader 0..1, source Off (defaults)
+        self.mod_global = VoiceMod::new(); // no smoother tail from the last patch
         self.sync_editors();
+        self.prewarm_wavetables();
         self.stack = StackState::new();
         self.macros.load_patch(&[]);
         self.display_rev += 1;
@@ -216,6 +229,7 @@ impl Engine {
         self.p[P_MOD_AMOUNT] = slot[2];
         self.p[P_MOD_INVERT] = slot[3];
         self.p[P_MOD_SMOOTH] = slot[4];
+        self.p[P_MOD_SMOOTH_FALL] = slot[5];
         let l = ((self.p[P_LFO_SELECT] as usize).saturating_sub(1)).min(modulation::LFO_COUNT - 1);
         let cfg = self.mod_engine.lfo_cfg[l];
         self.p[P_LFO_SHAPE] = cfg[0];
@@ -224,12 +238,23 @@ impl Engine {
         self.p[P_LFO_DELAY] = cfg[3];
         self.p[P_LFO_FADE] = cfg[4];
         self.p[P_LFO_AMOUNT] = cfg[5];
+        let q = ((self.p[P_QUAD_SELECT] as usize).saturating_sub(1)).min(LAYERS - 1);
+        let z = self.quad.layers[q];
+        self.p[P_QUAD_KEY_LO] = z.key_lo as f32;
+        self.p[P_QUAD_KEY_HI] = z.key_hi as f32;
+        self.p[P_QUAD_VEL_LO] = z.vel_lo as f32;
+        self.p[P_QUAD_VEL_HI] = z.vel_hi as f32;
+        self.p[P_QUAD_FADE] = z.fade / orbzone::QUAD_FADE_MAX;
+        self.p[P_QUAD_FADER_LO] = z.fader_lo;
+        self.p[P_QUAD_FADER_HI] = z.fader_hi;
+        // Quad Fader Source is patch-global, not per layer: never synced
     }
 
     /// Write one edited field back into the selected stored slot/LFO.
     fn editor_write(&mut self, idx: usize) {
         let m = ((self.p[P_MOD_SELECT] as usize).saturating_sub(1)).min(modulation::MATRIX_SLOTS - 1);
         let l = ((self.p[P_LFO_SELECT] as usize).saturating_sub(1)).min(modulation::LFO_COUNT - 1);
+        let q = ((self.p[P_QUAD_SELECT] as usize).saturating_sub(1)).min(LAYERS - 1);
         match idx {
             P_MOD_SOURCE => self.mod_engine.matrix[m][0] = self.p[idx],
             P_MOD_TARGET => self.mod_engine.matrix[m][1] = self.p[idx],
@@ -242,6 +267,14 @@ impl Engine {
             P_LFO_DELAY => self.mod_engine.lfo_cfg[l][3] = self.p[idx],
             P_LFO_FADE => self.mod_engine.lfo_cfg[l][4] = self.p[idx],
             P_LFO_AMOUNT => self.mod_engine.lfo_cfg[l][5] = self.p[idx],
+            P_MOD_SMOOTH_FALL => self.mod_engine.matrix[m][5] = self.p[idx],
+            P_QUAD_KEY_LO => self.quad.layers[q].key_lo = self.p[idx] as u8,
+            P_QUAD_KEY_HI => self.quad.layers[q].key_hi = self.p[idx] as u8,
+            P_QUAD_VEL_LO => self.quad.layers[q].vel_lo = self.p[idx] as u8,
+            P_QUAD_VEL_HI => self.quad.layers[q].vel_hi = self.p[idx] as u8,
+            P_QUAD_FADE => self.quad.layers[q].fade = self.p[idx] * orbzone::QUAD_FADE_MAX,
+            P_QUAD_FADER_LO => self.quad.layers[q].fader_lo = self.p[idx],
+            P_QUAD_FADER_HI => self.quad.layers[q].fader_hi = self.p[idx],
             _ => {}
         }
     }
@@ -267,14 +300,16 @@ impl Engine {
         }
         let granular = self.patch_is_granular();
         let curved = filters::curved_velocity(&self.p, velocity);
+        self.strike_counter = self.strike_counter.wrapping_add(1);
+        let seq = self.strike_counter;
         let idx = self.voices.note_on(note, velocity, 0, granular);
-        self.dsp[idx].reset_with(note, velocity, idx, curved);
+        self.dsp[idx].reset_with(note, velocity, idx, curved, seq);
         // stack overlaps draw from the SAME pool (slot = 1..=4)
         let slots = self.stack.slots_for_note(&self.p, note, velocity);
         for (slot, gain) in slots {
             if gain > 0.0 && slot > 0 {
                 let sidx = self.voices.note_on(note, velocity, slot, granular);
-                self.dsp[sidx].reset_with(note, velocity, sidx, curved);
+                self.dsp[sidx].reset_with(note, velocity, sidx, curved, seq);
                 self.dsp[sidx].slot_gain = gain;
             }
         }
@@ -321,7 +356,10 @@ impl Engine {
                 self.channel_pressure = d1 as f32 / 127.0;
             }
             0xA0 => {
-                // poly aftertouch -> the matching voice's Poly AT source
+                // poly aftertouch detected: LFO modulation goes per-voice
+                // automatically (envelopes always were; see modulation.rs)
+                self.mod_engine.poly_modulation = true;
+                // -> the matching voice's Poly AT source
                 for i in 0..alloc::MAX_VOICES {
                     if self.voices.is_active(i) && self.voices.voice(i).note == d1 {
                         self.dsp[i].vmod.poly_at = d2 as f32 / 127.0;
@@ -358,7 +396,20 @@ impl Engine {
         self.mod_engine.channel_pressure = self.channel_pressure;
         self.mod_engine.breath = self.breath;
         self.mod_engine.pedal = self.pedal;
-        self.mod_engine.quad_fader = self.orb.x * 0.5 + 0.5;
+        // Quad Fader Source, resolved once per block so the matrix
+        // source and the zone gains hear the same value (Orb cursor is
+        // last block's physics, ~3 ms; Aftertouch is channel pressure,
+        // the fader is patch-global so per-note pressure cannot drive it)
+        let quad_fader = match self.p[P_QUAD_FADER_SOURCE] as usize {
+            1 => self.mod_wheel,
+            2 => self.channel_pressure,
+            3 => self.orb.x * 0.5 + 0.5,
+            4 => self.orb.y * 0.5 + 0.5,
+            5 => self.breath,
+            6 => self.pedal,
+            _ => 0.0, // Off
+        };
+        self.mod_engine.quad_fader = quad_fader;
         self.mod_engine.arp_step = self.arp.current_step as f32 / 31.0;
         self.mod_engine.input_level = self.last_peak;
         self.mod_engine.process_block(&self.p, SAMPLE_RATE, frames, self.bpm);
@@ -376,7 +427,7 @@ impl Engine {
         }
         self.macros.apply(&self.p, &mut self.mp);
         self.orb.process_block(&mut self.mp, frames, SAMPLE_RATE);
-        self.quad.process_block(&self.mp, self.orb.x * 0.5 + 0.5);
+        self.quad.process_block(&self.mp, quad_fader);
         self.stack.process_block(&self.p, frames);
         let mut events = Vec::new();
         self.arp.process_block(&self.p, self.ppq, self.bpm, self.playing, frames, &mut events);
@@ -385,8 +436,10 @@ impl Engine {
                 arp::ArpEvent::NoteOn { note, velocity } => {
                     let granular = self.patch_is_granular();
                     let curved = filters::curved_velocity(&self.p, velocity);
+                    self.strike_counter = self.strike_counter.wrapping_add(1);
+                    let seq = self.strike_counter;
                     let idx = self.voices.note_on(note, velocity, 0, granular);
-                    self.dsp[idx].reset_with(note, velocity, idx, curved);
+                    self.dsp[idx].reset_with(note, velocity, idx, curved, seq);
                 }
                 arp::ArpEvent::NoteOff { note } => self.voices.note_off(note, 0),
             }
@@ -433,7 +486,7 @@ impl Engine {
                     note: v.note,
                     velocity: v.velocity as f32 / 127.0,
                     grain_grant: self.grains.granted(vi),
-                    drift: 0.0,
+                    drift: vmp[P_L1_DRIFT + l],
                     bend: self.pitch_bend,
                 };
                 let (curved, fenv) = (self.dsp[vi].curved, self.dsp[vi].vmod.filt_envs[l].value);
@@ -534,6 +587,12 @@ impl Engine {
         self.display_rev += 1;
     }
 
+    fn prewarm_wavetables(&self) {
+        for l in 0..LAYERS {
+            oscillators::prewarm_generated_wavetable(self.p[P_L1_WAVETABLE + l * LAYER_STRIDE] as usize);
+        }
+    }
+
     fn set_param(&mut self, key: &str, val: &str) {
         if key == "state" {
             self.apply_state(val);
@@ -606,11 +665,13 @@ impl Engine {
             return;
         }
         self.p[idx] = v;
-        if idx == P_MOD_SELECT || idx == P_LFO_SELECT {
+        if idx == P_MOD_SELECT || idx == P_LFO_SELECT || idx == P_QUAD_SELECT {
             self.sync_editors(); // show the newly selected stored values
             self.display_rev += 1;
         } else if (P_MOD_SOURCE..=P_MOD_SMOOTH).contains(&idx)
             || (P_LFO_SHAPE..=P_LFO_AMOUNT).contains(&idx)
+            || (P_QUAD_KEY_LO..=P_QUAD_FADER_HI).contains(&idx)
+            || idx == P_MOD_SMOOTH_FALL
         {
             self.editor_write(idx);
         }
@@ -621,6 +682,9 @@ impl Engine {
             filters::apply_vcurve_preset(&mut self.p);
         } else if (P_VCURVE_POINT_X..=P_VCURVE_OFFSET).contains(&idx) {
             self.p[P_VCURVE_PRESET] = 4.0; // editing the Zoom = Custom
+        }
+        if (0..LAYERS).any(|l| idx == P_L1_WAVETABLE + l * LAYER_STRIDE) {
+            oscillators::prewarm_generated_wavetable(v as usize);
         }
         if idx == P_STACK_SLOT_SELECT || idx == P_STACK_PATCH_STEP {
             self.stack.apply_editor(&self.p);
@@ -641,9 +705,11 @@ impl Engine {
         for lp in self.stack.live_patch.iter() {
             s.push_str(&format!("{},", lp));
         }
-        // Package A stored patch state: ALL 24 matrix slots and ALL 6
-        // LFO configurations, not just the selected editor fields
-        s.push_str(";matrix;");
+        // stored patch state: ALL 48 matrix slots (6 fields; the old
+        // 24x5 ";matrix;" section is still READ, never written), ALL 8
+        // LFO configurations and ALL 4 quad zones, not just the
+        // selected editor fields
+        s.push_str(";matrix48;");
         for m in self.mod_engine.matrix.iter() {
             for v in m {
                 s.push_str(&format!("{:.6},", v));
@@ -654,6 +720,15 @@ impl Engine {
             for v in c {
                 s.push_str(&format!("{:.6},", v));
             }
+        }
+        s.push_str(";quad;");
+        for z in self.quad.layers.iter() {
+            // editor units: key/vel lo/hi, fade 0..1, fader lo/hi
+            s.push_str(&format!(
+                "{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},",
+                z.key_lo, z.key_hi, z.vel_lo, z.vel_hi,
+                z.fade / orbzone::QUAD_FADE_MAX, z.fader_lo, z.fader_hi
+            ));
         }
         s.push_str(&format!(";prog;{}", self.program));
         s
@@ -668,6 +743,15 @@ impl Engine {
             Some(b) => b,
             None => return,
         };
+        // backward tolerant: start from defaults so a 467-era save
+        // (short body, no quad, 24 slots, 6 LFOs) gets full zones /
+        // Off / inactive new slots, never the previous patch's leavings
+        self.p = DEFAULTS;
+        self.mod_engine.matrix = modulation::default_matrix();
+        self.mod_engine.lfo_cfg = [modulation::DEFAULT_LFO_CFG; modulation::LFO_COUNT];
+        self.quad = QuadZone::new();
+        self.stack = StackState::new();
+        self.mod_global = VoiceMod::new();
         let mut vals = body.split(',').filter(|t| !t.is_empty());
         for i in 0..NP {
             if let Some(tok) = vals.next() {
@@ -707,20 +791,57 @@ impl Engine {
                     }
                     j += 2;
                 }
-                "matrix" => {
+                "matrix48" | "matrix" => {
+                    // matrix48: 48 slots x 6 fields. Legacy matrix:
+                    // 24 x 5, Smooth Fall := the old Smooth so a 467-era
+                    // patch smooths exactly as it did; slots 25..=48
+                    // stay inactive defaults.
+                    let legacy = rest[j] == "matrix";
+                    let stride = if legacy { 5 } else { 6 };
                     if let Some(b) = rest.get(j + 1) {
                         let vals: Vec<f32> = b
                             .split(',')
                             .filter_map(|t| t.parse::<f32>().ok())
                             .collect();
                         for (k, m) in self.mod_engine.matrix.iter_mut().enumerate() {
-                            for (f, slot) in m.iter_mut().enumerate() {
-                                if let Some(v) = vals.get(k * 5 + f) {
-                                    // clamp each field to its editor range
-                                    let (lo, hi) = RANGES[P_MOD_SOURCE + f];
-                                    *slot = v.clamp(lo, hi);
+                            for f in 0..stride {
+                                if let Some(v) = vals.get(k * stride + f) {
+                                    let (lo, hi) = if f < 5 {
+                                        RANGES[P_MOD_SOURCE + f]
+                                    } else {
+                                        RANGES[P_MOD_SMOOTH_FALL]
+                                    };
+                                    m[f] = v.clamp(lo, hi);
                                 }
                             }
+                            if legacy && vals.get(k * stride + 4).is_some() {
+                                m[5] = m[4];
+                            }
+                        }
+                    }
+                    j += 2;
+                }
+                "quad" => {
+                    if let Some(b) = rest.get(j + 1) {
+                        let vals: Vec<f32> = b
+                            .split(',')
+                            .filter_map(|t| t.parse::<f32>().ok())
+                            .collect();
+                        for (k, z) in self.quad.layers.iter_mut().enumerate() {
+                            let g = |f: usize| vals.get(k * 7 + f).copied();
+                            let clamp = |v: f32, pi: usize| {
+                                let (lo, hi) = RANGES[pi];
+                                v.clamp(lo, hi)
+                            };
+                            if let Some(v) = g(0) { z.key_lo = clamp(v, P_QUAD_KEY_LO) as u8; }
+                            if let Some(v) = g(1) { z.key_hi = clamp(v, P_QUAD_KEY_HI) as u8; }
+                            if let Some(v) = g(2) { z.vel_lo = clamp(v, P_QUAD_VEL_LO) as u8; }
+                            if let Some(v) = g(3) { z.vel_hi = clamp(v, P_QUAD_VEL_HI) as u8; }
+                            if let Some(v) = g(4) {
+                                z.fade = clamp(v, P_QUAD_FADE) * orbzone::QUAD_FADE_MAX;
+                            }
+                            if let Some(v) = g(5) { z.fader_lo = clamp(v, P_QUAD_FADER_LO); }
+                            if let Some(v) = g(6) { z.fader_hi = clamp(v, P_QUAD_FADER_HI); }
                         }
                     }
                     j += 2;
@@ -750,6 +871,7 @@ impl Engine {
             self.p[i] = 0.0;
         }
         self.sync_editors();
+        self.prewarm_wavetables();
         self.display_rev += 1;
     }
 
@@ -958,13 +1080,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn surface_is_package_a_467() {
-        // Wallace, Dec 10 2026: "Do package A, 467 parameters".
-        // 600 -114 matrix editor -29 LFO editor -8 free +18 integration.
-        assert_eq!(NP, 467);
-        assert_eq!(PARAMS.len(), 467);
+    fn surface_is_482() {
+        // Package A 467 + Quadzone editor 9 + Drift 4 + Mutation Depth
+        // + Mod Smooth Fall = 482 exactly; nothing before 467 moved.
+        assert_eq!(NP, 482);
+        assert_eq!(PARAMS.len(), 482);
         assert_eq!(P_VIEW, 449, "449 before the 18 integration params");
         assert_eq!(PARAMS[466].key, "browser_row_12");
+        assert_eq!((P_QUAD_SELECT, P_QUAD_FADER_SOURCE, P_L1_DRIFT, P_L4_DRIFT,
+                    P_MUTATION_DEPTH, P_MOD_SMOOTH_FALL),
+                   (467, 475, 476, 479, 480, 481));
+        assert_eq!(PARAMS[P_MOD_SELECT].steps, 48);
+        assert_eq!(PARAMS[P_LFO_SELECT].steps, 8);
+        assert_eq!(PARAMS[P_MOD_SOURCE].names.len(), 47);
+        assert_eq!(PARAMS[P_QUAD_FADER_SOURCE].names,
+                   &["Off", "Mod Wheel", "Aftertouch", "Orb X", "Orb Y", "Breath", "Pedal"][..]);
+        assert_eq!(DEFAULTS[P_QUAD_FADER_SOURCE], 0.0);
+        assert_eq!(DEFAULTS[P_MUTATION_DEPTH], 0.5);
+        assert!((P_L1_DRIFT..=P_L4_DRIFT).all(|i| DEFAULTS[i] == 0.0), "drift off by default");
         assert!(key_index("l1_harmonia_on").is_none());
         assert!(key_index("l1_filter_power").is_none());
         assert!(key_index("mod_24_amount").is_none());
@@ -1163,11 +1296,12 @@ mod tests {
         // same normalised value the performance bend path renders with.
         let mut e = Engine::new();
         // route slot 1: Pitch Bend -> L1 Pitch (target 5), full amount, no smoothing;
-        // silence the other 23 default slots so only this route speaks
-        for slot in 1..=24 {
+        // silence the other 47 slots so only this route speaks
+        for slot in 1..=48 {
             e.set_param("mod_select", &slot.to_string());
             e.set_param("mod_amount", "0");
             e.set_param("mod_smooth", "0");
+            e.set_param("mod_smooth_fall", "0");
         }
         e.set_param("mod_select", "1");
         e.set_param("mod_source", "28");
@@ -1207,18 +1341,19 @@ mod tests {
     }
 
     #[test]
-    fn package_a_editors_switch_without_data_loss() {
+    fn editors_48_8_4_switch_without_data_loss() {
         let mut e = Engine::new();
         // author every matrix slot and LFO through the editors alone
-        for slot in 1..=24usize {
+        for slot in 1..=48usize {
             e.set_param("mod_select", &slot.to_string());
-            e.set_param("mod_source", &(slot % 40).to_string());
+            e.set_param("mod_source", &(slot % 47).to_string());
             e.set_param("mod_target", &((slot * 7) % 150).to_string());
-            e.set_param("mod_amount", &format!("{:.3}", slot as f32 / 25.0));
+            e.set_param("mod_amount", &format!("{:.3}", slot as f32 / 50.0));
             e.set_param("mod_invert", &(slot % 2).to_string());
             e.set_param("mod_smooth", "0.125");
+            e.set_param("mod_smooth_fall", &format!("{:.3}", slot as f32 / 100.0));
         }
-        for l in 1..=6usize {
+        for l in 1..=8usize {
             e.set_param("lfo_select", &l.to_string());
             e.set_param("lfo_shape", &(l % 8).to_string());
             e.set_param("lfo_rate", &format!("{:.3}", l as f32 / 10.0));
@@ -1232,21 +1367,62 @@ mod tests {
         e.set_param("mod_select", "3");
         assert_eq!(e.p[P_MOD_SOURCE], 3.0);
         assert_eq!(e.p[P_MOD_TARGET], 21.0);
-        assert!((e.p[P_MOD_AMOUNT] - 0.12).abs() < 1e-6);
-        e.set_param("mod_select", "24");
+        assert!((e.p[P_MOD_AMOUNT] - 0.06).abs() < 1e-6);
+        assert!((e.p[P_MOD_SMOOTH_FALL] - 0.03).abs() < 1e-6, "fall is per slot");
+        e.set_param("mod_select", "48");
+        assert_eq!(e.p[P_MOD_SOURCE], 1.0, "slot 48 stored (48 % 47)");
+        assert!((e.p[P_MOD_SMOOTH_FALL] - 0.48).abs() < 1e-6);
         e.set_param("mod_amount", "0.5");
         e.set_param("mod_select", "3");
-        assert!((e.p[P_MOD_AMOUNT] - 0.12).abs() < 1e-6, "slot 3 intact");
+        assert!((e.p[P_MOD_AMOUNT] - 0.06).abs() < 1e-6, "slot 3 intact");
         e.set_param("lfo_select", "2");
         assert_eq!(e.p[P_LFO_SHAPE], 2.0);
         assert!((e.p[P_LFO_RATE] - 0.2).abs() < 1e-6);
+        e.set_param("lfo_select", "8");
+        assert!((e.p[P_LFO_RATE] - 0.8).abs() < 1e-6, "LFO 8 stored");
+        // quad zones through the editor; source is global, never stomped
+        e.set_param("quad_fader_source", "1");
+        for q in 1..=4usize {
+            e.set_param("quad_select", &q.to_string());
+            e.set_param("quad_key_lo", &(q * 10).to_string());
+            e.set_param("quad_key_hi", &(100 + q).to_string());
+            e.set_param("quad_vel_lo", &(q * 5).to_string());
+            e.set_param("quad_vel_hi", "120");
+            e.set_param("quad_fade", "0.5");
+            e.set_param("quad_fader_lo", &format!("{:.2}", (q - 1) as f32 / 4.0));
+            e.set_param("quad_fader_hi", &format!("{:.2}", q as f32 / 4.0));
+            assert_eq!(e.p[P_QUAD_FADER_SOURCE], 1.0, "select never stomps source");
+        }
+        e.set_param("quad_select", "2");
+        assert_eq!((e.p[P_QUAD_KEY_LO], e.p[P_QUAD_KEY_HI], e.p[P_QUAD_VEL_LO]),
+                   (20.0, 102.0, 10.0));
+        assert!((e.p[P_QUAD_FADE] - 0.5).abs() < 1e-6);
+        assert!((e.p[P_QUAD_FADER_LO] - 0.25).abs() < 1e-6);
+        e.set_param("quad_select", "4");
+        e.set_param("quad_key_lo", "7");
+        e.set_param("quad_select", "2");
+        assert_eq!(e.p[P_QUAD_KEY_LO], 20.0, "layer 2 intact");
         // full state round-trip: ALL slots/LFOs, not just the selected
         let s = e.state_string();
         let mut e2 = Engine::new();
         e2.apply_state(&s);
         assert_eq!(e2.mod_engine.matrix, e.mod_engine.matrix);
         assert_eq!(e2.mod_engine.lfo_cfg, e.mod_engine.lfo_cfg);
+        for q in 0..4 {
+            let (a, b) = (e.quad.layers[q], e2.quad.layers[q]);
+            assert_eq!((a.key_lo, a.key_hi, a.vel_lo, a.vel_hi),
+                       (b.key_lo, b.key_hi, b.vel_lo, b.vel_hi), "zone {}", q);
+            assert!((a.fade - b.fade).abs() < 1e-4 && a.fader_lo == b.fader_lo
+                    && a.fader_hi == b.fader_hi, "zone {} fade/fader", q);
+        }
         assert_eq!(e2.p, e.p);
+        // load_program resets every stored section to shipped defaults
+        e2.load_program(5);
+        assert_eq!(e2.mod_engine.matrix, modulation::default_matrix());
+        assert_eq!(e2.mod_engine.lfo_cfg, [modulation::DEFAULT_LFO_CFG; 8]);
+        assert_eq!(e2.quad.layer_gains(60, 100), [1.0; 4]);
+        assert_eq!(e2.p[P_QUAD_FADER_SOURCE], 0.0);
+        assert_eq!(e2.p[P_MUTATION_DEPTH], 0.5);
     }
 
     #[test]
@@ -1340,10 +1516,11 @@ mod tests {
         // rendered sound (the filters seam: vmp feeds prepare_voice)
         let run = |amt: &str| {
             let mut e = Engine::new();
-            for slot in 1..=24 {
+            for slot in 1..=48 {
                 e.set_param("mod_select", &slot.to_string());
                 e.set_param("mod_amount", "0");
                 e.set_param("mod_smooth", "0");
+                e.set_param("mod_smooth_fall", "0");
             }
             e.set_param("mod_select", "1");
             e.set_param("mod_source", "26"); // Constant
@@ -1387,5 +1564,125 @@ mod tests {
             }
             for n in 36..68u8 { e.midi(0x90, n, 110); }
         });
+    }
+    #[test]
+    fn state_467_era_save_still_loads() {
+        // hand-build a 467-era QDRA1: 467-param body, 24x5 matrix,
+        // 6 LFOs, no quad section
+        let mut body = DEFAULTS;
+        body[P_L1_F1_CUTOFF] = 0.25;
+        let mut st = String::from("QDRA1;");
+        for i in 0..467 { st.push_str(&format!("{:.6},", body[i])); }
+        st.push_str(";stack;0,0,0,0,;live;0,0,0,0,0,0,0,0,;matrix;");
+        for k in 0..24 {
+            // slot 1: source 26, target 0, amount .7, invert 0, smooth .25
+            st.push_str(if k == 0 { "26,0,0.7,0,0.25," } else { "0,0,0.5,0,0.5," });
+        }
+        st.push_str(";lfo;");
+        for k in 0..6 {
+            st.push_str(&format!("{},0.5,0,0.5,0.5,0.5,", k % 8));
+        }
+        st.push_str(";prog;0");
+        let mut e = Engine::new();
+        // dirty every new section first: none of it may leak through
+        e.set_param("quad_fader_source", "1");
+        e.set_param("quad_key_lo", "90");
+        e.set_param("l2_drift", "1");
+        e.mod_engine.matrix[47][2] = 1.0;
+        e.mod_engine.lfo_cfg[7][1] = 0.99;
+        e.apply_state(&st);
+        assert_eq!(e.p[P_L1_F1_CUTOFF], 0.25, "old body read");
+        assert_eq!(e.mod_engine.matrix[0], [26.0, 0.0, 0.7, 0.0, 0.25, 0.25],
+                   "legacy Smooth Fall := Smooth, identical smoothing");
+        assert!(e.mod_engine.matrix[24..].iter().all(|m| m[2] == 0.0), "new slots inactive");
+        assert_eq!(e.mod_engine.lfo_cfg[5][0], 5.0);
+        assert_eq!(e.mod_engine.lfo_cfg[6], modulation::DEFAULT_LFO_CFG);
+        assert_eq!(e.mod_engine.lfo_cfg[7], modulation::DEFAULT_LFO_CFG);
+        assert_eq!(e.quad.layer_gains(60, 100), [1.0; 4], "no quad = full/unity");
+        assert_eq!(e.p[P_QUAD_FADER_SOURCE], 0.0);
+        assert_eq!(e.p[P_L2_DRIFT], 0.0);
+        assert_eq!(e.p[P_MUTATION_DEPTH], 0.5);
+        assert_eq!(e.p[P_MOD_SMOOTH_FALL], 0.25, "editor shows stored slot 1");
+    }
+
+    #[test]
+    fn quad_source_actually_drives_fader_and_zones_bite() {
+        let mut e = Engine::new();
+        e.set_param("quad_select", "1");
+        e.set_param("quad_fader_hi", "0.5");
+        e.set_param("quad_select", "2");
+        e.set_param("quad_fader_lo", "0.5");
+        let mut out = vec![0i16; 128 * 2];
+        // every named source, driven through its real MIDI/cursor path
+        let cases: [(&str, &dyn Fn(&mut Engine)); 6] = [
+            ("1", &|e| e.midi(0xB0, 1, 127)),   // Mod Wheel
+            ("2", &|e| e.midi(0xD0, 127, 0)),   // Aftertouch (channel)
+            ("3", &|e| e.orb.x = 1.0),          // Orb X
+            ("4", &|e| e.orb.y = 1.0),          // Orb Y
+            ("5", &|e| e.midi(0xB0, 2, 127)),   // Breath
+            ("6", &|e| e.midi(0xB0, 64, 127)),  // Pedal
+        ];
+        for (src, drive) in cases {
+            e.set_param("quad_fader_source", src);
+            drive(&mut e);
+            e.render(&mut out);
+            assert_eq!(e.quad.fader_gains[..2], [0.0, 1.0], "source {} full", src);
+            assert_eq!(e.mod_engine.sources[modulation::SRC_QUAD_FADER], 1.0,
+                       "matrix hears the same fader");
+        }
+        e.set_param("quad_fader_source", "1");
+        e.midi(0xB0, 1, 0);
+        e.render(&mut out);
+        assert_eq!(e.quad.fader_gains[..2], [1.0, 0.0], "wheel down");
+        e.set_param("quad_fader_source", "0");
+        e.render(&mut out);
+        assert_eq!(e.quad.fader_gains, [1.0; 4], "Off = unity");
+        // key zone bites in the render, not just the gain table
+        let run = |key_lo: &str| {
+            let mut e = Engine::new();
+            for l in 1..4 { e.p[P_L1_MUTE + l * LAYER_STRIDE] = 1.0; }
+            e.p[P_L1_AMP_SUSTAIN] = 1.0;
+            e.set_param("quad_key_lo", key_lo);
+            e.midi(0x90, 60, 110);
+            let mut o = vec![0i16; 8192 * 2];
+            e.render(&mut o);
+            (o.iter().map(|v| (*v as f64).powi(2)).sum::<f64>() / o.len() as f64).sqrt()
+        };
+        assert!(run("0") > 100.0, "inside the zone sounds");
+        assert!(run("61") < 1.0, "below Key Lo is silent");
+    }
+
+    #[test]
+    fn drift_params_reach_their_own_layer_and_poly_at_detects() {
+        let run = |d1: &str, d2: &str| {
+            let mut e = Engine::new();
+            for l in 1..4 { e.p[P_L1_MUTE + l * LAYER_STRIDE] = 1.0; }
+            e.p[P_L1_AMP_SUSTAIN] = 1.0;
+            e.set_param("l1_drift", d1);
+            e.set_param("l2_drift", d2);
+            e.midi(0x90, 60, 110);
+            let mut o = vec![0i16; 22050 * 2];
+            e.render(&mut o);
+            o
+        };
+        assert_ne!(run("1", "0"), run("0", "0"), "L1 Drift moves L1 pitch");
+        assert_eq!(run("0", "1"), run("0", "0"), "muted L2's drift touches nothing");
+        // poly aftertouch through the real MIDI path latches poly mode
+        // and lands on the matching voice only
+        let mut e = Engine::new();
+        assert!(!e.mod_engine.poly_modulation);
+        e.midi(0x90, 60, 100);
+        e.midi(0x90, 64, 100);
+        e.midi(0xA0, 60, 127);
+        assert!(e.mod_engine.poly_modulation, "detected automatically");
+        let at = |e: &Engine, n: u8| (0..alloc::MAX_VOICES)
+            .find(|&i| e.voices.is_active(i) && e.voices.voice(i).note == n)
+            .map(|i| e.dsp[i].vmod.poly_at).unwrap();
+        assert_eq!((at(&e, 60), at(&e, 64)), (1.0, 0.0));
+        // Alternating cycles across the pool through real note-ons
+        let alt: Vec<f32> = [60u8, 64].iter().map(|&n| (0..alloc::MAX_VOICES)
+            .find(|&i| e.voices.is_active(i) && e.voices.voice(i).note == n)
+            .map(|i| e.dsp[i].vmod.alternating).unwrap()).collect();
+        assert_eq!(alt, [1.0, -1.0]);
     }
 }
