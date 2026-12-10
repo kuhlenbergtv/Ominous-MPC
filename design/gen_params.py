@@ -90,10 +90,10 @@ fxTypes = ["Chorus", "Flanger", "Phaser", "Delay", "Ping Pong", "Reverb Hall", "
            "Lo Fi", "Gate", "Limiter", "Widener", "Dual Freq Shift", "Shimmer Verb",
            "Backward Verb", "Pump", "Tape Delay", "Granular Cloud", "Vocoder",
            "Auto Pan", "Saturator", "Comb", "Ensemble", "Dimension"]
-categories = ["Pads Atmos", "Textures", "Arps Seq", "Synth Brass Str", "Acoustic Hybrid",
+categories = ["All", "Pads Atmos", "Textures", "Arps Seq", "Synth Brass Str", "Acoustic Hybrid",
               "Cinematic", "Vintage Analog", "Keys EP", "Bass", "Leads", "Plucks Bells",
               "Drums Perc", "SFX Design", "User"]
-patchTypes = ["Init", "Designed", "Mutant", "Stack", "Split", "Arp", "Texture", "User"]
+patchTypes = ["All", "Init", "Designed", "Mutant", "Stack", "Split", "Arp", "Texture", "User"]
 loopModes = ["Off", "Loop", "Ping Pong"]
 # the approved Omnisphere 2 page set (Dec 10, 2026); View is the real
 # page state the face binds to (engine stores it, state round-trips it)
@@ -138,14 +138,13 @@ for j in range(10):
 while t < 150:
     tgtPtr.append("Macro %d Amt" % (t - 139))  # spike quirk, kept verbatim
     t += 1
-pa = ["Midnight", "Velvet", "Golden", "Silent", "Electric", "Paper", "Iron", "Liquid",
-      "Amber", "Frozen", "Gentle", "Broken", "Solar", "Lunar", "Velvet", "Crystal"]
-pb = ["Glass", "Cathedral", "Meadow", "Circuit", "Harbour", "Mirror", "Garden", "Engine",
-      "Choir", "Desert", "Orchard", "Machine", "River", "Temple", "Meadow", "Signal"]
-pc = ["Pad", "Keys", "Bass", "Lead", "Texture", "Arp", "Strings", "Bell",
-      "Pluck", "Drone", "Pulse", "Sweep", "Hit", "Voice", "Wave", "Mist"]
-patchPtr = ["%s %s %s" % (pa[(i // 80) % 16], pb[(i // 5) % 16], pc[i % 16])
-            for i in range(1200)]
+# Authored library (Dec 10, 2026): names/categories/briefs are the
+# checked metadata, never regenerated placeholder combinations.
+with open(os.path.join(ROOT, "design", "library-metadata.json")) as _f:
+    _library = json.load(_f)
+assert len(_library["presets"]) == 1200
+patchPtr = [p["name"] for p in _library["presets"]]
+assert len(set(patchPtr)) == 1200
 
 
 def build_surface():
@@ -298,8 +297,8 @@ def build_surface():
     addi("Live Slot", 8, 1)
     # display block (3)
     addn("Now Patch", 1200, patchPtr)
-    addn("Now Category", 14, categories)
-    addn("Now Type", 8, patchTypes)
+    addn("Now Category", len(categories), categories)
+    addn("Now Type", len(patchTypes), patchTypes)
     # master (3)
     addf("Master Volume", "%")
     addf("Master Cutoff", "Hz", defn=1.0)

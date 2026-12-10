@@ -36,6 +36,8 @@ mod alloc;
 mod arp;
 mod filters;
 mod fx;
+mod library;
+mod library_gen;
 mod macros;
 mod modulation;
 mod mutation;
@@ -198,22 +200,36 @@ impl Engine {
     /// through this same entry point.
     fn load_program(&mut self, idx: usize) {
         self.program = idx.min(NUM_PROGRAMS - 1);
-        let view = self.p[P_VIEW]; // the page you are on survives a load
+        let (view, cat, typ) = (self.p[P_VIEW], self.p[P_NOW_CATEGORY], self.p[P_NOW_TYPE]);
         self.p = DEFAULTS;
-        self.p[P_VIEW] = view;
+        self.quad = QuadZone::new();
+        let routes = library::author(self.program, &mut self.p,
+            &mut self.mod_engine.matrix, &mut self.mod_engine.lfo_cfg, &mut self.arp.steps);
+        self.p[P_VIEW] = view; self.p[P_NOW_CATEGORY] = cat; self.p[P_NOW_TYPE] = typ;
         self.p[P_NOW_PATCH] = self.program as f32;
-        self.p[P_BROWSER_DIRECTORY] = (self.program / 12 + 1) as f32;
-        // stored patch state resets with the patch (library patches will
-        // load their own matrix/LFO sections through this same path)
-        self.mod_engine.matrix = modulation::default_matrix();
-        self.mod_engine.lfo_cfg = [modulation::DEFAULT_LFO_CFG; modulation::LFO_COUNT];
-        self.quad = QuadZone::new(); // full zones, fader 0..1, source Off (defaults)
-        self.mod_global = VoiceMod::new(); // no smoother tail from the last patch
+        self.mod_global = VoiceMod::new();
         self.sync_editors();
         self.prewarm_wavetables();
         self.stack = StackState::new();
-        self.macros.load_patch(&[]);
+        self.macros.load_patch(&routes);
+        self.page_to_program();
         self.display_rev += 1;
+    }
+
+    fn filtered(&self) -> Vec<usize> {
+        let c = self.p[P_NOW_CATEGORY] as usize; let t = self.p[P_NOW_TYPE] as usize;
+        (0..NUM_PROGRAMS).filter(|&i| (c == 0 || library::category(i) + 1 == c)
+            && (t == 0 || library::patch_type(i) + 1 == t)).collect()
+    }
+    fn page_to_program(&mut self) {
+        let f = self.filtered();
+        self.p[P_BROWSER_DIRECTORY] = f.iter().position(|&i| i == self.program)
+            .map(|n| (n / 12 + 1) as f32).unwrap_or(1.0);
+    }
+    fn step_filtered(&mut self, delta: i32) {
+        let f = self.filtered(); if f.is_empty() { return; }
+        let n = f.iter().position(|&i| i == self.program).unwrap_or(0) as i32;
+        self.load_program(f[(n + delta).rem_euclid(f.len() as i32) as usize]);
     }
 
     // ------------------------------------------------------------ editors
@@ -280,9 +296,12 @@ impl Engine {
     }
 
     /// The patch a browser row (0..12) shows in the current directory.
-    fn browser_row_patch(&self, row: usize) -> usize {
-        let dir = ((self.p[P_BROWSER_DIRECTORY] as usize).saturating_sub(1)).min(99);
-        (dir * 12 + row).min(NUM_PROGRAMS - 1)
+    fn browser_row_patch(&self, row: usize) -> Option<usize> {
+        let f = self.filtered();
+        let pages = (f.len() + 11) / 12;
+        if pages == 0 { return None; }
+        let dir = ((self.p[P_BROWSER_DIRECTORY] as usize).saturating_sub(1)).min(pages - 1);
+        f.get(dir * 12 + row).copied()
     }
 
     fn program_name(&self, idx: usize) -> Option<&'static str> {
@@ -615,9 +634,10 @@ impl Engine {
         let v = v.clamp(lo, hi);
         if idx == P_NOW_PATCH {
             let n = v as usize;
-            if n != self.program {
-                self.load_program(n);
+            if !self.filtered().contains(&n) {
+                self.p[P_NOW_CATEGORY] = 0.0; self.p[P_NOW_TYPE] = 0.0;
             }
+            if n != self.program { self.load_program(n); } else { self.page_to_program(); }
             return;
         }
         // momentary triggers: act only on ON, always self-reset
@@ -638,14 +658,8 @@ impl Engine {
                         self.p[P_ORB_X] = 0.5;
                         self.p[P_ORB_Y] = 0.5;
                     }
-                    P_PREV_PATCH => {
-                        let n = (self.program + NUM_PROGRAMS - 1) % NUM_PROGRAMS;
-                        self.load_program(n);
-                    }
-                    _ => {
-                        let n = (self.program + 1) % NUM_PROGRAMS;
-                        self.load_program(n);
-                    }
+                    P_PREV_PATCH => self.step_filtered(-1),
+                    _ => self.step_filtered(1),
                 }
                 self.display_rev += 1;
             }
@@ -656,15 +670,21 @@ impl Engine {
         if (P_BROWSER_ROW_1..=P_BROWSER_ROW_12).contains(&idx) {
             self.p[idx] = 0.0;
             if v > 0.5 {
-                let n = self.browser_row_patch(idx - P_BROWSER_ROW_1);
-                if n != self.program {
-                    self.load_program(n);
+                if let Some(n) = self.browser_row_patch(idx - P_BROWSER_ROW_1) {
+                    if n != self.program { self.load_program(n); }
                 }
                 self.display_rev += 1;
             }
             return;
         }
         self.p[idx] = v;
+        if idx == P_NOW_CATEGORY || idx == P_NOW_TYPE {
+            self.p[P_BROWSER_DIRECTORY] = 1.0; self.display_rev += 1;
+        }
+        if idx == P_BROWSER_DIRECTORY {
+            let pages = ((self.filtered().len() + 11) / 12).max(1);
+            self.p[idx] = v.min(pages as f32);
+        }
         if idx == P_MOD_SELECT || idx == P_LFO_SELECT || idx == P_QUAD_SELECT {
             self.sync_editors(); // show the newly selected stored values
             self.display_rev += 1;
@@ -695,7 +715,7 @@ impl Engine {
         let mut s = String::with_capacity(NP * 10 + 256);
         s.push_str("QDRA1;");
         for i in 0..NP {
-            s.push_str(&format!("{:.6},", self.p[i]));
+            s.push_str(&format!("{:.9},", self.p[i]));
         }
         s.push_str(";stack;");
         for sl in self.stack.slots.iter() {
@@ -712,20 +732,20 @@ impl Engine {
         s.push_str(";matrix48;");
         for m in self.mod_engine.matrix.iter() {
             for v in m {
-                s.push_str(&format!("{:.6},", v));
+                s.push_str(&format!("{:.9},", v));
             }
         }
         s.push_str(";lfo;");
         for c in self.mod_engine.lfo_cfg.iter() {
             for v in c {
-                s.push_str(&format!("{:.6},", v));
+                s.push_str(&format!("{:.9},", v));
             }
         }
         s.push_str(";quad;");
         for z in self.quad.layers.iter() {
             // editor units: key/vel lo/hi, fade 0..1, fader lo/hi
             s.push_str(&format!(
-                "{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},{:.6},",
+                "{:.9},{:.9},{:.9},{:.9},{:.9},{:.9},{:.9},",
                 z.key_lo, z.key_hi, z.vel_lo, z.vel_hi,
                 z.fade / orbzone::QUAD_FADE_MAX, z.fader_lo, z.fader_hi
             ));
@@ -762,6 +782,10 @@ impl Engine {
             }
         }
         self.program = (self.p[P_NOW_PATCH] as usize).min(NUM_PROGRAMS - 1);
+        { let mut authored = DEFAULTS; let mut m = self.mod_engine.matrix;
+          let mut l = self.mod_engine.lfo_cfg;
+          let routes = library::author(self.program, &mut authored, &mut m, &mut l, &mut self.arp.steps);
+          self.macros.load_patch(&routes); }
         let rest: Vec<&str> = parts.collect();
         let mut j = 0;
         while j < rest.len() {
@@ -922,9 +946,9 @@ impl Engine {
                 if (1..=12).contains(&r) {
                     let patch = self.browser_row_patch(r - 1);
                     if on {
-                        return write(if patch == self.program { "1" } else { "0" }, buf);
+                        return write(if patch == Some(self.program) { "1" } else { "0" }, buf);
                     }
-                    let name = self.program_name(patch).unwrap_or("Init");
+                    let name = patch.and_then(|n| self.program_name(n)).unwrap_or("");
                     // name only: the host display field is 23 chars and patch
                     // names already use it (a number prefix truncated them)
                     return write(name, buf);
@@ -938,7 +962,7 @@ impl Engine {
             } else {
                 self.p[idx]
             };
-            return write(&format!("{:.6}", v), buf);
+            return write(&format!("{:.9}", v), buf);
         }
         None
     }
@@ -1078,6 +1102,9 @@ pub extern "C" fn ominous_song_pos(inst: *mut c_void, ppq: f64, bpm: f64, playin
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn init_engine() -> Engine { let mut e=Engine::new(); e.p=DEFAULTS;
+        e.mod_engine.matrix=modulation::default_matrix();
+        e.mod_engine.lfo_cfg=[modulation::DEFAULT_LFO_CFG;8]; e.macros.load_patch(&[]); e }
 
     #[test]
     fn surface_is_482() {
@@ -1166,7 +1193,7 @@ mod tests {
         // rendered silence by design. The merged Phase 1 oscillators
         // render real audio, so the stale silence assertion is replaced:
         // the cap assertions stand, and the render must now be AUDIBLE.
-        let mut e = Engine::new();
+        let mut e = init_engine();
         for n in 0..40u8 {
             e.midi(0x90, n, 100);
         }
@@ -1268,7 +1295,7 @@ mod tests {
     #[test]
     fn rendered_velocity_curves() {
         let run = |preset: f32, vel: u8| {
-            let mut e = Engine::new();
+            let mut e = init_engine();
             e.p[P_VCURVE_PRESET] = preset;
             e.p[P_MASTER_VOLUME] = 0.1;
             for l in 0..4 {
@@ -1416,10 +1443,11 @@ mod tests {
                     && a.fader_hi == b.fader_hi, "zone {} fade/fader", q);
         }
         assert_eq!(e2.p, e.p);
-        // load_program resets every stored section to shipped defaults
+        // load_program replaces stored sections with the authored patch
         e2.load_program(5);
-        assert_eq!(e2.mod_engine.matrix, modulation::default_matrix());
-        assert_eq!(e2.mod_engine.lfo_cfg, [modulation::DEFAULT_LFO_CFG; 8]);
+        let mut fresh = Engine::new(); fresh.load_program(5);
+        assert_eq!(e2.mod_engine.matrix, fresh.mod_engine.matrix);
+        assert_eq!(e2.mod_engine.lfo_cfg, fresh.mod_engine.lfo_cfg);
         assert_eq!(e2.quad.layer_gains(60, 100), [1.0; 4]);
         assert_eq!(e2.p[P_QUAD_FADER_SOURCE], 0.0);
         assert_eq!(e2.p[P_MUTATION_DEPTH], 0.5);
@@ -1515,7 +1543,7 @@ mod tests {
         // Constant -> L1 Cutoff 1 through a stored slot must change the
         // rendered sound (the filters seam: vmp feeds prepare_voice)
         let run = |amt: &str| {
-            let mut e = Engine::new();
+            let mut e = init_engine();
             for slot in 1..=48 {
                 e.set_param("mod_select", &slot.to_string());
                 e.set_param("mod_amount", "0");
@@ -1572,7 +1600,7 @@ mod tests {
         let mut body = DEFAULTS;
         body[P_L1_F1_CUTOFF] = 0.25;
         let mut st = String::from("QDRA1;");
-        for i in 0..467 { st.push_str(&format!("{:.6},", body[i])); }
+        for i in 0..467 { st.push_str(&format!("{:.9},", body[i])); }
         st.push_str(";stack;0,0,0,0,;live;0,0,0,0,0,0,0,0,;matrix;");
         for k in 0..24 {
             // slot 1: source 26, target 0, amount .7, invert 0, smooth .25
@@ -1684,5 +1712,45 @@ mod tests {
             .find(|&i| e.voices.is_active(i) && e.voices.voice(i).note == n)
             .map(|i| e.dsp[i].vmod.alternating).unwrap()).collect();
         assert_eq!(alt, [1.0, -1.0]);
+    }
+
+    #[test]
+    fn library_filtering_exact() {
+        let mut e=Engine::new();
+        assert_eq!(PARAMS[P_NOW_CATEGORY].names[0],"All");
+        assert_eq!(PARAMS[P_NOW_TYPE].names[0],"All");
+        for c in 0..13 { e.set_param("now_category",&(c+1).to_string());
+            assert!(e.filtered().iter().all(|&i|library::category(i)==c));
+            assert_eq!(e.p[P_BROWSER_DIRECTORY],1.0); }
+        e.set_param("now_category","14"); assert!(e.filtered().is_empty());
+        assert_eq!(get(&mut e,"browser_row_1"),""); assert_eq!(get(&mut e,"browser_row_1_on"),"0");
+        e.set_param("now_category","9"); // Bass 850..940
+        e.load_program(939); e.set_param("next_patch","1"); assert_eq!(e.program,850);
+        e.set_param("prev_patch","1"); assert_eq!(e.program,939);
+        e.set_param("now_type","6"); assert!(e.filtered().is_empty()); // Bass+Arp
+        e.set_param("now_patch","0"); assert_eq!((e.program,e.p[P_NOW_CATEGORY]),(0,0.0));
+    }
+    #[test]
+    #[ignore="full 1200 render sweep; OMINOUS_RANGE=start:end"]
+    fn library_full_sweep() {
+        let r=std::env::var("OMINOUS_RANGE").unwrap_or("0:1200".into());
+        let (a,b)=r.split_once(':').unwrap(); let (a,b)=(a.parse().unwrap(),b.parse().unwrap());
+        let mut hashes=std::collections::HashSet::new(); let mut bad=Vec::new();
+        let (mut lo,mut hi)=(1e9f64,0f64);
+        for i in a..b { let mut e=Engine::new(); e.load_program(i);
+            e.song_pos(0.0,120.0,true);
+            let n=match library::category(i){8=>43,11=>48,9=>65,_=>60};
+            e.midi(0x90,n,104); if matches!(library::category(i),0|1|2|3|4|5|6|7){e.midi(0x90,n+4,100);e.midi(0x90,n+7,100);}
+            let mut o=vec![0i16;44100*2]; e.render(&mut o);
+            let peak=o.iter().map(|x|x.unsigned_abs() as f64).fold(0.,f64::max);
+            let rms=(o.iter().map(|x|(*x as f64).powi(2)).sum::<f64>()/o.len() as f64).sqrt();
+            let dc=o.iter().map(|x|*x as f64).sum::<f64>()/o.len() as f64;
+            lo=lo.min(rms);hi=hi.max(peak);
+            let mut h=1469598103934665603u64; for x in o.iter().step_by(37){h^=*x as u16 as u64;h=h.wrapping_mul(1099511628211);}
+            if peak<700.0||rms<70.0||peak>=32760.0||dc.abs()>2500.0||!hashes.insert(h){
+                bad.push(format!("{i} {} peak={peak:.0} rms={rms:.0} dc={dc:.0}",e.program_name(i).unwrap()));}
+        }
+        println!("sweep {a}..{b} rms_min={lo:.0} peak_max={hi:.0} bad={}",bad.len());
+        assert!(bad.is_empty(),"{}",bad.join("\n"));
     }
 }
