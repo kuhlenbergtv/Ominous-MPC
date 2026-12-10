@@ -55,6 +55,8 @@ struct VoiceDsp {
     oscs: [LayerOsc; LAYERS],
     filters: [DualFilter; LAYERS],
     vmod: VoiceMod,
+    /// patch curve applied once at note-on (zones stay raw)
+    curved: f32,
 }
 
 impl VoiceDsp {
@@ -68,10 +70,12 @@ impl VoiceDsp {
             ],
             filters: [DualFilter::new(), DualFilter::new(), DualFilter::new(), DualFilter::new()],
             vmod: VoiceMod::new(),
+            curved: 1.0,
         }
     }
 
-    fn reset(&mut self, note: u8) {
+    fn reset(&mut self, note: u8, curved: f32) {
+        self.curved = curved;
         for o in self.oscs.iter_mut() {
             o.reset(note);
         }
@@ -178,14 +182,15 @@ impl Engine {
             self.arp.note_on(note);
         }
         let granular = self.patch_is_granular();
+        let curved = filters::curved_velocity(&self.p, velocity);
         let idx = self.voices.note_on(note, velocity, 0, granular);
-        self.dsp[idx].reset(note);
+        self.dsp[idx].reset(note, curved);
         // stack overlaps draw from the SAME pool (slot = 1..=4)
         let slots = self.stack.slots_for_note(&self.p, note, velocity);
         for (slot, gain) in slots {
             if gain > 0.0 && slot > 0 {
                 let sidx = self.voices.note_on(note, velocity, slot, granular);
-                self.dsp[sidx].reset(note);
+                self.dsp[sidx].reset(note, curved);
             }
         }
     }
@@ -257,8 +262,9 @@ impl Engine {
             match ev {
                 arp::ArpEvent::NoteOn { note, velocity } => {
                     let granular = self.patch_is_granular();
+                    let curved = filters::curved_velocity(&self.p, velocity);
                     let idx = self.voices.note_on(note, velocity, 0, granular);
-                    self.dsp[idx].reset(note);
+                    self.dsp[idx].reset(note, curved);
                 }
                 arp::ArpEvent::NoteOff { note } => self.voices.note_off(note, 0),
             }
@@ -300,33 +306,28 @@ impl Engine {
                     drift: 0.0,
                     bend: self.pitch_bend,
                 };
-                self.dsp[vi].filters[l].prepare_block(
-                    &self.mp,
-                    l,
-                    SAMPLE_RATE,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                );
+                let (curved, fenv) = (self.dsp[vi].curved, self.dsp[vi].vmod.filt_env.value);
+                self.dsp[vi].filters[l].prepare_voice(&self.mp, l, SAMPLE_RATE, v.note, curved, fenv);
                 self.dsp[vi].oscs[l].render(
                     &self.mp,
                     l,
                     &ctx,
                     &mut self.layer_scratch[..frames],
                 );
-                let level = self.mp[P_L1_LEVEL + base] * quad_gains[l];
+                let level = self.mp[P_L1_LEVEL + base] * quad_gains[l]
+                    * filters::env_depth(self.mp[P_L1_AMP_VEL_AMT + base], self.dsp[vi].curved);
                 let pan = self.mp[P_L1_PAN + base] * 2.0 - 1.0;
                 let gl = level * (1.0 - pan).sqrt() * std::f32::consts::FRAC_1_SQRT_2 * 1.4142135;
                 let gr = level * (1.0 + pan).sqrt() * std::f32::consts::FRAC_1_SQRT_2 * 1.4142135;
                 let send_v = self.mp[P_L1_SEND_VERB + base];
                 let send_d = self.mp[P_L1_SEND_DELAY + base];
                 for f in 0..frames {
-                    let s = self.dsp[vi].filters[l].process(self.layer_scratch[f]);
-                    self.sum_l[f] += s * gl;
-                    self.sum_r[f] += s * gr;
-                    self.send_l[f] += s * level * send_v.max(send_d);
-                    self.send_r[f] += s * level * send_v.max(send_d);
+                    let x = self.layer_scratch[f];
+                    let (sl, sr) = self.dsp[vi].filters[l].process_stereo(x, x);
+                    self.sum_l[f] += sl * gl;
+                    self.sum_r[f] += sr * gr;
+                    self.send_l[f] += sl * level * send_v.max(send_d);
+                    self.send_r[f] += sr * level * send_v.max(send_d);
                 }
             }
         }
@@ -334,8 +335,9 @@ impl Engine {
         // --- master filter + FX rack (send buses + inserts + master rack) ---
         self.master_filter.prepare_block(&self.mp, SAMPLE_RATE, 0.0, 0.0);
         for f in 0..frames {
-            self.sum_l[f] = self.master_filter.process(self.sum_l[f]);
-            self.sum_r[f] = self.master_filter.process(self.sum_r[f]);
+            let (l, r) = self.master_filter.process_stereo(self.sum_l[f], self.sum_r[f]);
+            self.sum_l[f] = l;
+            self.sum_r[f] = r;
         }
         self.fx.process_block(
             &self.mp,
@@ -418,6 +420,11 @@ impl Engine {
             return;
         }
         self.p[idx] = v;
+        if idx == P_VCURVE_PRESET {
+            filters::apply_vcurve_preset(&mut self.p);
+        } else if (P_VCURVE_POINT_X..=P_VCURVE_OFFSET).contains(&idx) {
+            self.p[P_VCURVE_PRESET] = 4.0; // editing the Zoom = Custom
+        }
         if idx == P_STACK_SLOT_SELECT || idx == P_STACK_PATCH_STEP {
             self.stack.apply_editor(&self.p);
         }
@@ -680,9 +687,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn surface_is_frozen_566_and_inside_rules() {
-        assert_eq!(NP, 566);
-        assert_eq!(PARAMS.len(), 566);
+    fn surface_is_frozen_566_plus_appended_34() {
+        // 0..=565 frozen; 566..=599 appended Dec 10, 2026 (velocity
+        // curves + filter zoom). Count is the unproven hardware
+        // dimension and grew 566 -> 600: first Live III load settles it.
+        assert_eq!(NP, 600);
+        assert_eq!(PARAMS.len(), 600);
+        assert_eq!(PARAMS[565].key, "master_res");
+        assert_eq!(PARAMS[566].key, "vcurve_preset");
         for (i, p) in PARAMS.iter().enumerate() {
             match p.kind {
                 Kind::Float => {
@@ -839,5 +851,30 @@ mod tests {
         e.render(&mut out);
         // 8 granular voices at density 0.5 -> ask 32 -> 32*8 = 256 grains
         assert_eq!(e.grains.total(), 256);
+    }
+
+    #[test]
+    fn rendered_velocity_curves() {
+        let run = |preset: f32, vel: u8| {
+            let mut e = Engine::new();
+            e.p[P_VCURVE_PRESET] = preset;
+            e.p[P_MASTER_VOLUME] = 0.1;
+            for l in 0..4 {
+                e.p[P_L1_AMP_VEL_AMT + l * LAYER_STRIDE] = 1.0;
+            }
+            e.midi(0x90, 60, vel);
+            let mut out = vec![0i16; 8192 * 2];
+            e.render(&mut out);
+            out
+        };
+        let rms = |o: &[i16]| (o.iter().map(|v| (*v as f64).powi(2)).sum::<f64>() / o.len() as f64).sqrt();
+        // Linear, amount 1: RMS ratio = velocity ratio within 0.2 dB.
+        let (a, b) = (rms(&run(0.0, 32)), rms(&run(0.0, 127)));
+        assert!(a > 10.0, "audible {}", a);
+        let want = 127.0f64 / 32.0;
+        assert!((20.0 * ((b / a) / want).log10()).abs() < 0.2, "ratio {} want {}", b / a, want);
+        // Flat: identical renders across velocities (wavetable mode;
+        // raw velocity only picks sample layers).
+        assert_eq!(run(3.0, 32), run(3.0, 127));
     }
 }

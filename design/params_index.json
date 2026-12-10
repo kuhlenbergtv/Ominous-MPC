@@ -469,7 +469,7 @@
   "offset": null,
   "unit": "Hz",
   "names": null,
-  "default": 0.5,
+  "default": 0.8,
   "owner": "filters"
  },
  "l1_f1_res": {
@@ -480,7 +480,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.15,
   "owner": "filters"
  },
  "l1_f1_env_amt": {
@@ -524,7 +524,7 @@
   "offset": null,
   "unit": "Hz",
   "names": null,
-  "default": 0.5,
+  "default": 0.8,
   "owner": "filters"
  },
  "l1_f2_res": {
@@ -535,7 +535,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.15,
   "owner": "filters"
  },
  "l1_filter_routing": {
@@ -568,7 +568,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "filters"
  },
  "l1_amp_attack": {
@@ -1206,7 +1206,7 @@
   "offset": null,
   "unit": "Hz",
   "names": null,
-  "default": 0.5,
+  "default": 0.8,
   "owner": "filters"
  },
  "l2_f1_res": {
@@ -1217,7 +1217,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.15,
   "owner": "filters"
  },
  "l2_f1_env_amt": {
@@ -1261,7 +1261,7 @@
   "offset": null,
   "unit": "Hz",
   "names": null,
-  "default": 0.5,
+  "default": 0.8,
   "owner": "filters"
  },
  "l2_f2_res": {
@@ -1272,7 +1272,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.15,
   "owner": "filters"
  },
  "l2_filter_routing": {
@@ -1305,7 +1305,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "filters"
  },
  "l2_amp_attack": {
@@ -1943,7 +1943,7 @@
   "offset": null,
   "unit": "Hz",
   "names": null,
-  "default": 0.5,
+  "default": 0.8,
   "owner": "filters"
  },
  "l3_f1_res": {
@@ -1954,7 +1954,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.15,
   "owner": "filters"
  },
  "l3_f1_env_amt": {
@@ -1998,7 +1998,7 @@
   "offset": null,
   "unit": "Hz",
   "names": null,
-  "default": 0.5,
+  "default": 0.8,
   "owner": "filters"
  },
  "l3_f2_res": {
@@ -2009,7 +2009,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.15,
   "owner": "filters"
  },
  "l3_filter_routing": {
@@ -2042,7 +2042,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "filters"
  },
  "l3_amp_attack": {
@@ -2680,7 +2680,7 @@
   "offset": null,
   "unit": "Hz",
   "names": null,
-  "default": 0.5,
+  "default": 0.8,
   "owner": "filters"
  },
  "l4_f1_res": {
@@ -2691,7 +2691,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.15,
   "owner": "filters"
  },
  "l4_f1_env_amt": {
@@ -2735,7 +2735,7 @@
   "offset": null,
   "unit": "Hz",
   "names": null,
-  "default": 0.5,
+  "default": 0.8,
   "owner": "filters"
  },
  "l4_f2_res": {
@@ -2746,7 +2746,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.15,
   "owner": "filters"
  },
  "l4_filter_routing": {
@@ -2779,7 +2779,7 @@
   "offset": null,
   "unit": "%",
   "names": null,
-  "default": 0.5,
+  "default": 0.0,
   "owner": "filters"
  },
  "l4_amp_attack": {
@@ -6211,7 +6211,7 @@
   "offset": null,
   "unit": "Hz",
   "names": null,
-  "default": 0.5,
+  "default": 1.0,
   "owner": "filters"
  },
  "master_res": {
@@ -6222,7 +6222,381 @@
   "offset": null,
   "unit": "%",
   "names": null,
+  "default": 0.0,
+  "owner": "filters"
+ },
+ "vcurve_preset": {
+  "index": 566,
+  "name": "VCurve Preset",
+  "kind": "name",
+  "steps": 5,
+  "offset": null,
+  "unit": null,
+  "names": 5,
+  "default": 0.0,
+  "owner": "filters"
+ },
+ "vcurve_point_x": {
+  "index": 567,
+  "name": "VCurve Point X",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
   "default": 0.5,
+  "owner": "filters"
+ },
+ "vcurve_point_y": {
+  "index": 568,
+  "name": "VCurve Point Y",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "vcurve_slope": {
+  "index": 569,
+  "name": "VCurve Slope",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "vcurve_offset": {
+  "index": 570,
+  "name": "VCurve Offset",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "master_filter_mode": {
+  "index": 571,
+  "name": "Master Filter Mode",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 0.0,
+  "owner": "filters"
+ },
+ "l1_filt_vel_amt": {
+  "index": 572,
+  "name": "L1 Filt Vel Amt",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": "%",
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l1_filter_spread": {
+  "index": 573,
+  "name": "L1 Filter Spread",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l1_filter_gain": {
+  "index": 574,
+  "name": "L1 Filter Gain",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": "%",
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l1_filter_power": {
+  "index": 575,
+  "name": "L1 Filter Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l1_f1_power": {
+  "index": 576,
+  "name": "L1 F1 Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l1_f2_power": {
+  "index": 577,
+  "name": "L1 F2 Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l1_key_invert": {
+  "index": 578,
+  "name": "L1 Key Invert",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 0.0,
+  "owner": "filters"
+ },
+ "l2_filt_vel_amt": {
+  "index": 579,
+  "name": "L2 Filt Vel Amt",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": "%",
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l2_filter_spread": {
+  "index": 580,
+  "name": "L2 Filter Spread",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l2_filter_gain": {
+  "index": 581,
+  "name": "L2 Filter Gain",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": "%",
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l2_filter_power": {
+  "index": 582,
+  "name": "L2 Filter Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l2_f1_power": {
+  "index": 583,
+  "name": "L2 F1 Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l2_f2_power": {
+  "index": 584,
+  "name": "L2 F2 Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l2_key_invert": {
+  "index": 585,
+  "name": "L2 Key Invert",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 0.0,
+  "owner": "filters"
+ },
+ "l3_filt_vel_amt": {
+  "index": 586,
+  "name": "L3 Filt Vel Amt",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": "%",
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l3_filter_spread": {
+  "index": 587,
+  "name": "L3 Filter Spread",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l3_filter_gain": {
+  "index": 588,
+  "name": "L3 Filter Gain",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": "%",
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l3_filter_power": {
+  "index": 589,
+  "name": "L3 Filter Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l3_f1_power": {
+  "index": 590,
+  "name": "L3 F1 Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l3_f2_power": {
+  "index": 591,
+  "name": "L3 F2 Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l3_key_invert": {
+  "index": 592,
+  "name": "L3 Key Invert",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 0.0,
+  "owner": "filters"
+ },
+ "l4_filt_vel_amt": {
+  "index": 593,
+  "name": "L4 Filt Vel Amt",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": "%",
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l4_filter_spread": {
+  "index": 594,
+  "name": "L4 Filter Spread",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": null,
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l4_filter_gain": {
+  "index": 595,
+  "name": "L4 Filter Gain",
+  "kind": "float",
+  "steps": null,
+  "offset": null,
+  "unit": "%",
+  "names": null,
+  "default": 0.5,
+  "owner": "filters"
+ },
+ "l4_filter_power": {
+  "index": 596,
+  "name": "L4 Filter Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l4_f1_power": {
+  "index": 597,
+  "name": "L4 F1 Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l4_f2_power": {
+  "index": 598,
+  "name": "L4 F2 Power",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 1.0,
+  "owner": "filters"
+ },
+ "l4_key_invert": {
+  "index": 599,
+  "name": "L4 Key Invert",
+  "kind": "name",
+  "steps": 2,
+  "offset": null,
+  "unit": null,
+  "names": 2,
+  "default": 0.0,
   "owner": "filters"
  }
 }

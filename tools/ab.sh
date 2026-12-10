@@ -46,7 +46,7 @@ echo "== armv7 (qemu) =="
 
 echo "== cross-arch surface identity =="
 if diff -q "$OUT/aarch64.csv" "$OUT/armv7.csv" >/dev/null; then
-  echo "IDENTICAL: aarch64 surface == armv7 surface (all 566 rows)"
+  echo "IDENTICAL: aarch64 surface == armv7 surface (all rows)"
 else
   echo "FAIL: surfaces differ across architectures"; diff "$OUT/aarch64.csv" "$OUT/armv7.csv" | head; exit 1
 fi

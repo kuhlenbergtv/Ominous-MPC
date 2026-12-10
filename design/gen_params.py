@@ -38,8 +38,8 @@ def add(name, kind, steps=0, offset=0, label="", names=None, defn=0.0):
                   label=label, names=names, defn=defn))
 
 
-def addf(n, lab=""):
-    add(n, FLOAT, label=lab, defn=0.5)
+def addf(n, lab="", defn=0.5):
+    add(n, FLOAT, label=lab, defn=defn)
 
 
 def addi(n, steps, off, defn=None):
@@ -50,17 +50,20 @@ def addi(n, steps, off, defn=None):
     add(n, INT, steps=steps, offset=off, defn=defn)
 
 
-def addn(n, steps, names):
-    add(n, NAME, steps=steps, names=names)
+def addn(n, steps, names, defn=0.0):
+    add(n, NAME, steps=steps, names=names, defn=defn)
 
 
 # ---- name lists (identical to tetra_surface.c) ----
 oscModes = ["Wavetable", "Sample", "Granular", "Synth"]
 waveshapes = ["Soft Clip", "Hard Clip", "Foldback", "Tube", "Rectify", "Bit Crush"]
 glideCurves = ["Linear", "OB Curve", "Mini Curve", "ARP Curve", "Glissando"]
-filterTypes = ["Classic LP", "Jupiter LP", "Beefy LP", "OB LP", "French BP", "Subtle HP",
-               "Sauce LP", "StateVar LP", "StateVar BP", "StateVar HP", "Vowel", "Resonator",
-               "Comb Plus", "Comb Minus", "Ladder 24", "Ladder 12", "Diode", "Formant"]
+filterTypes = ["LP Gentle 6", "LP Crisp 12", "LP Warm 12", "LP Juicy 12",
+               "LP Warm 24", "LP Smooth 24", "LP Edge 24", "LP Power 24",
+               "LP Resonant", "HP Crisp 12", "HP Juicy 12", "HP Juicy 24",
+               "HP Power 24", "BP 12", "BP 24", "Notch", "Formant", "Resonator"]
+vcurves = ["Linear", "Exp Positive", "Exp Negative", "Flat", "Custom"]
+masterModes = ["LPF", "HPF"]
 routings = ["Series", "Parallel", "Single"]
 lfoShapes = ["Sine", "Triangle", "Square", "Saw Up", "Saw Down", "Ramp", "S and H", "Noise"]
 syncRates = ["Free", "1/1", "1/2", "1/2 T", "1/4", "1/4 T", "1/8", "1/8 T", "1/16", "1/16 T",
@@ -164,16 +167,16 @@ def build_surface():
         addi("L%d Bend Down" % l, 13, 0)
         # filters (11)
         addn("L%d F1 Type" % l, 18, filterTypes)
-        addf("L%d F1 Cutoff" % l, "Hz")
-        addf("L%d F1 Res" % l, "%")
+        addf("L%d F1 Cutoff" % l, "Hz", defn=0.8)
+        addf("L%d F1 Res" % l, "%", defn=0.15)
         addf("L%d F1 Env Amt" % l, "%")
         addf("L%d F1 Key Track" % l, "%")
         addn("L%d F2 Type" % l, 18, filterTypes)
-        addf("L%d F2 Cutoff" % l, "Hz")
-        addf("L%d F2 Res" % l, "%")
+        addf("L%d F2 Cutoff" % l, "Hz", defn=0.8)
+        addf("L%d F2 Res" % l, "%", defn=0.15)
         addn("L%d Filter Routing" % l, 3, routings)
         addf("L%d Filter Mix" % l, "%")
-        addf("L%d Filter Saturate" % l, "%")
+        addf("L%d Filter Saturate" % l, "%", defn=0.0)
         # amp env (5)
         addf("L%d Amp Attack" % l, "ms")
         addf("L%d Amp Decay" % l, "ms")
@@ -272,13 +275,30 @@ def build_surface():
     addn("Now Type", 8, patchTypes)
     # master (3)
     addf("Master Volume", "%")
-    addf("Master Cutoff", "Hz")
-    addf("Master Res", "%")
+    addf("Master Cutoff", "Hz", defn=1.0)
+    addf("Master Res", "%", defn=0.0)
+    # ---- APPEND-ONLY Dec 10, 2026: Omnisphere 2 velocity + filter zoom
+    # (indices 566..=599; 0..=565 untouched). Wallace: "1:1 velocity
+    # curves and low pass high pass". Spec: ominous-velocity-filter-spec.
+    addn("VCurve Preset", 5, vcurves)
+    addf("VCurve Point X")
+    addf("VCurve Point Y")
+    addf("VCurve Slope")    # 0..1 -> slope 0..2 (0.5 = 1)
+    addf("VCurve Offset")   # 0..1 -> -0.5..+0.5 (0.5 = 0)
+    addn("Master Filter Mode", 2, masterModes)
+    for l in range(1, 5):
+        addf("L%d Filt Vel Amt" % l, "%")
+        addf("L%d Filter Spread" % l)  # centre = none, ends = +-1 octave L/R
+        addf("L%d Filter Gain" % l, "%")  # 0 = mute, 0.5 = unity, 1 = +9.54 dB
+        addn("L%d Filter Power" % l, 2, onOff, defn=1.0)
+        addn("L%d F1 Power" % l, 2, onOff, defn=1.0)
+        addn("L%d F2 Power" % l, 2, onOff, defn=1.0)
+        addn("L%d Key Invert" % l, 2, onOff)
 
 
 # ---- module ownership (interface freeze; see design/INTERFACES.md) ----
 def owner(name):
-    if re.match(r"L\d (F1|F2|Filter )", name) or name in ("Master Cutoff", "Master Res"):
+    if re.match(r"L\d (F1|F2|Filter |Filt |Key )", name) or name.startswith("VCurve ") or name in ("Master Cutoff", "Master Res", "Master Filter Mode"):
         return "filters"
     if re.match(r"L\d (Amp |FEnv )", name) or name.startswith(("ModEnv ", "LFO ", "Mod ")):
         return "modulation"
@@ -303,17 +323,17 @@ def key_of(name):
 
 def real_default(p):
     if p["kind"] == FLOAT:
-        return 0.5
+        return float(p["defn"])
     if p["kind"] == INT:
         if p["defn"] is not None:
             return float(p["defn"])
         return float(p["offset"])
-    return 0.0
+    return float(p["defn"] or 0.0)
 
 
 def main():
     build_surface()
-    assert len(P) == 566, "surface must be 566 params, got %d" % len(P)
+    assert len(P) == 600, "surface must be 600 params (566 frozen + 34 appended), got %d" % len(P)
     keys = [key_of(p["name"]) for p in P]
     assert len(set(keys)) == len(keys), "key collision"
     for p, k in zip(P, keys):
@@ -327,7 +347,7 @@ def main():
     params = []
     for p in P:
         if p["kind"] == FLOAT:
-            d = {"key": p["key"], "name": p["name"], "min": 0, "max": 1, "default": 0.5}
+            d = {"key": p["key"], "name": p["name"], "min": 0, "max": 1, "default": real_default(p)}
             if p["label"]:
                 d["unit"] = p["label"]
         elif p["kind"] == INT:
@@ -335,7 +355,7 @@ def main():
                  "max": p["offset"] + p["steps"] - 1, "default": int(real_default(p)),
                  "display": "int"}
         else:
-            d = {"key": p["key"], "name": p["name"], "options": p["names"], "default": 0}
+            d = {"key": p["key"], "name": p["name"], "options": p["names"], "default": int(real_default(p))}
         params.append(d)
     with open(os.path.join(ROOT, "vst", "params.json"), "w") as f:
         json.dump({"name": "Ominous", "params": params}, f, indent=1)
