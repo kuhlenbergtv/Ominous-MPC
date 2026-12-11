@@ -6,7 +6,7 @@ waveshape oscillators, Harmonia, unison, per-layer frequency shifter and
 drift), dual filters (36 models), a **48-slot mod matrix**, the **Orb**,
 **Quadzone** layer zones, a 32-step arpeggiator, a performance **stack**
 of 4 patches with 8 live slots, a 6-slot FX rack + 4-slot Master rack +
-2 send buses (36 FX units), and six adaptive macros. 1,200-patch library in 13 categories plus empty User. No third-party content: all DSP, soundsources and presets are
+2 send buses (36 FX units), and six adaptive macros. 1,100-patch trap library in 10 categories plus empty User. No third-party content: all DSP, soundsources and presets are
 authored in-house.
 
 - **uid:** `QDRA` · **VST2** via the family mpc-vst-plugins wrapper
@@ -18,7 +18,7 @@ authored in-house.
 
 ![Ominous MPC](docs/face.png)
 
-**v1.0.0** — 482 parameters, 1,200 presets, the approved 19-page face
+**v1.1.0** — 483 parameters, 1,100 trap presets (Atmospheric Keys 220 headline; no Drums/SFX), transpose, Solo = mono one voice, stuck-voice and dead-tap fixes, live macros, the approved 19-page face
 (every pictured wireable control works by touch; primary controls on
 Q-Links, big knob scrolls patches), universal Gen 1 + Gen 2, both
 install forms (copy-the-folder and installer). First Live III and

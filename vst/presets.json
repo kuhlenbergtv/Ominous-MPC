@@ -1,7203 +1,6603 @@
 {
  "presets": [
   {
-   "name": "Pad Midnight Glass",
+   "name": "Atmo Rain Diamonds",
    "values": {
     "now_patch": 0
    }
   },
   {
-   "name": "Pad Crystal Harbor",
+   "name": "Atmo Rain Smoke",
    "values": {
     "now_patch": 1
    }
   },
   {
-   "name": "Pad Frosted Moonlight",
+   "name": "Atmo Rain Garden",
    "values": {
     "now_patch": 2
    }
   },
   {
-   "name": "Pad Silent Aurora",
+   "name": "Atmo Rain Signal",
    "values": {
     "now_patch": 3
    }
   },
   {
-   "name": "Pad Paper Lantern Glow",
+   "name": "Atmo Rain Velvet",
    "values": {
     "now_patch": 4
    }
   },
   {
-   "name": "Pad Thin Ice Horizon",
+   "name": "Atmo Rain Orbit",
    "values": {
     "now_patch": 5
    }
   },
   {
-   "name": "Pad Opal Morning",
+   "name": "Atmo Rain Chapel",
    "values": {
     "now_patch": 6
    }
   },
   {
-   "name": "Pad Velvet Skylight",
+   "name": "Atmo Rain Freeway",
    "values": {
     "now_patch": 7
    }
   },
   {
-   "name": "Pad Blue Window Mist",
+   "name": "Atmo Rain Lantern",
    "values": {
     "now_patch": 8
    }
   },
   {
-   "name": "Pad Shimmering Vale",
+   "name": "Atmo Rain Mezzanine",
    "values": {
     "now_patch": 9
    }
   },
   {
-   "name": "Pad Cold Silk River",
+   "name": "Atmo Rain Phantom",
    "values": {
     "now_patch": 10
    }
   },
   {
-   "name": "Pad Distant Bell Air",
+   "name": "Atmo Rain Rooftop",
    "values": {
     "now_patch": 11
    }
   },
   {
-   "name": "Pad Winter Sun Halo",
+   "name": "Atmo Rain Satellite",
    "values": {
     "now_patch": 12
    }
   },
   {
-   "name": "Pad Floating Prism",
+   "name": "Atmo Rain Temple",
    "values": {
     "now_patch": 13
    }
   },
   {
-   "name": "Pad Pale Cathedral",
+   "name": "Atmo Rain Underglow",
    "values": {
     "now_patch": 14
    }
   },
   {
-   "name": "Pad Glasshouse Rain",
+   "name": "Atmo Rain Waterfall",
    "values": {
     "now_patch": 15
    }
   },
   {
-   "name": "Pad Tides Of The Moon",
+   "name": "Atmo Rain Zenith",
    "values": {
     "now_patch": 16
    }
   },
   {
-   "name": "Pad Transparent Bloom",
+   "name": "Atmo Rain Marble",
    "values": {
     "now_patch": 17
    }
   },
   {
-   "name": "Pad Silver Meadow",
+   "name": "Atmo Rain Penthouse",
    "values": {
     "now_patch": 18
    }
   },
   {
-   "name": "Pad Breath Of Dawn",
+   "name": "Atmo Rain Eclipse",
    "values": {
     "now_patch": 19
    }
   },
   {
-   "name": "Pad Icy Constellation",
+   "name": "Atmo Rain Fountain",
    "values": {
     "now_patch": 20
    }
   },
   {
-   "name": "Pad Quiet Starfield",
+   "name": "Atmo Rain Mirage",
    "values": {
     "now_patch": 21
    }
   },
   {
-   "name": "Pad Mirrored Lake",
+   "name": "Atmo Glass City",
    "values": {
     "now_patch": 22
    }
   },
   {
-   "name": "Pad Frost Window Ferns",
+   "name": "Atmo Glass Skyline",
    "values": {
     "now_patch": 23
    }
   },
   {
-   "name": "Pad Air Over Marble",
+   "name": "Atmo Glass Halo",
    "values": {
     "now_patch": 24
    }
   },
   {
-   "name": "Pad Dew On Antennas",
+   "name": "Atmo Glass Mirror",
    "values": {
     "now_patch": 25
    }
   },
   {
-   "name": "Pad High Cloud Choir",
+   "name": "Atmo Glass Rain",
    "values": {
     "now_patch": 26
    }
   },
   {
-   "name": "Pad Luminous Hollow",
+   "name": "Atmo Glass Hotel",
    "values": {
     "now_patch": 27
    }
   },
   {
-   "name": "Pad Sapphire Draft",
+   "name": "Atmo Glass Avenue",
    "values": {
     "now_patch": 28
    }
   },
   {
-   "name": "Pad Gentle Refraction",
+   "name": "Atmo Glass Moon",
    "values": {
     "now_patch": 29
    }
   },
   {
-   "name": "Pad Moonlit Porcelain",
+   "name": "Atmo Glass Diamonds",
    "values": {
     "now_patch": 30
    }
   },
   {
-   "name": "Pad Endless Sky Room",
+   "name": "Atmo Glass Smoke",
    "values": {
     "now_patch": 31
    }
   },
   {
-   "name": "Pad Amber Circuit",
+   "name": "Atmo Glass Garden",
    "values": {
     "now_patch": 32
    }
   },
   {
-   "name": "Pad Dusty Sunset",
+   "name": "Atmo Glass Signal",
    "values": {
     "now_patch": 33
    }
   },
   {
-   "name": "Pad Tape Warm Horizon",
+   "name": "Atmo Glass Velvet",
    "values": {
     "now_patch": 34
    }
   },
   {
-   "name": "Pad Copper Evening",
+   "name": "Atmo Glass Orbit",
    "values": {
     "now_patch": 35
    }
   },
   {
-   "name": "Pad Soft Voltage",
+   "name": "Atmo Glass Chapel",
    "values": {
     "now_patch": 36
    }
   },
   {
-   "name": "Pad Sunday Synth Room",
+   "name": "Atmo Glass Freeway",
    "values": {
     "now_patch": 37
    }
   },
   {
-   "name": "Pad Golden Hour Drift",
+   "name": "Atmo Glass Lantern",
    "values": {
     "now_patch": 38
    }
   },
   {
-   "name": "Pad Analog Embrace",
+   "name": "Atmo Glass Mezzanine",
    "values": {
     "now_patch": 39
    }
   },
   {
-   "name": "Pad Burnt Orange Haze",
+   "name": "Atmo Glass Phantom",
    "values": {
     "now_patch": 40
    }
   },
   {
-   "name": "Pad Velour Oscillators",
+   "name": "Atmo Glass Rooftop",
    "values": {
     "now_patch": 41
    }
   },
   {
-   "name": "Pad Mellow Polysynth",
+   "name": "Atmo Glass Satellite",
    "values": {
     "now_patch": 42
    }
   },
   {
-   "name": "Pad Cedar And Current",
+   "name": "Atmo Glass Temple",
    "values": {
     "now_patch": 43
    }
   },
   {
-   "name": "Pad Warm Static Kiss",
+   "name": "Atmo Glass Underglow",
    "values": {
     "now_patch": 44
    }
   },
   {
-   "name": "Pad Sunbaked Vinyl",
+   "name": "Atmo Glass Waterfall",
    "values": {
     "now_patch": 45
    }
   },
   {
-   "name": "Pad Honeyed Saw Waves",
+   "name": "Atmo Glass Zenith",
    "values": {
     "now_patch": 46
    }
   },
   {
-   "name": "Pad Cozy Control Room",
+   "name": "Atmo Glass Marble",
    "values": {
     "now_patch": 47
    }
   },
   {
-   "name": "Pad Retrograde Summer",
+   "name": "Atmo Glass Penthouse",
    "values": {
     "now_patch": 48
    }
   },
   {
-   "name": "Pad Butterscotch Sky",
+   "name": "Atmo Glass Eclipse",
    "values": {
     "now_patch": 49
    }
   },
   {
-   "name": "Pad Low Sun Chorus",
+   "name": "Atmo Glass Fountain",
    "values": {
     "now_patch": 50
    }
   },
   {
-   "name": "Pad Faded Neon Warmth",
+   "name": "Atmo Glass Mirage",
    "values": {
     "now_patch": 51
    }
   },
   {
-   "name": "Pad Peach Fuzz Chords",
+   "name": "Atmo Velvet City",
    "values": {
     "now_patch": 52
    }
   },
   {
-   "name": "Pad Saffron Blanket",
+   "name": "Atmo Velvet Skyline",
    "values": {
     "now_patch": 53
    }
   },
   {
-   "name": "Pad Slow Tube Glow",
+   "name": "Atmo Velvet Halo",
    "values": {
     "now_patch": 54
    }
   },
   {
-   "name": "Pad Maple Syrup Synth",
+   "name": "Atmo Velvet Mirror",
    "values": {
     "now_patch": 55
    }
   },
   {
-   "name": "Pad Hearthside Strings",
+   "name": "Atmo Velvet Rain",
    "values": {
     "now_patch": 56
    }
   },
   {
-   "name": "Pad Brown Sugar Swell",
+   "name": "Atmo Velvet Hotel",
    "values": {
     "now_patch": 57
    }
   },
   {
-   "name": "Pad Toasted Almond Air",
+   "name": "Atmo Velvet Avenue",
    "values": {
     "now_patch": 58
    }
   },
   {
-   "name": "Pad Cinnamon Orbit",
+   "name": "Atmo Velvet Moon",
    "values": {
     "now_patch": 59
    }
   },
   {
-   "name": "Pad Gentle Saturator",
+   "name": "Atmo Velvet Diamonds",
    "values": {
     "now_patch": 60
    }
   },
   {
-   "name": "Pad Old Radio Summer",
+   "name": "Atmo Velvet Smoke",
    "values": {
     "now_patch": 61
    }
   },
   {
-   "name": "Pad Melted Cassette",
+   "name": "Atmo Velvet Garden",
    "values": {
     "now_patch": 62
    }
   },
   {
-   "name": "Pad Vanilla Voltage",
+   "name": "Atmo Velvet Signal",
    "values": {
     "now_patch": 63
    }
   },
   {
-   "name": "Pad Abandoned Station",
+   "name": "Atmo Velvet Orbit",
    "values": {
     "now_patch": 64
    }
   },
   {
-   "name": "Pad Black Water Veil",
+   "name": "Atmo Velvet Chapel",
    "values": {
     "now_patch": 65
    }
   },
   {
-   "name": "Pad Underground Rain",
+   "name": "Atmo Velvet Freeway",
    "values": {
     "now_patch": 66
    }
   },
   {
-   "name": "Pad Ashes In Orbit",
+   "name": "Atmo Velvet Lantern",
    "values": {
     "now_patch": 67
    }
   },
   {
-   "name": "Pad Forgotten Reactor",
+   "name": "Atmo Velvet Mezzanine",
    "values": {
     "now_patch": 68
    }
   },
   {
-   "name": "Pad Midnight Suburb",
+   "name": "Atmo Velvet Phantom",
    "values": {
     "now_patch": 69
    }
   },
   {
-   "name": "Pad Hollow Mountain",
+   "name": "Atmo Velvet Rooftop",
    "values": {
     "now_patch": 70
    }
   },
   {
-   "name": "Pad Smoke Over Ruins",
+   "name": "Atmo Velvet Satellite",
    "values": {
     "now_patch": 71
    }
   },
   {
-   "name": "Pad Cold Factory Dawn",
+   "name": "Atmo Velvet Temple",
    "values": {
     "now_patch": 72
    }
   },
   {
-   "name": "Pad Drowned Piano Hall",
+   "name": "Atmo Velvet Underglow",
    "values": {
     "now_patch": 73
    }
   },
   {
-   "name": "Pad Night Shift Fog",
+   "name": "Atmo Velvet Waterfall",
    "values": {
     "now_patch": 74
    }
   },
   {
-   "name": "Pad Basement Cathedral",
+   "name": "Atmo Velvet Zenith",
    "values": {
     "now_patch": 75
    }
   },
   {
-   "name": "Pad Iron Lung Breeze",
+   "name": "Atmo Velvet Marble",
    "values": {
     "now_patch": 76
    }
   },
   {
-   "name": "Pad Empty Shopping Mall",
+   "name": "Atmo Velvet Penthouse",
    "values": {
     "now_patch": 77
    }
   },
   {
-   "name": "Pad Grave Of Satellites",
+   "name": "Atmo Velvet Eclipse",
    "values": {
     "now_patch": 78
    }
   },
   {
-   "name": "Pad Dark Matter Lullaby",
+   "name": "Atmo Velvet Fountain",
    "values": {
     "now_patch": 79
    }
   },
   {
-   "name": "Pad Soot Over Starlight",
+   "name": "Atmo Velvet Mirage",
    "values": {
     "now_patch": 80
    }
   },
   {
-   "name": "Pad Tunnel Vision Air",
+   "name": "Atmo Neon City",
    "values": {
     "now_patch": 81
    }
   },
   {
-   "name": "Pad Frozen Battlefield",
+   "name": "Atmo Neon Skyline",
    "values": {
     "now_patch": 82
    }
   },
   {
-   "name": "Pad Obsidian Garden",
+   "name": "Atmo Neon Halo",
    "values": {
     "now_patch": 83
    }
   },
   {
-   "name": "Pad Ghost Frequency",
+   "name": "Atmo Neon Mirror",
    "values": {
     "now_patch": 84
    }
   },
   {
-   "name": "Pad Empty Observatory",
+   "name": "Atmo Neon Rain",
    "values": {
     "now_patch": 85
    }
   },
   {
-   "name": "Pad Ominous Low Cloud",
+   "name": "Atmo Neon Hotel",
    "values": {
     "now_patch": 86
    }
   },
   {
-   "name": "Pad Signal Under Snow",
+   "name": "Atmo Neon Avenue",
    "values": {
     "now_patch": 87
    }
   },
   {
-   "name": "Pad Charcoal Heaven",
+   "name": "Atmo Neon Moon",
    "values": {
     "now_patch": 88
    }
   },
   {
-   "name": "Pad Nocturnal Machinery",
+   "name": "Atmo Neon Diamonds",
    "values": {
     "now_patch": 89
    }
   },
   {
-   "name": "Pad Void Between Cities",
+   "name": "Atmo Neon Smoke",
    "values": {
     "now_patch": 90
    }
   },
   {
-   "name": "Pad Sleeping Volcano",
+   "name": "Atmo Neon Garden",
    "values": {
     "now_patch": 91
    }
   },
   {
-   "name": "Pad Rust Belt Aurora",
+   "name": "Atmo Neon Signal",
    "values": {
     "now_patch": 92
    }
   },
   {
-   "name": "Pad Cavern Of Wires",
+   "name": "Atmo Neon Velvet",
    "values": {
     "now_patch": 93
    }
   },
   {
-   "name": "Pad Final Transmission",
+   "name": "Atmo Neon Orbit",
    "values": {
     "now_patch": 94
    }
   },
   {
-   "name": "Pad Shadow Reservoir",
+   "name": "Atmo Neon Chapel",
    "values": {
     "now_patch": 95
    }
   },
   {
-   "name": "Pad Cathedral Voices",
+   "name": "Atmo Neon Freeway",
    "values": {
     "now_patch": 96
    }
   },
   {
-   "name": "Pad Children Of Light",
+   "name": "Atmo Neon Lantern",
    "values": {
     "now_patch": 97
    }
   },
   {
-   "name": "Pad Velvet String Sea",
+   "name": "Atmo Neon Mezzanine",
    "values": {
     "now_patch": 98
    }
   },
   {
-   "name": "Pad Angelic Overcast",
+   "name": "Atmo Neon Phantom",
    "values": {
     "now_patch": 99
    }
   },
   {
-   "name": "Pad Monks At Sunrise",
+   "name": "Atmo Neon Rooftop",
    "values": {
     "now_patch": 100
    }
   },
   {
-   "name": "Pad Bowed Glass Choir",
+   "name": "Atmo Neon Satellite",
    "values": {
     "now_patch": 101
    }
   },
   {
-   "name": "Pad String Quartet Fog",
+   "name": "Atmo Neon Temple",
    "values": {
     "now_patch": 102
    }
   },
   {
-   "name": "Pad Heaven Waiting Room",
+   "name": "Atmo Neon Underglow",
    "values": {
     "now_patch": 103
    }
   },
   {
-   "name": "Pad Soprano Clouds",
+   "name": "Atmo Neon Waterfall",
    "values": {
     "now_patch": 104
    }
   },
   {
-   "name": "Pad Cellos In Mist",
+   "name": "Atmo Neon Zenith",
    "values": {
     "now_patch": 105
    }
   },
   {
-   "name": "Pad Sacred Window Light",
+   "name": "Atmo Neon Marble",
    "values": {
     "now_patch": 106
    }
   },
   {
-   "name": "Pad Whispering Ensemble",
+   "name": "Atmo Neon Penthouse",
    "values": {
     "now_patch": 107
    }
   },
   {
-   "name": "Pad Golden Choir Loft",
+   "name": "Atmo Neon Eclipse",
    "values": {
     "now_patch": 108
    }
   },
   {
-   "name": "Pad Soft String Machine",
+   "name": "Atmo Neon Fountain",
    "values": {
     "now_patch": 109
    }
   },
   {
-   "name": "Pad Vespers Above Earth",
+   "name": "Atmo Neon Mirage",
    "values": {
     "now_patch": 110
    }
   },
   {
-   "name": "Pad Cloistered Bells",
+   "name": "Atmo Smoked City",
    "values": {
     "now_patch": 111
    }
   },
   {
-   "name": "Pad Arco Moonlight",
+   "name": "Atmo Smoked Skyline",
    "values": {
     "now_patch": 112
    }
   },
   {
-   "name": "Pad Breathing Strings",
+   "name": "Atmo Smoked Halo",
    "values": {
     "now_patch": 113
    }
   },
   {
-   "name": "Pad Choir Behind Veil",
+   "name": "Atmo Smoked Mirror",
    "values": {
     "now_patch": 114
    }
   },
   {
-   "name": "Pad Hymn Without Ending",
+   "name": "Atmo Smoked Rain",
    "values": {
     "now_patch": 115
    }
   },
   {
-   "name": "Pad Felt String Section",
+   "name": "Atmo Smoked Hotel",
    "values": {
     "now_patch": 116
    }
   },
   {
-   "name": "Pad Harmonic Angels",
+   "name": "Atmo Smoked Avenue",
    "values": {
     "now_patch": 117
    }
   },
   {
-   "name": "Pad Low Male Choir",
+   "name": "Atmo Smoked Moon",
    "values": {
     "now_patch": 118
    }
   },
   {
-   "name": "Pad Tape Choir Memory",
+   "name": "Atmo Smoked Diamonds",
    "values": {
     "now_patch": 119
    }
   },
   {
-   "name": "Pad Orchestral Pillow",
+   "name": "Atmo Smoked Smoke",
    "values": {
     "now_patch": 120
    }
   },
   {
-   "name": "Pad Wordless Prayer",
+   "name": "Atmo Smoked Garden",
    "values": {
     "now_patch": 121
    }
   },
   {
-   "name": "Pad Rising String Veil",
+   "name": "Atmo Smoked Signal",
    "values": {
     "now_patch": 122
    }
   },
   {
-   "name": "Pad Saints And Circuits",
+   "name": "Atmo Smoked Velvet",
    "values": {
     "now_patch": 123
    }
   },
   {
-   "name": "Pad Tender Ensemble",
+   "name": "Atmo Smoked Orbit",
    "values": {
     "now_patch": 124
    }
   },
   {
-   "name": "Pad Voices Under Ice",
+   "name": "Atmo Smoked Chapel",
    "values": {
     "now_patch": 125
    }
   },
   {
-   "name": "Pad Warm String Blanket",
+   "name": "Atmo Smoked Freeway",
    "values": {
     "now_patch": 126
    }
   },
   {
-   "name": "Pad Youth Choir Dawn",
+   "name": "Atmo Smoked Lantern",
    "values": {
     "now_patch": 127
    }
   },
   {
-   "name": "Pad Slowly Opening Door",
+   "name": "Atmo Smoked Mezzanine",
    "values": {
     "now_patch": 128
    }
   },
   {
-   "name": "Pad Tide Pool Evolution",
+   "name": "Atmo Smoked Phantom",
    "values": {
     "now_patch": 129
    }
   },
   {
-   "name": "Pad Morphing Weather",
+   "name": "Atmo Smoked Rooftop",
    "values": {
     "now_patch": 130
    }
   },
   {
-   "name": "Pad Four Seasons Drift",
+   "name": "Atmo Smoked Satellite",
    "values": {
     "now_patch": 131
    }
   },
   {
-   "name": "Pad Unfolding Map",
+   "name": "Atmo Smoked Temple",
    "values": {
     "now_patch": 132
    }
   },
   {
-   "name": "Pad Living Wallpaper",
+   "name": "Atmo Smoked Underglow",
    "values": {
     "now_patch": 133
    }
   },
   {
-   "name": "Pad Breathing Buildings",
+   "name": "Atmo Smoked Waterfall",
    "values": {
     "now_patch": 134
    }
   },
   {
-   "name": "Pad Shifting Continents",
+   "name": "Atmo Smoked Zenith",
    "values": {
     "now_patch": 135
    }
   },
   {
-   "name": "Pad Granular Sunrise",
+   "name": "Atmo Smoked Marble",
    "values": {
     "now_patch": 136
    }
   },
   {
-   "name": "Pad Waveform Migration",
+   "name": "Atmo Smoked Penthouse",
    "values": {
     "now_patch": 137
    }
   },
   {
-   "name": "Pad Endless Crossfade",
+   "name": "Atmo Smoked Eclipse",
    "values": {
     "now_patch": 138
    }
   },
   {
-   "name": "Pad Metamorphosis Air",
+   "name": "Atmo Smoked Fountain",
    "values": {
     "now_patch": 139
    }
   },
   {
-   "name": "Pad Cycling Moon Phases",
+   "name": "Atmo Smoked Mirage",
    "values": {
     "now_patch": 140
    }
   },
   {
-   "name": "Pad Drifting Ecosystems",
+   "name": "Atmo Frozen City",
    "values": {
     "now_patch": 141
    }
   },
   {
-   "name": "Pad Slow Cinema Clouds",
+   "name": "Atmo Frozen Skyline",
    "values": {
     "now_patch": 142
    }
   },
   {
-   "name": "Pad Transforming Garden",
+   "name": "Atmo Frozen Halo",
    "values": {
     "now_patch": 143
    }
   },
   {
-   "name": "Pad Orbiting Memories",
+   "name": "Atmo Frozen Mirror",
    "values": {
     "now_patch": 144
    }
   },
   {
-   "name": "Pad Pulsing Nebula",
+   "name": "Atmo Frozen Rain",
    "values": {
     "now_patch": 145
    }
   },
   {
-   "name": "Pad Ribbon Of Time",
+   "name": "Atmo Frozen Hotel",
    "values": {
     "now_patch": 146
    }
   },
   {
-   "name": "Pad Seasonal Currents",
+   "name": "Atmo Frozen Avenue",
    "values": {
     "now_patch": 147
    }
   },
   {
-   "name": "Pad Spiral Atmosphere",
+   "name": "Atmo Frozen Moon",
    "values": {
     "now_patch": 148
    }
   },
   {
-   "name": "Pad Undulating Fields",
+   "name": "Atmo Frozen Diamonds",
    "values": {
     "now_patch": 149
    }
   },
   {
-   "name": "Pad Wandering Harmonics",
+   "name": "Atmo Frozen Smoke",
    "values": {
     "now_patch": 150
    }
   },
   {
-   "name": "Pad Year Long Exhale",
+   "name": "Atmo Frozen Garden",
    "values": {
     "now_patch": 151
    }
   },
   {
-   "name": "Pad Blooming Circuits",
+   "name": "Atmo Frozen Signal",
    "values": {
     "now_patch": 152
    }
   },
   {
-   "name": "Pad Cascading Overtones",
+   "name": "Atmo Frozen Velvet",
    "values": {
     "now_patch": 153
    }
   },
   {
-   "name": "Pad Deep Sea Evolution",
+   "name": "Atmo Frozen Orbit",
    "values": {
     "now_patch": 154
    }
   },
   {
-   "name": "Pad Flowering Voltage",
+   "name": "Atmo Frozen Chapel",
    "values": {
     "now_patch": 155
    }
   },
   {
-   "name": "Pad Growing Crystals",
+   "name": "Atmo Frozen Freeway",
    "values": {
     "now_patch": 156
    }
   },
   {
-   "name": "Pad Infinite Staircase",
+   "name": "Atmo Frozen Lantern",
    "values": {
     "now_patch": 157
    }
   },
   {
-   "name": "Pad Liquid Topography",
+   "name": "Atmo Frozen Mezzanine",
    "values": {
     "now_patch": 158
    }
   },
   {
-   "name": "Pad Moving Stillness",
+   "name": "Atmo Frozen Phantom",
    "values": {
     "now_patch": 159
    }
   },
   {
-   "name": "Texture Falling Sand",
+   "name": "Atmo Frozen Rooftop",
    "values": {
     "now_patch": 160
    }
   },
   {
-   "name": "Texture Sunbeam Dust",
+   "name": "Atmo Frozen Satellite",
    "values": {
     "now_patch": 161
    }
   },
   {
-   "name": "Texture Grain Clouds",
+   "name": "Atmo Frozen Temple",
    "values": {
     "now_patch": 162
    }
   },
   {
-   "name": "Texture Powdered Light",
+   "name": "Atmo Frozen Underglow",
    "values": {
     "now_patch": 163
    }
   },
   {
-   "name": "Texture Tiny Glass Rain",
+   "name": "Atmo Frozen Waterfall",
    "values": {
     "now_patch": 164
    }
   },
   {
-   "name": "Texture Crushed Petals",
+   "name": "Atmo Frozen Zenith",
    "values": {
     "now_patch": 165
    }
   },
   {
-   "name": "Texture Static Snowfall",
+   "name": "Atmo Frozen Marble",
    "values": {
     "now_patch": 166
    }
   },
   {
-   "name": "Texture Ash Particles",
+   "name": "Atmo Frozen Penthouse",
    "values": {
     "now_patch": 167
    }
   },
   {
-   "name": "Texture Tiny Choir Dust",
+   "name": "Atmo Frozen Eclipse",
    "values": {
     "now_patch": 168
    }
   },
   {
-   "name": "Texture Moonlight Dust",
+   "name": "Atmo Frozen Fountain",
    "values": {
     "now_patch": 169
    }
   },
   {
-   "name": "Texture Drifting Pollen",
+   "name": "Atmo Frozen Mirage",
    "values": {
     "now_patch": 170
    }
   },
   {
-   "name": "Texture Pixel Sediment",
+   "name": "Atmo Lunar City",
    "values": {
     "now_patch": 171
    }
   },
   {
-   "name": "Texture Whisper Grains",
+   "name": "Atmo Lunar Skyline",
    "values": {
     "now_patch": 172
    }
   },
   {
-   "name": "Texture Mirror Shards",
+   "name": "Atmo Lunar Halo",
    "values": {
     "now_patch": 173
    }
   },
   {
-   "name": "Texture Fine Black Sand",
+   "name": "Atmo Lunar Mirror",
    "values": {
     "now_patch": 174
    }
   },
   {
-   "name": "Texture Glitter Decay",
+   "name": "Atmo Lunar Rain",
    "values": {
     "now_patch": 175
    }
   },
   {
-   "name": "Texture Humming Grains",
+   "name": "Atmo Lunar Hotel",
    "values": {
     "now_patch": 176
    }
   },
   {
-   "name": "Texture Moth Wing Dust",
+   "name": "Atmo Lunar Avenue",
    "values": {
     "now_patch": 177
    }
   },
   {
-   "name": "Texture Loose Sequins",
+   "name": "Atmo Lunar Moon",
    "values": {
     "now_patch": 178
    }
   },
   {
-   "name": "Texture Starlight Flour",
+   "name": "Atmo Lunar Diamonds",
    "values": {
     "now_patch": 179
    }
   },
   {
-   "name": "Texture Paper Confetti",
+   "name": "Atmo Lunar Smoke",
    "values": {
     "now_patch": 180
    }
   },
   {
-   "name": "Texture Quartz Crumbs",
+   "name": "Atmo Lunar Garden",
    "values": {
     "now_patch": 181
    }
   },
   {
-   "name": "Texture Scattered Notes",
+   "name": "Atmo Lunar Signal",
    "values": {
     "now_patch": 182
    }
   },
   {
-   "name": "Texture Falling Bells",
+   "name": "Atmo Lunar Velvet",
    "values": {
     "now_patch": 183
    }
   },
   {
-   "name": "Texture Vapor Grains",
+   "name": "Atmo Lunar Orbit",
    "values": {
     "now_patch": 184
    }
   },
   {
-   "name": "Texture Winter Static",
+   "name": "Atmo Lunar Chapel",
    "values": {
     "now_patch": 185
    }
   },
   {
-   "name": "Texture Wet Leaves",
+   "name": "Atmo Lunar Freeway",
    "values": {
     "now_patch": 186
    }
   },
   {
-   "name": "Texture Moss And Bark",
+   "name": "Atmo Lunar Lantern",
    "values": {
     "now_patch": 187
    }
   },
   {
-   "name": "Texture Forest Breath",
+   "name": "Atmo Lunar Mezzanine",
    "values": {
     "now_patch": 188
    }
   },
   {
-   "name": "Texture Fungal Network",
+   "name": "Atmo Lunar Phantom",
    "values": {
     "now_patch": 189
    }
   },
   {
-   "name": "Texture Sap And Resin",
+   "name": "Atmo Lunar Rooftop",
    "values": {
     "now_patch": 190
    }
   },
   {
-   "name": "Texture Feather Bed",
+   "name": "Atmo Lunar Satellite",
    "values": {
     "now_patch": 191
    }
   },
   {
-   "name": "Texture Warm Dusk Soil",
+   "name": "Atmo Lunar Temple",
    "values": {
     "now_patch": 192
    }
   },
   {
-   "name": "Texture Coral Breathing",
+   "name": "Atmo Lunar Underglow",
    "values": {
     "now_patch": 193
    }
   },
   {
-   "name": "Texture Bamboo Whispers",
+   "name": "Atmo Lunar Waterfall",
    "values": {
     "now_patch": 194
    }
   },
   {
-   "name": "Texture Fern Shadows",
+   "name": "Atmo Lunar Zenith",
    "values": {
     "now_patch": 195
    }
   },
   {
-   "name": "Texture Honeycomb Air",
+   "name": "Atmo Lunar Marble",
    "values": {
     "now_patch": 196
    }
   },
   {
-   "name": "Texture Leather And Oak",
+   "name": "Atmo Lunar Penthouse",
    "values": {
     "now_patch": 197
    }
   },
   {
-   "name": "Texture Mushroom Spores",
+   "name": "Atmo Lunar Eclipse",
    "values": {
     "now_patch": 198
    }
   },
   {
-   "name": "Texture Nest Of Twigs",
+   "name": "Atmo Lunar Fountain",
    "values": {
     "now_patch": 199
    }
   },
   {
-   "name": "Texture Old Tree Rings",
+   "name": "Atmo Lunar Mirage",
    "values": {
     "now_patch": 200
    }
   },
   {
-   "name": "Texture Peat Bog Mist",
+   "name": "Atmo Velour City",
    "values": {
     "now_patch": 201
    }
   },
   {
-   "name": "Texture Tangled Roots",
+   "name": "Atmo Velour Skyline",
    "values": {
     "now_patch": 202
    }
   },
   {
-   "name": "Texture Seed Pod Rattle",
+   "name": "Atmo Velour Halo",
    "values": {
     "now_patch": 203
    }
   },
   {
-   "name": "Texture Silk Cocoon",
+   "name": "Atmo Velour Mirror",
    "values": {
     "now_patch": 204
    }
   },
   {
-   "name": "Texture Spongy Earth",
+   "name": "Atmo Velour Rain",
    "values": {
     "now_patch": 205
    }
   },
   {
-   "name": "Texture Straw And Down",
+   "name": "Atmo Velour Hotel",
    "values": {
     "now_patch": 206
    }
   },
   {
-   "name": "Texture Tangled Vines",
+   "name": "Atmo Velour Avenue",
    "values": {
     "now_patch": 207
    }
   },
   {
-   "name": "Texture Understory Hum",
+   "name": "Atmo Velour Moon",
    "values": {
     "now_patch": 208
    }
   },
   {
-   "name": "Texture Velvet Moss",
+   "name": "Atmo Velour Diamonds",
    "values": {
     "now_patch": 209
    }
   },
   {
-   "name": "Texture Woven Grass",
+   "name": "Atmo Velour Smoke",
    "values": {
     "now_patch": 210
    }
   },
   {
-   "name": "Texture Yarn And Lichen",
+   "name": "Atmo Velour Garden",
    "values": {
     "now_patch": 211
    }
   },
   {
-   "name": "Texture Bowed Cables",
+   "name": "Atmo Velour Signal",
    "values": {
     "now_patch": 212
    }
   },
   {
-   "name": "Texture Rusty Antenna",
+   "name": "Atmo Velour Velvet",
    "values": {
     "now_patch": 213
    }
   },
   {
-   "name": "Texture Singing Saw Air",
+   "name": "Atmo Velour Orbit",
    "values": {
     "now_patch": 214
    }
   },
   {
-   "name": "Texture Copper Filings",
+   "name": "Atmo Velour Chapel",
    "values": {
     "now_patch": 215
    }
   },
   {
-   "name": "Texture Taut Piano Wire",
+   "name": "Atmo Velour Freeway",
    "values": {
     "now_patch": 216
    }
   },
   {
-   "name": "Texture Brushed Metal",
+   "name": "Atmo Velour Lantern",
    "values": {
     "now_patch": 217
    }
   },
   {
-   "name": "Texture Chain Link Wind",
+   "name": "Atmo Velour Mezzanine",
    "values": {
     "now_patch": 218
    }
   },
   {
-   "name": "Texture Distant Foundry",
+   "name": "Atmo Velour Phantom",
    "values": {
     "now_patch": 219
    }
   },
   {
-   "name": "Texture Elevator Cables",
+   "name": "Pluck Glass Freeway",
    "values": {
     "now_patch": 220
    }
   },
   {
-   "name": "Texture Fence In Storm",
+   "name": "Pluck Glass Lantern",
    "values": {
     "now_patch": 221
    }
   },
   {
-   "name": "Texture Resonant Girder",
+   "name": "Pluck Glass Mezzanine",
    "values": {
     "now_patch": 222
    }
   },
   {
-   "name": "Texture Alley Pipes",
+   "name": "Pluck Glass Phantom",
    "values": {
     "now_patch": 223
    }
   },
   {
-   "name": "Texture Iron Shavings",
+   "name": "Pluck Glass Rooftop",
    "values": {
     "now_patch": 224
    }
   },
   {
-   "name": "Texture Junkyard Bells",
+   "name": "Pluck Glass Satellite",
    "values": {
     "now_patch": 225
    }
   },
   {
-   "name": "Texture Singing Kettle",
+   "name": "Pluck Glass Temple",
    "values": {
     "now_patch": 226
    }
   },
   {
-   "name": "Texture Loose Springs",
+   "name": "Pluck Glass Underglow",
    "values": {
     "now_patch": 227
    }
   },
   {
-   "name": "Texture Tin Rain Barrel",
+   "name": "Pluck Glass Waterfall",
    "values": {
     "now_patch": 228
    }
   },
   {
-   "name": "Texture Nails In Velvet",
+   "name": "Pluck Glass Zenith",
    "values": {
     "now_patch": 229
    }
   },
   {
-   "name": "Texture Oil Drum Halo",
+   "name": "Pluck Glass Marble",
    "values": {
     "now_patch": 230
    }
   },
   {
-   "name": "Texture Power Line Hum",
+   "name": "Pluck Glass Penthouse",
    "values": {
     "now_patch": 231
    }
   },
   {
-   "name": "Texture Resonant Tank",
+   "name": "Pluck Glass Eclipse",
    "values": {
     "now_patch": 232
    }
   },
   {
-   "name": "Texture Scrapyard Choir",
+   "name": "Pluck Glass Fountain",
    "values": {
     "now_patch": 233
    }
   },
   {
-   "name": "Texture Bridge Wires",
+   "name": "Pluck Glass Mirage",
    "values": {
     "now_patch": 234
    }
   },
   {
-   "name": "Texture Tin Roof Rain",
+   "name": "Pluck Velvet City",
    "values": {
     "now_patch": 235
    }
   },
   {
-   "name": "Texture Vibrating Rails",
+   "name": "Pluck Velvet Skyline",
    "values": {
     "now_patch": 236
    }
   },
   {
-   "name": "Texture Wire Wool Haze",
+   "name": "Pluck Velvet Halo",
    "values": {
     "now_patch": 237
    }
   },
   {
-   "name": "Texture Rain On Canvas",
+   "name": "Pluck Velvet Mirror",
    "values": {
     "now_patch": 238
    }
   },
   {
-   "name": "Texture Abyssal Floor",
+   "name": "Pluck Velvet Rain",
    "values": {
     "now_patch": 239
    }
   },
   {
-   "name": "Texture Fog Horn Wash",
+   "name": "Pluck Velvet Hotel",
    "values": {
     "now_patch": 240
    }
   },
   {
-   "name": "Texture Glacier Melt",
+   "name": "Pluck Velvet Avenue",
    "values": {
     "now_patch": 241
    }
   },
   {
-   "name": "Texture Harbor At Night",
+   "name": "Pluck Velvet Moon",
    "values": {
     "now_patch": 242
    }
   },
   {
-   "name": "Texture Cracking Ice",
+   "name": "Pluck Velvet Diamonds",
    "values": {
     "now_patch": 243
    }
   },
   {
-   "name": "Texture Low Tide Pools",
+   "name": "Pluck Velvet Smoke",
    "values": {
     "now_patch": 244
    }
   },
   {
-   "name": "Texture Monsoon Window",
+   "name": "Pluck Velvet Garden",
    "values": {
     "now_patch": 245
    }
   },
   {
-   "name": "Texture Night Water",
+   "name": "Pluck Velvet Signal",
    "values": {
     "now_patch": 246
    }
   },
   {
-   "name": "Texture Sea Spray Veil",
+   "name": "Pluck Velvet Orbit",
    "values": {
     "now_patch": 247
    }
   },
   {
-   "name": "Texture Puddle Mirrors",
+   "name": "Pluck Velvet Chapel",
    "values": {
     "now_patch": 248
    }
   },
   {
-   "name": "Texture Quiet Snowfield",
+   "name": "Pluck Velvet Freeway",
    "values": {
     "now_patch": 249
    }
   },
   {
-   "name": "Texture River Below Ice",
+   "name": "Pluck Velvet Lantern",
    "values": {
     "now_patch": 250
    }
   },
   {
-   "name": "Texture Steam And Frost",
+   "name": "Pluck Velvet Mezzanine",
    "values": {
     "now_patch": 251
    }
   },
   {
-   "name": "Texture Distant Thunder",
+   "name": "Pluck Velvet Phantom",
    "values": {
     "now_patch": 252
    }
   },
   {
-   "name": "Texture Sunken Bells",
+   "name": "Pluck Velvet Rooftop",
    "values": {
     "now_patch": 253
    }
   },
   {
-   "name": "Texture Vapor Over Lake",
+   "name": "Pluck Velvet Satellite",
    "values": {
     "now_patch": 254
    }
   },
   {
-   "name": "Texture Waterfall Mist",
+   "name": "Pluck Velvet Temple",
    "values": {
     "now_patch": 255
    }
   },
   {
-   "name": "Texture Wet Pavement",
+   "name": "Pluck Velvet Underglow",
    "values": {
     "now_patch": 256
    }
   },
   {
-   "name": "Texture Wind In Reeds",
+   "name": "Pluck Velvet Waterfall",
    "values": {
     "now_patch": 257
    }
   },
   {
-   "name": "Texture Cloud Chamber",
+   "name": "Pluck Velvet Zenith",
    "values": {
     "now_patch": 258
    }
   },
   {
-   "name": "Texture Dripping Cavern",
+   "name": "Pluck Velvet Marble",
    "values": {
     "now_patch": 259
    }
   },
   {
-   "name": "Texture Estuary Fog",
+   "name": "Pluck Velvet Penthouse",
    "values": {
     "now_patch": 260
    }
   },
   {
-   "name": "Texture Flooded Piano",
+   "name": "Pluck Velvet Eclipse",
    "values": {
     "now_patch": 261
    }
   },
   {
-   "name": "Texture Hail On Glass",
+   "name": "Pluck Velvet Fountain",
    "values": {
     "now_patch": 262
    }
   },
   {
-   "name": "Texture Singing Drain",
+   "name": "Pluck Velvet Mirage",
    "values": {
     "now_patch": 263
    }
   },
   {
-   "name": "Texture Ghost Harmonics",
+   "name": "Pluck Neon City",
    "values": {
     "now_patch": 264
    }
   },
   {
-   "name": "Texture Radio Static",
+   "name": "Pluck Neon Skyline",
    "values": {
     "now_patch": 265
    }
   },
   {
-   "name": "Texture Frozen Reverb",
+   "name": "Pluck Neon Halo",
    "values": {
     "now_patch": 266
    }
   },
   {
-   "name": "Texture Ghost Feathers",
+   "name": "Pluck Neon Mirror",
    "values": {
     "now_patch": 267
    }
   },
   {
-   "name": "Texture Tape Ghosts",
+   "name": "Pluck Neon Rain",
    "values": {
     "now_patch": 268
    }
   },
   {
-   "name": "Texture Blurred Voices",
+   "name": "Pluck Neon Hotel",
    "values": {
     "now_patch": 269
    }
   },
   {
-   "name": "Texture Cosmic Backdrop",
+   "name": "Pluck Neon Avenue",
    "values": {
     "now_patch": 270
    }
   },
   {
-   "name": "Texture Dream Crosstalk",
+   "name": "Pluck Neon Moon",
    "values": {
     "now_patch": 271
    }
   },
   {
-   "name": "Texture Chamber Echoes",
+   "name": "Pluck Neon Diamonds",
    "values": {
     "now_patch": 272
    }
   },
   {
-   "name": "Texture Faint Signals",
+   "name": "Pluck Neon Smoke",
    "values": {
     "now_patch": 273
    }
   },
   {
-   "name": "Texture Haunted Synth",
+   "name": "Pluck Neon Garden",
    "values": {
     "now_patch": 274
    }
   },
   {
-   "name": "Texture Invisible Choir",
+   "name": "Pluck Neon Signal",
    "values": {
     "now_patch": 275
    }
   },
   {
-   "name": "Texture Lost Broadcast",
+   "name": "Pluck Neon Velvet",
    "values": {
     "now_patch": 276
    }
   },
   {
-   "name": "Texture Magnetic Drift",
+   "name": "Pluck Neon Orbit",
    "values": {
     "now_patch": 277
    }
   },
   {
-   "name": "Texture Nebula Static",
+   "name": "Pluck Neon Chapel",
    "values": {
     "now_patch": 278
    }
   },
   {
-   "name": "Texture Next Room Music",
+   "name": "Pluck Neon Freeway",
    "values": {
     "now_patch": 279
    }
   },
   {
-   "name": "Texture Ghost Orchestra",
+   "name": "Pluck Neon Lantern",
    "values": {
     "now_patch": 280
    }
   },
   {
-   "name": "Texture Quantum Breeze",
+   "name": "Pluck Neon Mezzanine",
    "values": {
     "now_patch": 281
    }
   },
   {
-   "name": "Texture Reverse Rain",
+   "name": "Pluck Neon Phantom",
    "values": {
     "now_patch": 282
    }
   },
   {
-   "name": "Texture Shortwave Haze",
+   "name": "Pluck Neon Rooftop",
    "values": {
     "now_patch": 283
    }
   },
   {
-   "name": "Texture Smeared Piano",
+   "name": "Pluck Neon Satellite",
    "values": {
     "now_patch": 284
    }
   },
   {
-   "name": "Texture Stretched Time",
+   "name": "Pluck Neon Temple",
    "values": {
     "now_patch": 285
    }
   },
   {
-   "name": "Texture Untuned Angels",
+   "name": "Pluck Neon Underglow",
    "values": {
     "now_patch": 286
    }
   },
   {
-   "name": "Texture Vinyl Crackle",
+   "name": "Pluck Neon Waterfall",
    "values": {
     "now_patch": 287
    }
   },
   {
-   "name": "Texture Noise Garden",
+   "name": "Pluck Neon Zenith",
    "values": {
     "now_patch": 288
    }
   },
   {
-   "name": "Texture Weightless Dust",
+   "name": "Pluck Neon Marble",
    "values": {
     "now_patch": 289
    }
   },
   {
-   "name": "Arp Glass Circuit",
+   "name": "Pluck Neon Penthouse",
    "values": {
     "now_patch": 290
    }
   },
   {
-   "name": "Arp Neon Staircase",
+   "name": "Pluck Neon Eclipse",
    "values": {
     "now_patch": 291
    }
   },
   {
-   "name": "Arp Pulse Meridian",
+   "name": "Pluck Neon Fountain",
    "values": {
     "now_patch": 292
    }
   },
   {
-   "name": "Arp Clockwork Bloom",
+   "name": "Pluck Neon Mirage",
    "values": {
     "now_patch": 293
    }
   },
   {
-   "name": "Arp Static Rain Dance",
+   "name": "Pluck Smoked City",
    "values": {
     "now_patch": 294
    }
   },
   {
-   "name": "Arp Chrome Fireflies",
+   "name": "Pluck Smoked Skyline",
    "values": {
     "now_patch": 295
    }
   },
   {
-   "name": "Arp Signal Cascade",
+   "name": "Pluck Smoked Halo",
    "values": {
     "now_patch": 296
    }
   },
   {
-   "name": "Arp Electric Thicket",
+   "name": "Pluck Smoked Mirror",
    "values": {
     "now_patch": 297
    }
   },
   {
-   "name": "Arp Midnight Sequencer",
+   "name": "Pluck Smoked Rain",
    "values": {
     "now_patch": 298
    }
   },
   {
-   "name": "Arp Binary Tidepool",
+   "name": "Pluck Smoked Hotel",
    "values": {
     "now_patch": 299
    }
   },
   {
-   "name": "Arp Synthetic Meadow",
+   "name": "Pluck Smoked Avenue",
    "values": {
     "now_patch": 300
    }
   },
   {
-   "name": "Arp Laser Ribbon",
+   "name": "Pluck Smoked Moon",
    "values": {
     "now_patch": 301
    }
   },
   {
-   "name": "Arp Orbiting Sparks",
+   "name": "Pluck Smoked Diamonds",
    "values": {
     "now_patch": 302
    }
   },
   {
-   "name": "Arp Digital Monsoon",
+   "name": "Pluck Smoked Smoke",
    "values": {
     "now_patch": 303
    }
   },
   {
-   "name": "Arp Copper Relay",
+   "name": "Pluck Smoked Garden",
    "values": {
     "now_patch": 304
    }
   },
   {
-   "name": "Arp Phantom Metronome",
+   "name": "Pluck Smoked Signal",
    "values": {
     "now_patch": 305
    }
   },
   {
-   "name": "Arp Velvet Voltage",
+   "name": "Pluck Smoked Velvet",
    "values": {
     "now_patch": 306
    }
   },
   {
-   "name": "Arp Quantum Skipping",
+   "name": "Pluck Smoked Orbit",
    "values": {
     "now_patch": 307
    }
   },
   {
-   "name": "Arp Pollen Drift Engine",
+   "name": "Pluck Smoked Chapel",
    "values": {
     "now_patch": 308
    }
   },
   {
-   "name": "Arp Circuit Lullaby",
+   "name": "Pluck Smoked Freeway",
    "values": {
     "now_patch": 309
    }
   },
   {
-   "name": "Arp Prism Accelerator",
+   "name": "Pluck Smoked Lantern",
    "values": {
     "now_patch": 310
    }
   },
   {
-   "name": "Arp Echoing Datastream",
+   "name": "Pluck Smoked Mezzanine",
    "values": {
     "now_patch": 311
    }
   },
   {
-   "name": "Arp Saw Constellation",
+   "name": "Pluck Smoked Phantom",
    "values": {
     "now_patch": 312
    }
   },
   {
-   "name": "Arp Voltage Garden",
+   "name": "Pluck Smoked Rooftop",
    "values": {
     "now_patch": 313
    }
   },
   {
-   "name": "Arp Fog Over Harbor",
+   "name": "Pluck Smoked Satellite",
    "values": {
     "now_patch": 314
    }
   },
   {
-   "name": "Arp Slow Star Weather",
+   "name": "Pluck Smoked Temple",
    "values": {
     "now_patch": 315
    }
   },
   {
-   "name": "Arp Drifting Cathedral",
+   "name": "Pluck Smoked Underglow",
    "values": {
     "now_patch": 316
    }
   },
   {
-   "name": "Arp Moonlit Reservoir",
+   "name": "Pluck Smoked Waterfall",
    "values": {
     "now_patch": 317
    }
   },
   {
-   "name": "Arp Cloud Chamber",
+   "name": "Pluck Smoked Zenith",
    "values": {
     "now_patch": 318
    }
   },
   {
-   "name": "Arp Pale Horizon Loop",
+   "name": "Pluck Smoked Marble",
    "values": {
     "now_patch": 319
    }
   },
   {
-   "name": "Arp Winter Air Currents",
+   "name": "Pluck Smoked Penthouse",
    "values": {
     "now_patch": 320
    }
   },
   {
-   "name": "Arp Suspended Rain",
+   "name": "Pluck Smoked Eclipse",
    "values": {
     "now_patch": 321
    }
   },
   {
-   "name": "Arp Bells In Distance",
+   "name": "Pluck Smoked Fountain",
    "values": {
     "now_patch": 322
    }
   },
   {
-   "name": "Arp Aurora Footsteps",
+   "name": "Pluck Smoked Mirage",
    "values": {
     "now_patch": 323
    }
   },
   {
-   "name": "Arp Breathing Skyline",
+   "name": "Pluck Frozen City",
    "values": {
     "now_patch": 324
    }
   },
   {
-   "name": "Arp Salt Air Reverie",
+   "name": "Pluck Frozen Skyline",
    "values": {
     "now_patch": 325
    }
   },
   {
-   "name": "Arp Twilight Waterwheel",
+   "name": "Pluck Frozen Halo",
    "values": {
     "now_patch": 326
    }
   },
   {
-   "name": "Arp Soft Gravity Well",
+   "name": "Pluck Frozen Mirror",
    "values": {
     "now_patch": 327
    }
   },
   {
-   "name": "Arp Misty Signal Tower",
+   "name": "Pluck Frozen Rain",
    "values": {
     "now_patch": 328
    }
   },
   {
-   "name": "Arp Sky Observatory",
+   "name": "Pluck Frozen Hotel",
    "values": {
     "now_patch": 329
    }
   },
   {
-   "name": "Arp Dawn Without Edges",
+   "name": "Pluck Frozen Avenue",
    "values": {
     "now_patch": 330
    }
   },
   {
-   "name": "Arp Quiet Solar Wind",
+   "name": "Pluck Frozen Moon",
    "values": {
     "now_patch": 331
    }
   },
   {
-   "name": "Arp Oceanic Memory",
+   "name": "Pluck Frozen Diamonds",
    "values": {
     "now_patch": 332
    }
   },
   {
-   "name": "Arp Hazy Mountain Echo",
+   "name": "Pluck Frozen Smoke",
    "values": {
     "now_patch": 333
    }
   },
   {
-   "name": "Arp Luminous Driftwood",
+   "name": "Pluck Frozen Garden",
    "values": {
     "now_patch": 334
    }
   },
   {
-   "name": "Arp Thin Ice Daydream",
+   "name": "Pluck Frozen Signal",
    "values": {
     "now_patch": 335
    }
   },
   {
-   "name": "Arp Evening Thermal",
+   "name": "Pluck Frozen Velvet",
    "values": {
     "now_patch": 336
    }
   },
   {
-   "name": "Arp Weightless Parade",
+   "name": "Pluck Frozen Orbit",
    "values": {
     "now_patch": 337
    }
   },
   {
-   "name": "Arp Bamboo Rain Steps",
+   "name": "Pluck Frozen Chapel",
    "values": {
     "now_patch": 338
    }
   },
   {
-   "name": "Arp Harp In The Pines",
+   "name": "Pluck Frozen Freeway",
    "values": {
     "now_patch": 339
    }
   },
   {
-   "name": "Arp Seed Pod Rattle",
+   "name": "Pluck Frozen Lantern",
    "values": {
     "now_patch": 340
    }
   },
   {
-   "name": "Arp Fern Shadow Plucks",
+   "name": "Pluck Frozen Mezzanine",
    "values": {
     "now_patch": 341
    }
   },
   {
-   "name": "Arp Riverstone Melody",
+   "name": "Pluck Frozen Phantom",
    "values": {
     "now_patch": 342
    }
   },
   {
-   "name": "Arp Wooden Star Map",
+   "name": "Pluck Frozen Rooftop",
    "values": {
     "now_patch": 343
    }
   },
   {
-   "name": "Arp Dew On Spider Silk",
+   "name": "Pluck Frozen Satellite",
    "values": {
     "now_patch": 344
    }
   },
   {
-   "name": "Arp Kalimba Moonrise",
+   "name": "Pluck Frozen Temple",
    "values": {
     "now_patch": 345
    }
   },
   {
-   "name": "Arp Cedar Wind Chimes",
+   "name": "Pluck Frozen Underglow",
    "values": {
     "now_patch": 346
    }
   },
   {
-   "name": "Arp Moss Covered Keys",
+   "name": "Pluck Frozen Waterfall",
    "values": {
     "now_patch": 347
    }
   },
   {
-   "name": "Arp Pebble Brook Dance",
+   "name": "Pluck Frozen Zenith",
    "values": {
     "now_patch": 348
    }
   },
   {
-   "name": "Arp Willow Fingerwork",
+   "name": "Pluck Frozen Marble",
    "values": {
     "now_patch": 349
    }
   },
   {
-   "name": "Arp Acorn Clock",
+   "name": "Pluck Frozen Penthouse",
    "values": {
     "now_patch": 350
    }
   },
   {
-   "name": "Arp Juniper Pattern",
+   "name": "Pluck Frozen Eclipse",
    "values": {
     "now_patch": 351
    }
   },
   {
-   "name": "Arp Rain Barrel Harp",
+   "name": "Pluck Frozen Fountain",
    "values": {
     "now_patch": 352
    }
   },
   {
-   "name": "Arp Thistle Down Run",
+   "name": "Pluck Frozen Mirage",
    "values": {
     "now_patch": 353
    }
   },
   {
-   "name": "Arp Gourd And Glass",
+   "name": "Pluck Lunar City",
    "values": {
     "now_patch": 354
    }
   },
   {
-   "name": "Arp Birch Bark Pattern",
+   "name": "Pluck Lunar Skyline",
    "values": {
     "now_patch": 355
    }
   },
   {
-   "name": "Arp Cricket Orchestra",
+   "name": "Pluck Lunar Halo",
    "values": {
     "now_patch": 356
    }
   },
   {
-   "name": "Arp Feathered Dulcimer",
+   "name": "Pluck Lunar Mirror",
    "values": {
     "now_patch": 357
    }
   },
   {
-   "name": "Arp Stone Garden Steps",
+   "name": "Pluck Lunar Rain",
    "values": {
     "now_patch": 358
    }
   },
   {
-   "name": "Arp Vine Trellis Tune",
+   "name": "Pluck Lunar Hotel",
    "values": {
     "now_patch": 359
    }
   },
   {
-   "name": "Arp Shell And Sinew",
+   "name": "Bell Velvet Waterfall",
    "values": {
     "now_patch": 360
    }
   },
   {
-   "name": "Arp Orchard Nightfall",
+   "name": "Bell Velvet Zenith",
    "values": {
     "now_patch": 361
    }
   },
   {
-   "name": "Arp Tin Roof Groove",
+   "name": "Bell Velvet Marble",
    "values": {
     "now_patch": 362
    }
   },
   {
-   "name": "Arp Typewriter Samba",
+   "name": "Bell Velvet Penthouse",
    "values": {
     "now_patch": 363
    }
   },
   {
-   "name": "Arp Broken Elevator",
+   "name": "Bell Velvet Eclipse",
    "values": {
     "now_patch": 364
    }
   },
   {
-   "name": "Arp Marble Stair Bounce",
+   "name": "Bell Velvet Fountain",
    "values": {
     "now_patch": 365
    }
   },
   {
-   "name": "Arp Kitchen Sink Funk",
+   "name": "Bell Velvet Mirage",
    "values": {
     "now_patch": 366
    }
   },
   {
-   "name": "Arp Clock Shop Chase",
+   "name": "Bell Neon City",
    "values": {
     "now_patch": 367
    }
   },
   {
-   "name": "Arp Rubber Band Parade",
+   "name": "Bell Neon Skyline",
    "values": {
     "now_patch": 368
    }
   },
   {
-   "name": "Arp Metallic Rain Check",
+   "name": "Bell Neon Halo",
    "values": {
     "now_patch": 369
    }
   },
   {
-   "name": "Arp Dancing Cutlery",
+   "name": "Bell Neon Mirror",
    "values": {
     "now_patch": 370
    }
   },
   {
-   "name": "Arp Ping Pong Cathedral",
+   "name": "Bell Neon Rain",
    "values": {
     "now_patch": 371
    }
   },
   {
-   "name": "Arp Steam Pipe Shuffle",
+   "name": "Bell Neon Hotel",
    "values": {
     "now_patch": 372
    }
   },
   {
-   "name": "Arp Woodblock Weather",
+   "name": "Bell Neon Avenue",
    "values": {
     "now_patch": 373
    }
   },
   {
-   "name": "Arp Token Drum Machine",
+   "name": "Bell Neon Moon",
    "values": {
     "now_patch": 374
    }
   },
   {
-   "name": "Arp Ratchet And Ribbon",
+   "name": "Bell Neon Diamonds",
    "values": {
     "now_patch": 375
    }
   },
   {
-   "name": "Arp Bicycle Chain Waltz",
+   "name": "Bell Neon Smoke",
    "values": {
     "now_patch": 376
    }
   },
   {
-   "name": "Arp Mason Jar Rhythm",
+   "name": "Bell Neon Garden",
    "values": {
     "now_patch": 377
    }
   },
   {
-   "name": "Arp Factory Minuet",
+   "name": "Bell Neon Signal",
    "values": {
     "now_patch": 378
    }
   },
   {
-   "name": "Arp Subway Token Spin",
+   "name": "Bell Neon Velvet",
    "values": {
     "now_patch": 379
    }
   },
   {
-   "name": "Arp Ice Cube Symphony",
+   "name": "Bell Neon Orbit",
    "values": {
     "now_patch": 380
    }
   },
   {
-   "name": "Arp Toolbox Tango",
+   "name": "Bell Neon Chapel",
    "values": {
     "now_patch": 381
    }
   },
   {
-   "name": "Arp Sprinkler Dance",
+   "name": "Bell Neon Freeway",
    "values": {
     "now_patch": 382
    }
   },
   {
-   "name": "Arp Cuckoo Clock Mutiny",
+   "name": "Bell Neon Lantern",
    "values": {
     "now_patch": 383
    }
   },
   {
-   "name": "Arp Plastic Bucket Jam",
+   "name": "Bell Neon Mezzanine",
    "values": {
     "now_patch": 384
    }
   },
   {
-   "name": "Arp Anvil Feather Dance",
+   "name": "Bell Neon Phantom",
    "values": {
     "now_patch": 385
    }
   },
   {
-   "name": "Arp Crypt Door Sequence",
+   "name": "Bell Neon Rooftop",
    "values": {
     "now_patch": 386
    }
   },
   {
-   "name": "Arp Black Mirror Steps",
+   "name": "Bell Neon Satellite",
    "values": {
     "now_patch": 387
    }
   },
   {
-   "name": "Arp Funeral Satellite",
+   "name": "Bell Neon Temple",
    "values": {
     "now_patch": 388
    }
   },
   {
-   "name": "Arp Ruined Observatory",
+   "name": "Bell Neon Underglow",
    "values": {
     "now_patch": 389
    }
   },
   {
-   "name": "Arp Widow Lantern Walk",
+   "name": "Bell Neon Waterfall",
    "values": {
     "now_patch": 390
    }
   },
   {
-   "name": "Arp Underground River",
+   "name": "Bell Neon Zenith",
    "values": {
     "now_patch": 391
    }
   },
   {
-   "name": "Arp Iron Chapel Bells",
+   "name": "Bell Neon Marble",
    "values": {
     "now_patch": 392
    }
   },
   {
-   "name": "Arp Night Train Window",
+   "name": "Bell Neon Penthouse",
    "values": {
     "now_patch": 393
    }
   },
   {
-   "name": "Arp Ashes In Orbit",
+   "name": "Bell Neon Eclipse",
    "values": {
     "now_patch": 394
    }
   },
   {
-   "name": "Arp Secret Stairwell",
+   "name": "Bell Neon Fountain",
    "values": {
     "now_patch": 395
    }
   },
   {
-   "name": "Arp Drowned Piano Loop",
+   "name": "Bell Neon Mirage",
    "values": {
     "now_patch": 396
    }
   },
   {
-   "name": "Arp Gothic Water Tower",
+   "name": "Bell Smoked City",
    "values": {
     "now_patch": 397
    }
   },
   {
-   "name": "Arp Shadow Puppet March",
+   "name": "Bell Smoked Skyline",
    "values": {
     "now_patch": 398
    }
   },
   {
-   "name": "Arp Cold War Broadcast",
+   "name": "Bell Smoked Halo",
    "values": {
     "now_patch": 399
    }
   },
   {
-   "name": "Arp Empty Theater Echo",
+   "name": "Bell Smoked Mirror",
    "values": {
     "now_patch": 400
    }
   },
   {
-   "name": "Arp Raven Ledger",
+   "name": "Bell Smoked Rain",
    "values": {
     "now_patch": 401
    }
   },
   {
-   "name": "Arp Basement Ritual",
+   "name": "Bell Smoked Hotel",
    "values": {
     "now_patch": 402
    }
   },
   {
-   "name": "Arp Frozen Telegraph",
+   "name": "Bell Smoked Avenue",
    "values": {
     "now_patch": 403
    }
   },
   {
-   "name": "Arp Monastery Blackout",
+   "name": "Bell Smoked Moon",
    "values": {
     "now_patch": 404
    }
   },
   {
-   "name": "Arp Sinking Lighthouse",
+   "name": "Bell Smoked Diamonds",
    "values": {
     "now_patch": 405
    }
   },
   {
-   "name": "Arp Scarlet Guillotine",
+   "name": "Bell Smoked Smoke",
    "values": {
     "now_patch": 406
    }
   },
   {
-   "name": "Arp Nocturnal Machinery",
+   "name": "Bell Smoked Garden",
    "values": {
     "now_patch": 407
    }
   },
   {
-   "name": "Arp Last Signal Home",
+   "name": "Bell Smoked Signal",
    "values": {
     "now_patch": 408
    }
   },
   {
-   "name": "Arp Buried Carousel",
+   "name": "Bell Smoked Velvet",
    "values": {
     "now_patch": 409
    }
   },
   {
-   "name": "Strings Velvet Horizon",
+   "name": "Bell Smoked Orbit",
    "values": {
     "now_patch": 410
    }
   },
   {
-   "name": "Strings Morning Silk",
+   "name": "Bell Smoked Chapel",
    "values": {
     "now_patch": 411
    }
   },
   {
-   "name": "Strings Amber Curtain",
+   "name": "Bell Smoked Freeway",
    "values": {
     "now_patch": 412
    }
   },
   {
-   "name": "Strings Quiet Cathedral",
+   "name": "Bell Smoked Lantern",
    "values": {
     "now_patch": 413
    }
   },
   {
-   "name": "Strings Petal Drift",
+   "name": "Bell Smoked Mezzanine",
    "values": {
     "now_patch": 414
    }
   },
   {
-   "name": "Strings Silver Meadow",
+   "name": "Bell Smoked Phantom",
    "values": {
     "now_patch": 415
    }
   },
   {
-   "name": "Strings Hushed Ensemble",
+   "name": "Bell Smoked Rooftop",
    "values": {
     "now_patch": 416
    }
   },
   {
-   "name": "Strings Golden Hour",
+   "name": "Bell Smoked Satellite",
    "values": {
     "now_patch": 417
    }
   },
   {
-   "name": "Strings Moonlit Bows",
+   "name": "Bell Smoked Temple",
    "values": {
     "now_patch": 418
    }
   },
   {
-   "name": "Strings Tender Crossing",
+   "name": "Bell Smoked Underglow",
    "values": {
     "now_patch": 419
    }
   },
   {
-   "name": "Strings Soft Landing",
+   "name": "Bell Smoked Waterfall",
    "values": {
     "now_patch": 420
    }
   },
   {
-   "name": "Strings Clouded Bows",
+   "name": "Bell Smoked Zenith",
    "values": {
     "now_patch": 421
    }
   },
   {
-   "name": "Strings Iron Valley",
+   "name": "Bell Smoked Marble",
    "values": {
     "now_patch": 422
    }
   },
   {
-   "name": "Strings Last Caravan",
+   "name": "Bell Smoked Penthouse",
    "values": {
     "now_patch": 423
    }
   },
   {
-   "name": "Strings Banner Rising",
+   "name": "Bell Smoked Eclipse",
    "values": {
     "now_patch": 424
    }
   },
   {
-   "name": "Strings Frozen Harbor",
+   "name": "Bell Smoked Fountain",
    "values": {
     "now_patch": 425
    }
   },
   {
-   "name": "Strings Ashes And Light",
+   "name": "Bell Smoked Mirage",
    "values": {
     "now_patch": 426
    }
   },
   {
-   "name": "Strings Dark Procession",
+   "name": "Bell Frozen City",
    "values": {
     "now_patch": 427
    }
   },
   {
-   "name": "Strings Cliffside Dawn",
+   "name": "Bell Frozen Skyline",
    "values": {
     "now_patch": 428
    }
   },
   {
-   "name": "Strings Hidden Kingdom",
+   "name": "Bell Frozen Halo",
    "values": {
     "now_patch": 429
    }
   },
   {
-   "name": "Strings River Of Glass",
+   "name": "Bell Frozen Mirror",
    "values": {
     "now_patch": 430
    }
   },
   {
-   "name": "Strings Ember Throne",
+   "name": "Bell Frozen Rain",
    "values": {
     "now_patch": 431
    }
   },
   {
-   "name": "Strings Distant Warning",
+   "name": "Bell Frozen Hotel",
    "values": {
     "now_patch": 432
    }
   },
   {
-   "name": "Strings Final Letter",
+   "name": "Bell Frozen Avenue",
    "values": {
     "now_patch": 433
    }
   },
   {
-   "name": "Strings Neon Bowing",
+   "name": "Bell Frozen Moon",
    "values": {
     "now_patch": 434
    }
   },
   {
-   "name": "Strings Tape Orchestra",
+   "name": "Bell Frozen Diamonds",
    "values": {
     "now_patch": 435
    }
   },
   {
-   "name": "Strings Crystal Violins",
+   "name": "Bell Frozen Smoke",
    "values": {
     "now_patch": 436
    }
   },
   {
-   "name": "Strings Analog Tears",
+   "name": "Bell Frozen Garden",
    "values": {
     "now_patch": 437
    }
   },
   {
-   "name": "Strings Starlight Bows",
+   "name": "Bell Frozen Signal",
    "values": {
     "now_patch": 438
    }
   },
   {
-   "name": "Strings Velour Circuit",
+   "name": "Bell Frozen Velvet",
    "values": {
     "now_patch": 439
    }
   },
   {
-   "name": "Strings Ghost Ensemble",
+   "name": "Bell Frozen Orbit",
    "values": {
     "now_patch": 440
    }
   },
   {
-   "name": "Strings Chrome Bows",
+   "name": "Bell Frozen Chapel",
    "values": {
     "now_patch": 441
    }
   },
   {
-   "name": "Strings Dream Rehearsal",
+   "name": "Bell Frozen Freeway",
    "values": {
     "now_patch": 442
    }
   },
   {
-   "name": "Strings Electric Meadow",
+   "name": "Bell Frozen Lantern",
    "values": {
     "now_patch": 443
    }
   },
   {
-   "name": "Strings Halo Violins",
+   "name": "Bell Frozen Mezzanine",
    "values": {
     "now_patch": 444
    }
   },
   {
-   "name": "Brass Honeyed Horns",
+   "name": "Bell Frozen Phantom",
    "values": {
     "now_patch": 445
    }
   },
   {
-   "name": "Brass Sunday Parade",
+   "name": "Bell Frozen Rooftop",
    "values": {
     "now_patch": 446
    }
   },
   {
-   "name": "Brass Velvet Trumpets",
+   "name": "Bell Frozen Satellite",
    "values": {
     "now_patch": 447
    }
   },
   {
-   "name": "Brass Amber Horns",
+   "name": "Bell Frozen Temple",
    "values": {
     "now_patch": 448
    }
   },
   {
-   "name": "Brass Porchlight Brass",
+   "name": "Bell Frozen Underglow",
    "values": {
     "now_patch": 449
    }
   },
   {
-   "name": "Brass Golden Section",
+   "name": "Bell Frozen Waterfall",
    "values": {
     "now_patch": 450
    }
   },
   {
-   "name": "Brass Mellow March",
+   "name": "Bell Frozen Zenith",
    "values": {
     "now_patch": 451
    }
   },
   {
-   "name": "Brass Copper Glow",
+   "name": "Bell Frozen Marble",
    "values": {
     "now_patch": 452
    }
   },
   {
-   "name": "Brass Harbor Horns",
+   "name": "Bell Frozen Penthouse",
    "values": {
     "now_patch": 453
    }
   },
   {
-   "name": "Brass Kindred Horns",
+   "name": "Bell Frozen Eclipse",
    "values": {
     "now_patch": 454
    }
   },
   {
-   "name": "Brass Sunroom Brass",
+   "name": "Bell Frozen Fountain",
    "values": {
     "now_patch": 455
    }
   },
   {
-   "name": "Brass Low Sun Horns",
+   "name": "Bell Frozen Mirage",
    "values": {
     "now_patch": 456
    }
   },
   {
-   "name": "Brass Iron Gate",
+   "name": "Bell Lunar City",
    "values": {
     "now_patch": 457
    }
   },
   {
-   "name": "Brass Banner Fall",
+   "name": "Bell Lunar Skyline",
    "values": {
     "now_patch": 458
    }
   },
   {
-   "name": "Brass Mountain Call",
+   "name": "Bell Lunar Halo",
    "values": {
     "now_patch": 459
    }
   },
   {
-   "name": "Brass Ashen Crown",
+   "name": "Gtr Smoked City",
    "values": {
     "now_patch": 460
    }
   },
   {
-   "name": "Brass Battle Prayer",
+   "name": "Gtr Smoked Skyline",
    "values": {
     "now_patch": 461
    }
   },
   {
-   "name": "Brass Storm Legion",
+   "name": "Gtr Smoked Halo",
    "values": {
     "now_patch": 462
    }
   },
   {
-   "name": "Brass Ancient Signal",
+   "name": "Gtr Smoked Mirror",
    "values": {
     "now_patch": 463
    }
   },
   {
-   "name": "Brass Throne Room",
+   "name": "Gtr Smoked Rain",
    "values": {
     "now_patch": 464
    }
   },
   {
-   "name": "Brass Night Watch",
+   "name": "Gtr Smoked Hotel",
    "values": {
     "now_patch": 465
    }
   },
   {
-   "name": "Brass Hero Returning",
+   "name": "Gtr Smoked Avenue",
    "values": {
     "now_patch": 466
    }
   },
   {
-   "name": "Brass Stone Giant",
+   "name": "Gtr Smoked Moon",
    "values": {
     "now_patch": 467
    }
   },
   {
-   "name": "Brass Neon Horns",
+   "name": "Gtr Smoked Diamonds",
    "values": {
     "now_patch": 468
    }
   },
   {
-   "name": "Brass Circuit Trumpets",
+   "name": "Gtr Smoked Smoke",
    "values": {
     "now_patch": 469
    }
   },
   {
-   "name": "Brass Chrome Section",
+   "name": "Gtr Smoked Garden",
    "values": {
     "now_patch": 470
    }
   },
   {
-   "name": "Brass Tape Fanfare",
+   "name": "Gtr Smoked Signal",
    "values": {
     "now_patch": 471
    }
   },
   {
-   "name": "Brass Laser Horns",
+   "name": "Gtr Smoked Velvet",
    "values": {
     "now_patch": 472
    }
   },
   {
-   "name": "Brass Velour Brass",
+   "name": "Gtr Smoked Orbit",
    "values": {
     "now_patch": 473
    }
   },
   {
-   "name": "Brass Midnight Horns",
+   "name": "Gtr Smoked Chapel",
    "values": {
     "now_patch": 474
    }
   },
   {
-   "name": "Brass Crystal Fanfare",
+   "name": "Gtr Smoked Freeway",
    "values": {
     "now_patch": 475
    }
   },
   {
-   "name": "Brass Analog Parade",
+   "name": "Gtr Smoked Lantern",
    "values": {
     "now_patch": 476
    }
   },
   {
-   "name": "Brass Golden Circuit",
+   "name": "Gtr Smoked Mezzanine",
    "values": {
     "now_patch": 477
    }
   },
   {
-   "name": "Brass Starship Horns",
+   "name": "Gtr Smoked Phantom",
    "values": {
     "now_patch": 478
    }
   },
   {
-   "name": "Brass Plastic Trumpets",
+   "name": "Gtr Smoked Rooftop",
    "values": {
     "now_patch": 479
    }
   },
   {
-   "name": "Hybrid Felt And Fog",
+   "name": "Gtr Smoked Satellite",
    "values": {
     "now_patch": 480
    }
   },
   {
-   "name": "Hybrid Rain Piano",
+   "name": "Gtr Smoked Temple",
    "values": {
     "now_patch": 481
    }
   },
   {
-   "name": "Hybrid Glass Upright",
+   "name": "Gtr Smoked Underglow",
    "values": {
     "now_patch": 482
    }
   },
   {
-   "name": "Hybrid Paper Piano",
+   "name": "Gtr Smoked Waterfall",
    "values": {
     "now_patch": 483
    }
   },
   {
-   "name": "Hybrid Winter Keys",
+   "name": "Gtr Smoked Zenith",
    "values": {
     "now_patch": 484
    }
   },
   {
-   "name": "Hybrid Piano Garden",
+   "name": "Gtr Smoked Marble",
    "values": {
     "now_patch": 485
    }
   },
   {
-   "name": "Hybrid Broken Music Box",
+   "name": "Gtr Smoked Penthouse",
    "values": {
     "now_patch": 486
    }
   },
   {
-   "name": "Hybrid Dust And Ivory",
+   "name": "Gtr Smoked Eclipse",
    "values": {
     "now_patch": 487
    }
   },
   {
-   "name": "Hybrid Piano Underwater",
+   "name": "Gtr Smoked Fountain",
    "values": {
     "now_patch": 488
    }
   },
   {
-   "name": "Hybrid Cathedral Keys",
+   "name": "Gtr Smoked Mirage",
    "values": {
     "now_patch": 489
    }
   },
   {
-   "name": "Hybrid Ember Piano",
+   "name": "Gtr Frozen City",
    "values": {
     "now_patch": 490
    }
   },
   {
-   "name": "Hybrid Piano In Bloom",
+   "name": "Gtr Frozen Skyline",
    "values": {
     "now_patch": 491
    }
   },
   {
-   "name": "Hybrid Night Desk Piano",
+   "name": "Gtr Frozen Halo",
    "values": {
     "now_patch": 492
    }
   },
   {
-   "name": "Hybrid Frozen Grand",
+   "name": "Gtr Frozen Mirror",
    "values": {
     "now_patch": 493
    }
   },
   {
-   "name": "Hybrid Piano Mirage",
+   "name": "Gtr Frozen Rain",
    "values": {
     "now_patch": 494
    }
   },
   {
-   "name": "Hybrid Cedar Clouds",
+   "name": "Gtr Frozen Hotel",
    "values": {
     "now_patch": 495
    }
   },
   {
-   "name": "Hybrid Porch And Stars",
+   "name": "Gtr Frozen Avenue",
    "values": {
     "now_patch": 496
    }
   },
   {
-   "name": "Hybrid Muted Canyon",
+   "name": "Gtr Frozen Moon",
    "values": {
     "now_patch": 497
    }
   },
   {
-   "name": "Hybrid Guitar Lantern",
+   "name": "Gtr Frozen Diamonds",
    "values": {
     "now_patch": 498
    }
   },
   {
-   "name": "Hybrid Driftwood Guitar",
+   "name": "Gtr Frozen Smoke",
    "values": {
     "now_patch": 499
    }
   },
   {
-   "name": "Hybrid Nylon Moon",
+   "name": "Gtr Frozen Garden",
    "values": {
     "now_patch": 500
    }
   },
   {
-   "name": "Hybrid Harbor Guitar",
+   "name": "Gtr Frozen Signal",
    "values": {
     "now_patch": 501
    }
   },
   {
-   "name": "Hybrid Tape Guitar",
+   "name": "Gtr Frozen Velvet",
    "values": {
     "now_patch": 502
    }
   },
   {
-   "name": "Hybrid Forest Picking",
+   "name": "Gtr Frozen Orbit",
    "values": {
     "now_patch": 503
    }
   },
   {
-   "name": "Hybrid Guitar Cathedral",
+   "name": "Gtr Frozen Chapel",
    "values": {
     "now_patch": 504
    }
   },
   {
-   "name": "Hybrid Sunbaked Strings",
+   "name": "Gtr Frozen Freeway",
    "values": {
     "now_patch": 505
    }
   },
   {
-   "name": "Hybrid Velvet Fingers",
+   "name": "Gtr Frozen Lantern",
    "values": {
     "now_patch": 506
    }
   },
   {
-   "name": "Hybrid Guitar In Fog",
+   "name": "Gtr Frozen Mezzanine",
    "values": {
     "now_patch": 507
    }
   },
   {
-   "name": "Hybrid Copper Strings",
+   "name": "Gtr Frozen Phantom",
    "values": {
     "now_patch": 508
    }
   },
   {
-   "name": "Hybrid Last Campfire",
+   "name": "Gtr Frozen Rooftop",
    "values": {
     "now_patch": 509
    }
   },
   {
-   "name": "Hybrid Reed And River",
+   "name": "Gtr Frozen Satellite",
    "values": {
     "now_patch": 510
    }
   },
   {
-   "name": "Hybrid Bamboo Breath",
+   "name": "Gtr Frozen Temple",
    "values": {
     "now_patch": 511
    }
   },
   {
-   "name": "Hybrid Oboe Lantern",
+   "name": "Gtr Frozen Underglow",
    "values": {
     "now_patch": 512
    }
   },
   {
-   "name": "Hybrid Flute Mirage",
+   "name": "Gtr Frozen Waterfall",
    "values": {
     "now_patch": 513
    }
   },
   {
-   "name": "Hybrid Woodland Winds",
+   "name": "Gtr Frozen Zenith",
    "values": {
     "now_patch": 514
    }
   },
   {
-   "name": "Hybrid Breath Of Pines",
+   "name": "Gtr Frozen Marble",
    "values": {
     "now_patch": 515
    }
   },
   {
-   "name": "Hybrid Velvet Clarinet",
+   "name": "Gtr Frozen Penthouse",
    "values": {
     "now_patch": 516
    }
   },
   {
-   "name": "Hybrid Dawn Flutes",
+   "name": "Gtr Frozen Eclipse",
    "values": {
     "now_patch": 517
    }
   },
   {
-   "name": "Hybrid Hidden Reed",
+   "name": "Gtr Frozen Fountain",
    "values": {
     "now_patch": 518
    }
   },
   {
-   "name": "Hybrid Airy Procession",
+   "name": "Gtr Frozen Mirage",
    "values": {
     "now_patch": 519
    }
   },
   {
-   "name": "Hybrid Glass Flute",
+   "name": "Gtr Lunar City",
    "values": {
     "now_patch": 520
    }
   },
   {
-   "name": "Hybrid Marsh Winds",
+   "name": "Gtr Lunar Skyline",
    "values": {
     "now_patch": 521
    }
   },
   {
-   "name": "Hybrid Solo In Fog",
+   "name": "Gtr Lunar Halo",
    "values": {
     "now_patch": 522
    }
   },
   {
-   "name": "Hybrid Paper Flutes",
+   "name": "Gtr Lunar Mirror",
    "values": {
     "now_patch": 523
    }
   },
   {
-   "name": "Hybrid Wind Caravan",
+   "name": "Gtr Lunar Rain",
    "values": {
     "now_patch": 524
    }
   },
   {
-   "name": "Hybrid Stone Marimba",
+   "name": "Gtr Lunar Hotel",
    "values": {
     "now_patch": 525
    }
   },
   {
-   "name": "Hybrid Wood And Water",
+   "name": "Gtr Lunar Avenue",
    "values": {
     "now_patch": 526
    }
   },
   {
-   "name": "Hybrid Clay Bells",
+   "name": "Gtr Lunar Moon",
    "values": {
     "now_patch": 527
    }
   },
   {
-   "name": "Hybrid Rain Mallets",
+   "name": "Gtr Lunar Diamonds",
    "values": {
     "now_patch": 528
    }
   },
   {
-   "name": "Hybrid Bamboo Clock",
+   "name": "Gtr Lunar Smoke",
    "values": {
     "now_patch": 529
    }
   },
   {
-   "name": "Hybrid Bone And Cloth",
+   "name": "Gtr Lunar Garden",
    "values": {
     "now_patch": 530
    }
   },
   {
-   "name": "Hybrid Copper Bowls",
+   "name": "Gtr Lunar Signal",
    "values": {
     "now_patch": 531
    }
   },
   {
-   "name": "Hybrid Seed Shaker Keys",
+   "name": "Gtr Lunar Velvet",
    "values": {
     "now_patch": 532
    }
   },
   {
-   "name": "Hybrid Marimba Clouds",
+   "name": "Gtr Lunar Orbit",
    "values": {
     "now_patch": 533
    }
   },
   {
-   "name": "Hybrid Glass Mallets",
+   "name": "Gtr Lunar Chapel",
    "values": {
     "now_patch": 534
    }
   },
   {
-   "name": "Hybrid Drum Skin Piano",
+   "name": "Gtr Lunar Freeway",
    "values": {
     "now_patch": 535
    }
   },
   {
-   "name": "Hybrid Shell Percussion",
+   "name": "Gtr Lunar Lantern",
    "values": {
     "now_patch": 536
    }
   },
   {
-   "name": "Hybrid Temple Wood",
+   "name": "Gtr Lunar Mezzanine",
    "values": {
     "now_patch": 537
    }
   },
   {
-   "name": "Hybrid Pebble Melody",
+   "name": "Gtr Lunar Phantom",
    "values": {
     "now_patch": 538
    }
   },
   {
-   "name": "Hybrid Handpan Horizon",
+   "name": "Gtr Lunar Rooftop",
    "values": {
     "now_patch": 539
    }
   },
   {
-   "name": "Hybrid Moss And Light",
+   "name": "Gtr Lunar Satellite",
    "values": {
     "now_patch": 540
    }
   },
   {
-   "name": "Hybrid Riverbed",
+   "name": "Gtr Lunar Temple",
    "values": {
     "now_patch": 541
    }
   },
   {
-   "name": "Hybrid Breathing Forest",
+   "name": "Gtr Lunar Underglow",
    "values": {
     "now_patch": 542
    }
   },
   {
-   "name": "Hybrid Tidepool",
+   "name": "Gtr Lunar Waterfall",
    "values": {
     "now_patch": 543
    }
   },
   {
-   "name": "Hybrid Old Orchard",
+   "name": "Gtr Lunar Zenith",
    "values": {
     "now_patch": 544
    }
   },
   {
-   "name": "Hybrid Snowfield",
+   "name": "Gtr Lunar Marble",
    "values": {
     "now_patch": 545
    }
   },
   {
-   "name": "Hybrid Ember Grove",
+   "name": "Gtr Lunar Penthouse",
    "values": {
     "now_patch": 546
    }
   },
   {
-   "name": "Hybrid Cave Garden",
+   "name": "Gtr Lunar Eclipse",
    "values": {
     "now_patch": 547
    }
   },
   {
-   "name": "Hybrid Dust Storm Song",
+   "name": "Gtr Lunar Fountain",
    "values": {
     "now_patch": 548
    }
   },
   {
-   "name": "Hybrid Meadow Circuit",
+   "name": "Gtr Lunar Mirage",
    "values": {
     "now_patch": 549
    }
   },
   {
-   "name": "Hybrid Stone Breath",
+   "name": "Gtr Velour City",
    "values": {
     "now_patch": 550
    }
   },
   {
-   "name": "Hybrid Autumn Wires",
+   "name": "Gtr Velour Skyline",
    "values": {
     "now_patch": 551
    }
   },
   {
-   "name": "Hybrid Salt And Cedar",
+   "name": "Gtr Velour Halo",
    "values": {
     "now_patch": 552
    }
   },
   {
-   "name": "Hybrid Undergrowth",
+   "name": "Gtr Velour Mirror",
    "values": {
     "now_patch": 553
    }
   },
   {
-   "name": "Hybrid First Thaw",
+   "name": "Gtr Velour Rain",
    "values": {
     "now_patch": 554
    }
   },
   {
-   "name": "Hybrid Caravan Strings",
+   "name": "Gtr Velour Hotel",
    "values": {
     "now_patch": 555
    }
   },
   {
-   "name": "Hybrid Temple Dawn",
+   "name": "Gtr Velour Avenue",
    "values": {
     "now_patch": 556
    }
   },
   {
-   "name": "Hybrid Desert Reed",
+   "name": "Gtr Velour Moon",
    "values": {
     "now_patch": 557
    }
   },
   {
-   "name": "Hybrid Market Morning",
+   "name": "Gtr Velour Diamonds",
    "values": {
     "now_patch": 558
    }
   },
   {
-   "name": "Hybrid Mountain Village",
+   "name": "Gtr Velour Smoke",
    "values": {
     "now_patch": 559
    }
   },
   {
-   "name": "Hybrid River Temple",
+   "name": "Pad Frozen Moon",
    "values": {
     "now_patch": 560
    }
   },
   {
-   "name": "Hybrid Nomad Keys",
+   "name": "Pad Frozen Diamonds",
    "values": {
     "now_patch": 561
    }
   },
   {
-   "name": "Hybrid Island Breeze",
+   "name": "Pad Frozen Smoke",
    "values": {
     "now_patch": 562
    }
   },
   {
-   "name": "Hybrid Ancient Garden",
+   "name": "Pad Frozen Garden",
    "values": {
     "now_patch": 563
    }
   },
   {
-   "name": "Hybrid Harvest Dance",
+   "name": "Pad Frozen Signal",
    "values": {
     "now_patch": 564
    }
   },
   {
-   "name": "Hybrid Silk Road Pad",
+   "name": "Pad Frozen Velvet",
    "values": {
     "now_patch": 565
    }
   },
   {
-   "name": "Hybrid Coastal Shrine",
+   "name": "Pad Frozen Orbit",
    "values": {
     "now_patch": 566
    }
   },
   {
-   "name": "Hybrid Highland Air",
+   "name": "Pad Frozen Chapel",
    "values": {
     "now_patch": 567
    }
   },
   {
-   "name": "Hybrid Jungle Lanterns",
+   "name": "Pad Frozen Freeway",
    "values": {
     "now_patch": 568
    }
   },
   {
-   "name": "Hybrid Pilgrim Steps",
+   "name": "Pad Frozen Lantern",
    "values": {
     "now_patch": 569
    }
   },
   {
-   "name": "Cine Clock Is Ticking",
+   "name": "Pad Frozen Mezzanine",
    "values": {
     "now_patch": 570
    }
   },
   {
-   "name": "Cine Threat Behind Wall",
+   "name": "Pad Frozen Phantom",
    "values": {
     "now_patch": 571
    }
   },
   {
-   "name": "Cine Pressure Building",
+   "name": "Pad Frozen Rooftop",
    "values": {
     "now_patch": 572
    }
   },
   {
-   "name": "Cine Narrow Corridor",
+   "name": "Pad Frozen Satellite",
    "values": {
     "now_patch": 573
    }
   },
   {
-   "name": "Cine Before The Verdict",
+   "name": "Pad Frozen Temple",
    "values": {
     "now_patch": 574
    }
   },
   {
-   "name": "Cine Alarm No One Hears",
+   "name": "Pad Frozen Underglow",
    "values": {
     "now_patch": 575
    }
   },
   {
-   "name": "Cine Tightening Circle",
+   "name": "Pad Frozen Waterfall",
    "values": {
     "now_patch": 576
    }
   },
   {
-   "name": "Cine Watching The Door",
+   "name": "Pad Frozen Zenith",
    "values": {
     "now_patch": 577
    }
   },
   {
-   "name": "Cine Low Pulse Warning",
+   "name": "Pad Frozen Marble",
    "values": {
     "now_patch": 578
    }
   },
   {
-   "name": "Cine Negotiation Fails",
+   "name": "Pad Frozen Penthouse",
    "values": {
     "now_patch": 579
    }
   },
   {
-   "name": "Cine Countdown Room",
+   "name": "Pad Frozen Eclipse",
    "values": {
     "now_patch": 580
    }
   },
   {
-   "name": "Cine Hidden Evidence",
+   "name": "Pad Frozen Fountain",
    "values": {
     "now_patch": 581
    }
   },
   {
-   "name": "Cine Rising Suspicion",
+   "name": "Pad Frozen Mirage",
    "values": {
     "now_patch": 582
    }
   },
   {
-   "name": "Cine Standoff At Dawn",
+   "name": "Pad Lunar City",
    "values": {
     "now_patch": 583
    }
   },
   {
-   "name": "Cine The Trap Closes",
+   "name": "Pad Lunar Skyline",
    "values": {
     "now_patch": 584
    }
   },
   {
-   "name": "Cine Uneasy Truce",
+   "name": "Pad Lunar Halo",
    "values": {
     "now_patch": 585
    }
   },
   {
-   "name": "Cine Vigil In Rain",
+   "name": "Pad Lunar Mirror",
    "values": {
     "now_patch": 586
    }
   },
   {
-   "name": "Cine Quiet Ultimatum",
+   "name": "Pad Lunar Rain",
    "values": {
     "now_patch": 587
    }
   },
   {
-   "name": "Cine Crime Scene Tape",
+   "name": "Pad Lunar Hotel",
    "values": {
     "now_patch": 588
    }
   },
   {
-   "name": "Cine Zero Hour Approach",
+   "name": "Pad Lunar Avenue",
    "values": {
     "now_patch": 589
    }
   },
   {
-   "name": "Cine Under Floorboards",
+   "name": "Pad Lunar Moon",
    "values": {
     "now_patch": 590
    }
   },
   {
-   "name": "Cine Cold Interrogation",
+   "name": "Pad Lunar Diamonds",
    "values": {
     "now_patch": 591
    }
   },
   {
-   "name": "Cine Dawn Of Heroes",
+   "name": "Pad Lunar Smoke",
    "values": {
     "now_patch": 592
    }
   },
   {
-   "name": "Cine Banner In Wind",
+   "name": "Pad Lunar Garden",
    "values": {
     "now_patch": 593
    }
   },
   {
-   "name": "Cine Toward The Summit",
+   "name": "Pad Lunar Signal",
    "values": {
     "now_patch": 594
    }
   },
   {
-   "name": "Cine Eternal Flame",
+   "name": "Pad Lunar Velvet",
    "values": {
     "now_patch": 595
    }
   },
   {
-   "name": "Cine Golden Horizon",
+   "name": "Pad Lunar Orbit",
    "values": {
     "now_patch": 596
    }
   },
   {
-   "name": "Cine Hope Finds Us",
+   "name": "Pad Lunar Chapel",
    "values": {
     "now_patch": 597
    }
   },
   {
-   "name": "Cine Kingdom Awakens",
+   "name": "Pad Lunar Freeway",
    "values": {
     "now_patch": 598
    }
   },
   {
-   "name": "Cine Last Stand Sunrise",
+   "name": "Pad Lunar Lantern",
    "values": {
     "now_patch": 599
    }
   },
   {
-   "name": "Cine March Toward Light",
+   "name": "Pad Lunar Mezzanine",
    "values": {
     "now_patch": 600
    }
   },
   {
-   "name": "Cine New World Anthem",
+   "name": "Pad Lunar Phantom",
    "values": {
     "now_patch": 601
    }
   },
   {
-   "name": "Cine Oath Before Battle",
+   "name": "Pad Lunar Rooftop",
    "values": {
     "now_patch": 602
    }
   },
   {
-   "name": "Cine Pillars Of Courage",
+   "name": "Pad Lunar Satellite",
    "values": {
     "now_patch": 603
    }
   },
   {
-   "name": "Cine Rising From Ashes",
+   "name": "Pad Lunar Temple",
    "values": {
     "now_patch": 604
    }
   },
   {
-   "name": "Cine Starlit Shield",
+   "name": "Pad Lunar Underglow",
    "values": {
     "now_patch": 605
    }
   },
   {
-   "name": "Cine Earned Triumph",
+   "name": "Pad Lunar Waterfall",
    "values": {
     "now_patch": 606
    }
   },
   {
-   "name": "Cine Victory In Silence",
+   "name": "Pad Lunar Zenith",
    "values": {
     "now_patch": 607
    }
   },
   {
-   "name": "Cine Wings Over Valley",
+   "name": "Pad Lunar Marble",
    "values": {
     "now_patch": 608
    }
   },
   {
-   "name": "Cine Young Queen Rising",
+   "name": "Pad Lunar Penthouse",
    "values": {
     "now_patch": 609
    }
   },
   {
-   "name": "Cine Ascension Theme",
+   "name": "Pad Lunar Eclipse",
    "values": {
     "now_patch": 610
    }
   },
   {
-   "name": "Cine Bright Armor",
+   "name": "Pad Lunar Fountain",
    "values": {
     "now_patch": 611
    }
   },
   {
-   "name": "Cine Courage In Winter",
+   "name": "Pad Lunar Mirage",
    "values": {
     "now_patch": 612
    }
   },
   {
-   "name": "Cine Final Charge Glow",
+   "name": "Pad Velour City",
    "values": {
     "now_patch": 613
    }
   },
   {
-   "name": "Cine House On The Hill",
+   "name": "Pad Velour Skyline",
    "values": {
     "now_patch": 614
    }
   },
   {
-   "name": "Cine Something In Walls",
+   "name": "Pad Velour Halo",
    "values": {
     "now_patch": 615
    }
   },
   {
-   "name": "Cine Forgotten Ritual",
+   "name": "Pad Velour Mirror",
    "values": {
     "now_patch": 616
    }
   },
   {
-   "name": "Cine Black Lake Secret",
+   "name": "Pad Velour Rain",
    "values": {
     "now_patch": 617
    }
   },
   {
-   "name": "Cine Doll In Attic",
+   "name": "Pad Velour Hotel",
    "values": {
     "now_patch": 618
    }
   },
   {
-   "name": "Cine Town With No Light",
+   "name": "Pad Velour Avenue",
    "values": {
     "now_patch": 619
    }
   },
   {
-   "name": "Cine Footsteps Above",
+   "name": "Pad Velour Moon",
    "values": {
     "now_patch": 620
    }
   },
   {
-   "name": "Cine Graveyard Fog Bell",
+   "name": "Pad Velour Diamonds",
    "values": {
     "now_patch": 621
    }
   },
   {
-   "name": "Cine Hollow Eyed Statue",
+   "name": "Pad Velour Smoke",
    "values": {
     "now_patch": 622
    }
   },
   {
-   "name": "Cine It Knows Your Name",
+   "name": "Pad Velour Garden",
    "values": {
     "now_patch": 623
    }
   },
   {
-   "name": "Cine Locked Basement",
+   "name": "Pad Velour Signal",
    "values": {
     "now_patch": 624
    }
   },
   {
-   "name": "Cine Mirror Looks Back",
+   "name": "Pad Velour Velvet",
    "values": {
     "now_patch": 625
    }
   },
   {
-   "name": "Cine Night Nursery",
+   "name": "Pad Velour Orbit",
    "values": {
     "now_patch": 626
    }
   },
   {
-   "name": "Cine Old Photograph",
+   "name": "Pad Velour Chapel",
    "values": {
     "now_patch": 627
    }
   },
   {
-   "name": "Cine Pale Figure Waits",
+   "name": "Pad Velour Freeway",
    "values": {
     "now_patch": 628
    }
   },
   {
-   "name": "Cine Room Without Doors",
+   "name": "Pad Velour Lantern",
    "values": {
     "now_patch": 629
    }
   },
   {
-   "name": "Cine Seance Gone Wrong",
+   "name": "Pad Velour Mezzanine",
    "values": {
     "now_patch": 630
    }
   },
   {
-   "name": "Cine The Well Speaks",
+   "name": "Pad Velour Phantom",
    "values": {
     "now_patch": 631
    }
   },
   {
-   "name": "Cine Unmarked Grave",
+   "name": "Pad Velour Rooftop",
    "values": {
     "now_patch": 632
    }
   },
   {
-   "name": "Cine Village Of Masks",
+   "name": "Pad Velour Satellite",
    "values": {
     "now_patch": 633
    }
   },
   {
-   "name": "Cine Whispers In Static",
+   "name": "Pad Velour Temple",
    "values": {
     "now_patch": 634
    }
   },
   {
-   "name": "Cine Cursed Inheritance",
+   "name": "Pad Velour Underglow",
    "values": {
     "now_patch": 635
    }
   },
   {
-   "name": "Cine First Contact",
+   "name": "Pad Velour Waterfall",
    "values": {
     "now_patch": 636
    }
   },
   {
-   "name": "Cine Ocean Planet Dawn",
+   "name": "Pad Velour Zenith",
    "values": {
     "now_patch": 637
    }
   },
   {
-   "name": "Cine Stars Beyond Stars",
+   "name": "Pad Velour Marble",
    "values": {
     "now_patch": 638
    }
   },
   {
-   "name": "Cine Ancient Alien City",
+   "name": "Pad Velour Penthouse",
    "values": {
     "now_patch": 639
    }
   },
   {
-   "name": "Cine Beyond Known Maps",
+   "name": "Pad Velour Eclipse",
    "values": {
     "now_patch": 640
    }
   },
   {
-   "name": "Cine Crystal Station",
+   "name": "Pad Velour Fountain",
    "values": {
     "now_patch": 641
    }
   },
   {
-   "name": "Cine Deep Field Wonder",
+   "name": "Pad Velour Mirage",
    "values": {
     "now_patch": 642
    }
   },
   {
-   "name": "Cine Distant Earth",
+   "name": "Pad Onyx City",
    "values": {
     "now_patch": 643
    }
   },
   {
-   "name": "Cine Floating Islands",
+   "name": "Pad Onyx Skyline",
    "values": {
     "now_patch": 644
    }
   },
   {
-   "name": "Cine Orbiting Garden",
+   "name": "Pad Onyx Halo",
    "values": {
     "now_patch": 645
    }
   },
   {
-   "name": "Cine Hidden World Opens",
+   "name": "Pad Onyx Mirror",
    "values": {
     "now_patch": 646
    }
   },
   {
-   "name": "Cine Journey To Nebula",
+   "name": "Pad Onyx Rain",
    "values": {
     "now_patch": 647
    }
   },
   {
-   "name": "Cine Light Years Apart",
+   "name": "Pad Onyx Hotel",
    "values": {
     "now_patch": 648
    }
   },
   {
-   "name": "Cine Moon Base Lullaby",
+   "name": "Pad Onyx Avenue",
    "values": {
     "now_patch": 649
    }
   },
   {
-   "name": "Cine New Constellation",
+   "name": "Pad Onyx Moon",
    "values": {
     "now_patch": 650
    }
   },
   {
-   "name": "Cine Opening The Portal",
+   "name": "Pad Onyx Diamonds",
    "values": {
     "now_patch": 651
    }
   },
   {
-   "name": "Cine Planet Of Oceans",
+   "name": "Pad Onyx Smoke",
    "values": {
     "now_patch": 652
    }
   },
   {
-   "name": "Cine Lone Astronaut",
+   "name": "Pad Onyx Garden",
    "values": {
     "now_patch": 653
    }
   },
   {
-   "name": "Cine Ringed Sunrise",
+   "name": "Pad Onyx Signal",
    "values": {
     "now_patch": 654
    }
   },
   {
-   "name": "Cine Signal From Home",
+   "name": "Pad Onyx Velvet",
    "values": {
     "now_patch": 655
    }
   },
   {
-   "name": "Cine Terraforming Dawn",
+   "name": "Pad Onyx Orbit",
    "values": {
     "now_patch": 656
    }
   },
   {
-   "name": "Cine Universe In A Jar",
+   "name": "Pad Onyx Chapel",
    "values": {
     "now_patch": 657
    }
   },
   {
-   "name": "Cine Letter Never Sent",
+   "name": "Pad Onyx Freeway",
    "values": {
     "now_patch": 658
    }
   },
   {
-   "name": "Cine Mother And Child",
+   "name": "Pad Onyx Lantern",
    "values": {
     "now_patch": 659
    }
   },
   {
-   "name": "Cine After The Rain",
+   "name": "Pad Onyx Mezzanine",
    "values": {
     "now_patch": 660
    }
   },
   {
-   "name": "Cine Childhood Kitchen",
+   "name": "Pad Onyx Phantom",
    "values": {
     "now_patch": 661
    }
   },
   {
-   "name": "Cine Chair By Window",
+   "name": "Pad Onyx Rooftop",
    "values": {
     "now_patch": 662
    }
   },
   {
-   "name": "Cine Forgiveness Scene",
+   "name": "Pad Onyx Satellite",
    "values": {
     "now_patch": 663
    }
   },
   {
-   "name": "Cine Goodbye At Station",
+   "name": "Pad Onyx Temple",
    "values": {
     "now_patch": 664
    }
   },
   {
-   "name": "Cine Hands Across Table",
+   "name": "Pad Onyx Underglow",
    "values": {
     "now_patch": 665
    }
   },
   {
-   "name": "Cine I Remember You",
+   "name": "Pad Onyx Waterfall",
    "values": {
     "now_patch": 666
    }
   },
   {
-   "name": "Cine Last Summer Home",
+   "name": "Pad Onyx Zenith",
    "values": {
     "now_patch": 667
    }
   },
   {
-   "name": "Cine Memory Of Laughter",
+   "name": "Pad Onyx Marble",
    "values": {
     "now_patch": 668
    }
   },
   {
-   "name": "Cine Old Friends Meet",
+   "name": "Pad Onyx Penthouse",
    "values": {
     "now_patch": 669
    }
   },
   {
-   "name": "Cine Photographs Fading",
+   "name": "Pad Onyx Eclipse",
    "values": {
     "now_patch": 670
    }
   },
   {
-   "name": "Cine Quiet Reunion",
+   "name": "Pad Onyx Fountain",
    "values": {
     "now_patch": 671
    }
   },
   {
-   "name": "Cine Saying Sorry",
+   "name": "Pad Onyx Mirage",
    "values": {
     "now_patch": 672
    }
   },
   {
-   "name": "Cine Small Town Evening",
+   "name": "Pad Purple City",
    "values": {
     "now_patch": 673
    }
   },
   {
-   "name": "Cine Tender Farewell",
+   "name": "Pad Purple Skyline",
    "values": {
     "now_patch": 674
    }
   },
   {
-   "name": "Cine Two Cups Of Tea",
+   "name": "Pad Purple Halo",
    "values": {
     "now_patch": 675
    }
   },
   {
-   "name": "Cine Unspoken Love",
+   "name": "Pad Purple Mirror",
    "values": {
     "now_patch": 676
    }
   },
   {
-   "name": "Cine Walking Home Alone",
+   "name": "Pad Purple Rain",
    "values": {
     "now_patch": 677
    }
   },
   {
-   "name": "Cine Years Between Us",
+   "name": "Pad Purple Hotel",
    "values": {
     "now_patch": 678
    }
   },
   {
-   "name": "Cine Homecoming Piano",
+   "name": "Pad Purple Avenue",
    "values": {
     "now_patch": 679
    }
   },
   {
-   "name": "Vintage Velour Horizon",
+   "name": "Pad Purple Moon",
    "values": {
     "now_patch": 680
    }
   },
   {
-   "name": "Vintage Amber Circuits",
+   "name": "Pad Purple Diamonds",
    "values": {
     "now_patch": 681
    }
   },
   {
-   "name": "Vintage Slow Sunrise",
+   "name": "Pad Purple Smoke",
    "values": {
     "now_patch": 682
    }
   },
   {
-   "name": "Vintage Dusty Cathedral",
+   "name": "Pad Purple Garden",
    "values": {
     "now_patch": 683
    }
   },
   {
-   "name": "Vintage Midnight Poly",
+   "name": "Pad Purple Signal",
    "values": {
     "now_patch": 684
    }
   },
   {
-   "name": "Vintage Tape Meadow",
+   "name": "Pad Purple Velvet",
    "values": {
     "now_patch": 685
    }
   },
   {
-   "name": "Vintage Warm Blanket",
+   "name": "Pad Purple Orbit",
    "values": {
     "now_patch": 686
    }
   },
   {
-   "name": "Vintage Faded Postcard",
+   "name": "Pad Purple Chapel",
    "values": {
     "now_patch": 687
    }
   },
   {
-   "name": "Vintage Copper Dusk",
+   "name": "Pad Purple Freeway",
    "values": {
     "now_patch": 688
    }
   },
   {
-   "name": "Vintage Analog Tears",
+   "name": "Pad Purple Lantern",
    "values": {
     "now_patch": 689
    }
   },
   {
-   "name": "Vintage Soft Voltage",
+   "name": "Pad Purple Mezzanine",
    "values": {
     "now_patch": 690
    }
   },
   {
-   "name": "Vintage Hazy Freeway",
+   "name": "Pad Purple Phantom",
    "values": {
     "now_patch": 691
    }
   },
   {
-   "name": "Vintage Golden Static",
+   "name": "Pad Purple Rooftop",
    "values": {
     "now_patch": 692
    }
   },
   {
-   "name": "Vintage Sleepy Strings",
+   "name": "Pad Purple Satellite",
    "values": {
     "now_patch": 693
    }
   },
   {
-   "name": "Vintage Plush Voltage",
+   "name": "Pad Purple Temple",
    "values": {
     "now_patch": 694
    }
   },
   {
-   "name": "Vintage Last Broadcast",
+   "name": "Pad Purple Underglow",
    "values": {
     "now_patch": 695
    }
   },
   {
-   "name": "Vintage Neon Chords",
+   "name": "Pad Purple Waterfall",
    "values": {
     "now_patch": 696
    }
   },
   {
-   "name": "Vintage Chrome Poly",
+   "name": "Pad Purple Zenith",
    "values": {
     "now_patch": 697
    }
   },
   {
-   "name": "Vintage Saturday Synth",
+   "name": "Pad Purple Marble",
    "values": {
     "now_patch": 698
    }
   },
   {
-   "name": "Vintage Electric Bloom",
+   "name": "Pad Purple Penthouse",
    "values": {
     "now_patch": 699
    }
   },
   {
-   "name": "Vintage Plastic Dreams",
+   "name": "Bass Lunar Chapel",
    "values": {
     "now_patch": 700
    }
   },
   {
-   "name": "Vintage Midnight Arcade",
+   "name": "Bass Lunar Freeway",
    "values": {
     "now_patch": 701
    }
   },
   {
-   "name": "Vintage Sunset Drive",
+   "name": "Bass Lunar Lantern",
    "values": {
     "now_patch": 702
    }
   },
   {
-   "name": "Vintage Crystal Circuit",
+   "name": "Bass Lunar Mezzanine",
    "values": {
     "now_patch": 703
    }
   },
   {
-   "name": "Vintage Bubblegum Poly",
+   "name": "Bass Lunar Phantom",
    "values": {
     "now_patch": 704
    }
   },
   {
-   "name": "Vintage Laser Garden",
+   "name": "Bass Lunar Rooftop",
    "values": {
     "now_patch": 705
    }
   },
   {
-   "name": "Vintage Analog Parade",
+   "name": "Bass Lunar Satellite",
    "values": {
     "now_patch": 706
    }
   },
   {
-   "name": "Vintage Starlight Poly",
+   "name": "Bass Lunar Temple",
    "values": {
     "now_patch": 707
    }
   },
   {
-   "name": "Vintage Velour Stabs",
+   "name": "Bass Lunar Underglow",
    "values": {
     "now_patch": 708
    }
   },
   {
-   "name": "Vintage Cosmic Diner",
+   "name": "Bass Lunar Waterfall",
    "values": {
     "now_patch": 709
    }
   },
   {
-   "name": "Vintage Glossy Chords",
+   "name": "Bass Lunar Zenith",
    "values": {
     "now_patch": 710
    }
   },
   {
-   "name": "Vintage Paper Spaceship",
+   "name": "Bass Lunar Marble",
    "values": {
     "now_patch": 711
    }
   },
   {
-   "name": "Vintage Dusty Keys",
+   "name": "Bass Lunar Penthouse",
    "values": {
     "now_patch": 712
    }
   },
   {
-   "name": "Vintage Velvet Tines",
+   "name": "Bass Lunar Eclipse",
    "values": {
     "now_patch": 713
    }
   },
   {
-   "name": "Vintage Tape Piano",
+   "name": "Bass Lunar Fountain",
    "values": {
     "now_patch": 714
    }
   },
   {
-   "name": "Vintage Amber Keys",
+   "name": "Bass Lunar Mirage",
    "values": {
     "now_patch": 715
    }
   },
   {
-   "name": "Vintage Midnight Keys",
+   "name": "Bass Velour City",
    "values": {
     "now_patch": 716
    }
   },
   {
-   "name": "Vintage Porch Tines",
+   "name": "Bass Velour Skyline",
    "values": {
     "now_patch": 717
    }
   },
   {
-   "name": "Vintage Glass Keys",
+   "name": "Bass Velour Halo",
    "values": {
     "now_patch": 718
    }
   },
   {
-   "name": "Vintage Faded Keys",
+   "name": "Bass Velour Mirror",
    "values": {
     "now_patch": 719
    }
   },
   {
-   "name": "Vintage Honey Keys",
+   "name": "Bass Velour Rain",
    "values": {
     "now_patch": 720
    }
   },
   {
-   "name": "Vintage Circuit Piano",
+   "name": "Bass Velour Hotel",
    "values": {
     "now_patch": 721
    }
   },
   {
-   "name": "Vintage Rain Window",
+   "name": "Bass Velour Avenue",
    "values": {
     "now_patch": 722
    }
   },
   {
-   "name": "Vintage Old Hotel Keys",
+   "name": "Bass Velour Moon",
    "values": {
     "now_patch": 723
    }
   },
   {
-   "name": "Vintage Copper Tines",
+   "name": "Bass Velour Diamonds",
    "values": {
     "now_patch": 724
    }
   },
   {
-   "name": "Vintage Sleepy Electric",
+   "name": "Bass Velour Smoke",
    "values": {
     "now_patch": 725
    }
   },
   {
-   "name": "Vintage Neon Electric",
+   "name": "Bass Velour Garden",
    "values": {
     "now_patch": 726
    }
   },
   {
-   "name": "Vintage Wooden Keys",
+   "name": "Bass Velour Signal",
    "values": {
     "now_patch": 727
    }
   },
   {
-   "name": "Vintage Rubber Bass",
+   "name": "Bass Velour Velvet",
    "values": {
     "now_patch": 728
    }
   },
   {
-   "name": "Vintage Round Low End",
+   "name": "Bass Velour Orbit",
    "values": {
     "now_patch": 729
    }
   },
   {
-   "name": "Vintage Dusty Sub",
+   "name": "Bass Velour Chapel",
    "values": {
     "now_patch": 730
    }
   },
   {
-   "name": "Vintage Copper Bass",
+   "name": "Bass Velour Freeway",
    "values": {
     "now_patch": 731
    }
   },
   {
-   "name": "Vintage Midnight Bass",
+   "name": "Bass Velour Lantern",
    "values": {
     "now_patch": 732
    }
   },
   {
-   "name": "Vintage Warm Heartbeat",
+   "name": "Bass Velour Mezzanine",
    "values": {
     "now_patch": 733
    }
   },
   {
-   "name": "Vintage Tape Bass",
+   "name": "Bass Velour Phantom",
    "values": {
     "now_patch": 734
    }
   },
   {
-   "name": "Vintage Fat Circuit",
+   "name": "Bass Velour Rooftop",
    "values": {
     "now_patch": 735
    }
   },
   {
-   "name": "Vintage Low Sun",
+   "name": "Bass Velour Satellite",
    "values": {
     "now_patch": 736
    }
   },
   {
-   "name": "Vintage Rubber Circuit",
+   "name": "Bass Velour Temple",
    "values": {
     "now_patch": 737
    }
   },
   {
-   "name": "Vintage Dark Freeway",
+   "name": "Bass Velour Underglow",
    "values": {
     "now_patch": 738
    }
   },
   {
-   "name": "Vintage Soft Thunder",
+   "name": "Bass Velour Waterfall",
    "values": {
     "now_patch": 739
    }
   },
   {
-   "name": "Vintage Amber Sub",
+   "name": "Bass Velour Zenith",
    "values": {
     "now_patch": 740
    }
   },
   {
-   "name": "Vintage Basement Synth",
+   "name": "Bass Velour Marble",
    "values": {
     "now_patch": 741
    }
   },
   {
-   "name": "Vintage Warm Engine",
+   "name": "Bass Velour Penthouse",
    "values": {
     "now_patch": 742
    }
   },
   {
-   "name": "Vintage Velour Bass",
+   "name": "Bass Velour Eclipse",
    "values": {
     "now_patch": 743
    }
   },
   {
-   "name": "Vintage Wobbly Reel",
+   "name": "Bass Velour Fountain",
    "values": {
     "now_patch": 744
    }
   },
   {
-   "name": "Vintage Faded Reel",
+   "name": "Bass Velour Mirage",
    "values": {
     "now_patch": 745
    }
   },
   {
-   "name": "Vintage Dusty Voltage",
+   "name": "Bass Onyx City",
    "values": {
     "now_patch": 746
    }
   },
   {
-   "name": "Vintage Broken Chorus",
+   "name": "Bass Onyx Skyline",
    "values": {
     "now_patch": 747
    }
   },
   {
-   "name": "Vintage Old Broadcast",
+   "name": "Bass Onyx Halo",
    "values": {
     "now_patch": 748
    }
   },
   {
-   "name": "Vintage Tape Ghost",
+   "name": "Bass Onyx Mirror",
    "values": {
     "now_patch": 749
    }
   },
   {
-   "name": "Vintage Sun Bleached",
+   "name": "Bass Onyx Rain",
    "values": {
     "now_patch": 750
    }
   },
   {
-   "name": "Vintage Reel To Reel",
+   "name": "Bass Onyx Hotel",
    "values": {
     "now_patch": 751
    }
   },
   {
-   "name": "Vintage Loose Wires",
+   "name": "Bass Onyx Avenue",
    "values": {
     "now_patch": 752
    }
   },
   {
-   "name": "Vintage Attic Synth",
+   "name": "Bass Onyx Moon",
    "values": {
     "now_patch": 753
    }
   },
   {
-   "name": "Vintage Flickering Sign",
+   "name": "Bass Onyx Diamonds",
    "values": {
     "now_patch": 754
    }
   },
   {
-   "name": "Vintage Worn Cassette",
+   "name": "Bass Onyx Smoke",
    "values": {
     "now_patch": 755
    }
   },
   {
-   "name": "Vintage Garage Strings",
+   "name": "Bass Onyx Garden",
    "values": {
     "now_patch": 756
    }
   },
   {
-   "name": "Vintage Static Lullaby",
+   "name": "Bass Onyx Signal",
    "values": {
     "now_patch": 757
    }
   },
   {
-   "name": "Vintage Voltage Drift",
+   "name": "Bass Onyx Velvet",
    "values": {
     "now_patch": 758
    }
   },
   {
-   "name": "Vintage Last Reel",
+   "name": "Bass Onyx Orbit",
    "values": {
     "now_patch": 759
    }
   },
   {
-   "name": "Keys Amber Tine Piano",
+   "name": "Bass Onyx Chapel",
    "values": {
     "now_patch": 760
    }
   },
   {
-   "name": "Keys Soft Electric Dawn",
+   "name": "Bass Onyx Freeway",
    "values": {
     "now_patch": 761
    }
   },
   {
-   "name": "Keys Velvet Tines",
+   "name": "Bass Onyx Lantern",
    "values": {
     "now_patch": 762
    }
   },
   {
-   "name": "Keys Butter Stage Piano",
+   "name": "Bass Onyx Mezzanine",
    "values": {
     "now_patch": 763
    }
   },
   {
-   "name": "Keys Midnight Tine Glow",
+   "name": "Bass Onyx Phantom",
    "values": {
     "now_patch": 764
    }
   },
   {
-   "name": "Keys Gentle Bell Piano",
+   "name": "Bass Onyx Rooftop",
    "values": {
     "now_patch": 765
    }
   },
   {
-   "name": "Keys Smoky Lounge Tines",
+   "name": "Bass Onyx Satellite",
    "values": {
     "now_patch": 766
    }
   },
   {
-   "name": "Keys Cream Soda Piano",
+   "name": "Bass Onyx Temple",
    "values": {
     "now_patch": 767
    }
   },
   {
-   "name": "Keys Late Night Tines",
+   "name": "Bass Onyx Underglow",
    "values": {
     "now_patch": 768
    }
   },
   {
-   "name": "Keys Suitcase Piano",
+   "name": "Bass Onyx Waterfall",
    "values": {
     "now_patch": 769
    }
   },
   {
-   "name": "Keys Golden Hour Tines",
+   "name": "Bass Onyx Zenith",
    "values": {
     "now_patch": 770
    }
   },
   {
-   "name": "Keys Mellow Tremolo",
+   "name": "Bass Onyx Marble",
    "values": {
     "now_patch": 771
    }
   },
   {
-   "name": "Keys Plush Studio Piano",
+   "name": "Bass Onyx Penthouse",
    "values": {
     "now_patch": 772
    }
   },
   {
-   "name": "Keys Honeyed Electric",
+   "name": "Bass Onyx Eclipse",
    "values": {
     "now_patch": 773
    }
   },
   {
-   "name": "Keys Rainy Window Tines",
+   "name": "Bass Onyx Fountain",
    "values": {
     "now_patch": 774
    }
   },
   {
-   "name": "Keys Satin Piano Glow",
+   "name": "Bass Onyx Mirage",
    "values": {
     "now_patch": 775
    }
   },
   {
-   "name": "Keys Quiet Barroom Glow",
+   "name": "Bass Purple City",
    "values": {
     "now_patch": 776
    }
   },
   {
-   "name": "Keys Sunset Tremolo",
+   "name": "Bass Purple Skyline",
    "values": {
     "now_patch": 777
    }
   },
   {
-   "name": "Keys Cracked Vinyl",
+   "name": "Bass Purple Halo",
    "values": {
     "now_patch": 778
    }
   },
   {
-   "name": "Keys Flea Market Organ",
+   "name": "Bass Purple Mirror",
    "values": {
     "now_patch": 779
    }
   },
   {
-   "name": "Keys Reed Organ Reverie",
+   "name": "Bass Purple Rain",
    "values": {
     "now_patch": 780
    }
   },
   {
-   "name": "Keys Grandmother Parlor",
+   "name": "Bass Purple Hotel",
    "values": {
     "now_patch": 781
    }
   },
   {
-   "name": "Keys Vestry Harmonium",
+   "name": "Bass Purple Avenue",
    "values": {
     "now_patch": 782
    }
   },
   {
-   "name": "Keys Broken Music Box",
+   "name": "Bass Purple Moon",
    "values": {
     "now_patch": 783
    }
   },
   {
-   "name": "Keys Attic Harmonium",
+   "name": "Bass Purple Diamonds",
    "values": {
     "now_patch": 784
    }
   },
   {
-   "name": "Keys Wobbly Tape Piano",
+   "name": "Bass Purple Smoke",
    "values": {
     "now_patch": 785
    }
   },
   {
-   "name": "Keys Sunday School Reed",
+   "name": "Bass Purple Garden",
    "values": {
     "now_patch": 786
    }
   },
   {
-   "name": "Keys Rusted Celesta",
+   "name": "Bass Purple Signal",
    "values": {
     "now_patch": 787
    }
   },
   {
-   "name": "Keys Porcelain Doll",
+   "name": "Bass Purple Velvet",
    "values": {
     "now_patch": 788
    }
   },
   {
-   "name": "Keys Old Cinema Upright",
+   "name": "Bass Purple Orbit",
    "values": {
     "now_patch": 789
    }
   },
   {
-   "name": "Keys Moth Eaten Reed",
+   "name": "Bass Purple Chapel",
    "values": {
     "now_patch": 790
    }
   },
   {
-   "name": "Keys Faded Postcard",
+   "name": "Bass Purple Freeway",
    "values": {
     "now_patch": 791
    }
   },
   {
-   "name": "Keys Clockwork Celesta",
+   "name": "Bass Purple Lantern",
    "values": {
     "now_patch": 792
    }
   },
   {
-   "name": "Keys Basement Upright",
+   "name": "Bass Purple Mezzanine",
    "values": {
     "now_patch": 793
    }
   },
   {
-   "name": "Keys Yellowed Sheets",
+   "name": "Bass Purple Phantom",
    "values": {
     "now_patch": 794
    }
   },
   {
-   "name": "Keys Pawnshop Treasure",
+   "name": "Bass Purple Rooftop",
    "values": {
     "now_patch": 795
    }
   },
   {
-   "name": "Keys Cloud Cotton Piano",
+   "name": "Bass Purple Satellite",
    "values": {
     "now_patch": 796
    }
   },
   {
-   "name": "Keys Satellite Lullaby",
+   "name": "Bass Purple Temple",
    "values": {
     "now_patch": 797
    }
   },
   {
-   "name": "Keys Floating Bells",
+   "name": "Bass Purple Underglow",
    "values": {
     "now_patch": 798
    }
   },
   {
-   "name": "Keys Moon Milk Piano",
+   "name": "Bass Purple Waterfall",
    "values": {
     "now_patch": 799
    }
   },
   {
-   "name": "Keys Pale Blue Celesta",
+   "name": "Lead Velour Temple",
    "values": {
     "now_patch": 800
    }
   },
   {
-   "name": "Keys Dream Sequence",
+   "name": "Lead Velour Underglow",
    "values": {
     "now_patch": 801
    }
   },
   {
-   "name": "Keys Feather Bed Tines",
+   "name": "Lead Velour Waterfall",
    "values": {
     "now_patch": 802
    }
   },
   {
-   "name": "Keys Slow Snowfall",
+   "name": "Lead Velour Zenith",
    "values": {
     "now_patch": 803
    }
   },
   {
-   "name": "Keys Glass Bubble Piano",
+   "name": "Lead Velour Marble",
    "values": {
     "now_patch": 804
    }
   },
   {
-   "name": "Keys Starlight Nursery",
+   "name": "Lead Velour Penthouse",
    "values": {
     "now_patch": 805
    }
   },
   {
-   "name": "Keys Hazy Summer Porch",
+   "name": "Lead Velour Eclipse",
    "values": {
     "now_patch": 806
    }
   },
   {
-   "name": "Keys Underwater Lullaby",
+   "name": "Lead Velour Fountain",
    "values": {
     "now_patch": 807
    }
   },
   {
-   "name": "Keys Pillow Fort Piano",
+   "name": "Lead Velour Mirage",
    "values": {
     "now_patch": 808
    }
   },
   {
-   "name": "Keys Aurora Chimes",
+   "name": "Lead Onyx City",
    "values": {
     "now_patch": 809
    }
   },
   {
-   "name": "Keys Gauzy Memories",
+   "name": "Lead Onyx Skyline",
    "values": {
     "now_patch": 810
    }
   },
   {
-   "name": "Keys Dewdrop Celesta",
+   "name": "Lead Onyx Halo",
    "values": {
     "now_patch": 811
    }
   },
   {
-   "name": "Keys Sleeping Garden",
+   "name": "Lead Onyx Mirror",
    "values": {
     "now_patch": 812
    }
   },
   {
-   "name": "Keys Vanilla Sky Tines",
+   "name": "Lead Onyx Rain",
    "values": {
     "now_patch": 813
    }
   },
   {
-   "name": "Keys Baroque Glass Harp",
+   "name": "Lead Onyx Hotel",
    "values": {
     "now_patch": 814
    }
   },
   {
-   "name": "Keys Iron Strings",
+   "name": "Lead Onyx Avenue",
    "values": {
     "now_patch": 815
    }
   },
   {
-   "name": "Keys Harpsichord Rain",
+   "name": "Lead Onyx Moon",
    "values": {
     "now_patch": 816
    }
   },
   {
-   "name": "Keys Muted String Piano",
+   "name": "Lead Onyx Diamonds",
    "values": {
     "now_patch": 817
    }
   },
   {
-   "name": "Keys Plucked Wire Choir",
+   "name": "Lead Onyx Smoke",
    "values": {
     "now_patch": 818
    }
   },
   {
-   "name": "Keys Copper Harpsichord",
+   "name": "Lead Onyx Garden",
    "values": {
     "now_patch": 819
    }
   },
   {
-   "name": "Keys Tack Piano Tavern",
+   "name": "Lead Onyx Signal",
    "values": {
     "now_patch": 820
    }
   },
   {
-   "name": "Keys Prepared Garden",
+   "name": "Lead Onyx Velvet",
    "values": {
     "now_patch": 821
    }
   },
   {
-   "name": "Keys Nail File Upright",
+   "name": "Lead Onyx Orbit",
    "values": {
     "now_patch": 822
    }
   },
   {
-   "name": "Keys Crystal Quills",
+   "name": "Lead Onyx Chapel",
    "values": {
     "now_patch": 823
    }
   },
   {
-   "name": "Keys Dancing Marionette",
+   "name": "Lead Onyx Freeway",
    "values": {
     "now_patch": 824
    }
   },
   {
-   "name": "Keys Staccato Shadows",
+   "name": "Lead Onyx Lantern",
    "values": {
     "now_patch": 825
    }
   },
   {
-   "name": "Keys Brittle Bone Piano",
+   "name": "Lead Onyx Mezzanine",
    "values": {
     "now_patch": 826
    }
   },
   {
-   "name": "Keys Quill And Inkwell",
+   "name": "Lead Onyx Phantom",
    "values": {
     "now_patch": 827
    }
   },
   {
-   "name": "Keys Toy Harpsichord",
+   "name": "Lead Onyx Rooftop",
    "values": {
     "now_patch": 828
    }
   },
   {
-   "name": "Keys Zither Keyboard",
+   "name": "Lead Onyx Satellite",
    "values": {
     "now_patch": 829
    }
   },
   {
-   "name": "Keys Snapped Strings",
+   "name": "Lead Onyx Temple",
    "values": {
     "now_patch": 830
    }
   },
   {
-   "name": "Keys China Doll Plucks",
+   "name": "Lead Onyx Underglow",
    "values": {
     "now_patch": 831
    }
   },
   {
-   "name": "Keys Haunted Upright",
+   "name": "Lead Onyx Waterfall",
    "values": {
     "now_patch": 832
    }
   },
   {
-   "name": "Keys Black Velvet Piano",
+   "name": "Lead Onyx Zenith",
    "values": {
     "now_patch": 833
    }
   },
   {
-   "name": "Keys Crypt Chime Box",
+   "name": "Lead Onyx Marble",
    "values": {
     "now_patch": 834
    }
   },
   {
-   "name": "Keys Drowned Cathedral",
+   "name": "Lead Onyx Penthouse",
    "values": {
     "now_patch": 835
    }
   },
   {
-   "name": "Keys Noir Detective",
+   "name": "Lead Onyx Eclipse",
    "values": {
     "now_patch": 836
    }
   },
   {
-   "name": "Keys Abandoned Ballroom",
+   "name": "Lead Onyx Fountain",
    "values": {
     "now_patch": 837
    }
   },
   {
-   "name": "Keys Widow Waltz Piano",
+   "name": "Lead Onyx Mirage",
    "values": {
     "now_patch": 838
    }
   },
   {
-   "name": "Keys Cold Stone Celesta",
+   "name": "Lead Purple City",
    "values": {
     "now_patch": 839
    }
   },
   {
-   "name": "Keys Funeral Doll Piano",
+   "name": "Lead Purple Skyline",
    "values": {
     "now_patch": 840
    }
   },
   {
-   "name": "Keys Shadow Parlor",
+   "name": "Lead Purple Halo",
    "values": {
     "now_patch": 841
    }
   },
   {
-   "name": "Keys Dark Confession",
+   "name": "Lead Purple Mirror",
    "values": {
     "now_patch": 842
    }
   },
   {
-   "name": "Keys Fractured Choir",
+   "name": "Lead Purple Rain",
    "values": {
     "now_patch": 843
    }
   },
   {
-   "name": "Keys Ash Covered Piano",
+   "name": "Lead Purple Hotel",
    "values": {
     "now_patch": 844
    }
   },
   {
-   "name": "Keys Gothic Nursery",
+   "name": "Lead Purple Avenue",
    "values": {
     "now_patch": 845
    }
   },
   {
-   "name": "Keys Empty Hotel Lobby",
+   "name": "Lead Purple Moon",
    "values": {
     "now_patch": 846
    }
   },
   {
-   "name": "Keys Sinking Ship Piano",
+   "name": "Lead Purple Diamonds",
    "values": {
     "now_patch": 847
    }
   },
   {
-   "name": "Keys Raven Feathers",
+   "name": "Lead Purple Smoke",
    "values": {
     "now_patch": 848
    }
   },
   {
-   "name": "Keys Last Waltz",
+   "name": "Lead Purple Garden",
    "values": {
     "now_patch": 849
    }
   },
   {
-   "name": "Bass Neon Saw Growl",
+   "name": "Lead Purple Signal",
    "values": {
     "now_patch": 850
    }
   },
   {
-   "name": "Bass Analog Alley Cat",
+   "name": "Lead Purple Velvet",
    "values": {
     "now_patch": 851
    }
   },
   {
-   "name": "Bass Voltage Bulldog",
+   "name": "Lead Purple Orbit",
    "values": {
     "now_patch": 852
    }
   },
   {
-   "name": "Bass Chrome Lowrider",
+   "name": "Lead Purple Chapel",
    "values": {
     "now_patch": 853
    }
   },
   {
-   "name": "Bass Retro Arcade Thump",
+   "name": "Lead Purple Freeway",
    "values": {
     "now_patch": 854
    }
   },
   {
-   "name": "Bass Sawtooth Boulevard",
+   "name": "Lead Purple Lantern",
    "values": {
     "now_patch": 855
    }
   },
   {
-   "name": "Bass Electric Mudslide",
+   "name": "Lead Purple Mezzanine",
    "values": {
     "now_patch": 856
    }
   },
   {
-   "name": "Bass Pulse Panther",
+   "name": "Lead Purple Phantom",
    "values": {
     "now_patch": 857
    }
   },
   {
-   "name": "Bass Midnight Mono",
+   "name": "Lead Purple Rooftop",
    "values": {
     "now_patch": 858
    }
   },
   {
-   "name": "Bass Rubber Laser",
+   "name": "Lead Purple Satellite",
    "values": {
     "now_patch": 859
    }
   },
   {
-   "name": "Bass Funky Circuit Walk",
+   "name": "Lead Purple Temple",
    "values": {
     "now_patch": 860
    }
   },
   {
-   "name": "Bass Streetlight Hum",
+   "name": "Lead Purple Underglow",
    "values": {
     "now_patch": 861
    }
   },
   {
-   "name": "Bass Synthetic Backbone",
+   "name": "Lead Purple Waterfall",
    "values": {
     "now_patch": 862
    }
   },
   {
-   "name": "Bass Gliding Neon Snake",
+   "name": "Lead Purple Zenith",
    "values": {
     "now_patch": 863
    }
   },
   {
-   "name": "Bass Square Wave Stomp",
+   "name": "Lead Purple Marble",
    "values": {
     "now_patch": 864
    }
   },
   {
-   "name": "Bass Turbocharged Tuba",
+   "name": "Lead Purple Penthouse",
    "values": {
     "now_patch": 865
    }
   },
   {
-   "name": "Bass Laser Groove",
+   "name": "Lead Purple Eclipse",
    "values": {
     "now_patch": 866
    }
   },
   {
-   "name": "Bass Vintage Voltage",
+   "name": "Lead Purple Fountain",
    "values": {
     "now_patch": 867
    }
   },
   {
-   "name": "Bass Ocean Floor Rumble",
+   "name": "Lead Purple Mirage",
    "values": {
     "now_patch": 868
    }
   },
   {
-   "name": "Bass Subterranean Heart",
+   "name": "Lead Chrome City",
    "values": {
     "now_patch": 869
    }
   },
   {
-   "name": "Bass Whale Song Sub",
+   "name": "Lead Chrome Skyline",
    "values": {
     "now_patch": 870
    }
   },
   {
-   "name": "Bass Deep Cave Pressure",
+   "name": "Lead Chrome Halo",
    "values": {
     "now_patch": 871
    }
   },
   {
-   "name": "Bass Invisible Gravity",
+   "name": "Lead Chrome Mirror",
    "values": {
     "now_patch": 872
    }
   },
   {
-   "name": "Bass Low Tide Thump",
+   "name": "Lead Chrome Rain",
    "values": {
     "now_patch": 873
    }
   },
   {
-   "name": "Bass Basement Quake",
+   "name": "Lead Chrome Hotel",
    "values": {
     "now_patch": 874
    }
   },
   {
-   "name": "Bass Silent Avalanche",
+   "name": "Lead Chrome Avenue",
    "values": {
     "now_patch": 875
    }
   },
   {
-   "name": "Bass Pressure Chamber",
+   "name": "Lead Chrome Moon",
    "values": {
     "now_patch": 876
    }
   },
   {
-   "name": "Bass Night Submarine",
+   "name": "Lead Chrome Diamonds",
    "values": {
     "now_patch": 877
    }
   },
   {
-   "name": "Bass Velvet Abyss",
+   "name": "Lead Chrome Smoke",
    "values": {
     "now_patch": 878
    }
   },
   {
-   "name": "Bass Foundation Shaker",
+   "name": "Lead Chrome Garden",
    "values": {
     "now_patch": 879
    }
   },
   {
-   "name": "Bass Dark Matter Pulse",
+   "name": "Str Onyx Fountain",
    "values": {
     "now_patch": 880
    }
   },
   {
-   "name": "Bass Underground Ocean",
+   "name": "Str Onyx Mirage",
    "values": {
     "now_patch": 881
    }
   },
   {
-   "name": "Bass Tectonic Shift",
+   "name": "Str Purple City",
    "values": {
     "now_patch": 882
    }
   },
   {
-   "name": "Bass Chest Cavity Hum",
+   "name": "Str Purple Skyline",
    "values": {
     "now_patch": 883
    }
   },
   {
-   "name": "Bass Bottomless Well",
+   "name": "Str Purple Halo",
    "values": {
     "now_patch": 884
    }
   },
   {
-   "name": "Bass Cozy Sub Blanket",
+   "name": "Str Purple Mirror",
    "values": {
     "now_patch": 885
    }
   },
   {
-   "name": "Bass Upright In Smoke",
+   "name": "Str Purple Rain",
    "values": {
     "now_patch": 886
    }
   },
   {
-   "name": "Bass Wooden Heartbeat",
+   "name": "Str Purple Hotel",
    "values": {
     "now_patch": 887
    }
   },
   {
-   "name": "Bass Fretless Moonwalk",
+   "name": "Str Purple Avenue",
    "values": {
     "now_patch": 888
    }
   },
   {
-   "name": "Bass Cedar Chest Thump",
+   "name": "Str Purple Moon",
    "values": {
     "now_patch": 889
    }
   },
   {
-   "name": "Bass Double Shadow",
+   "name": "Str Purple Diamonds",
    "values": {
     "now_patch": 890
    }
   },
   {
-   "name": "Bass Fingerstyle Fog",
+   "name": "Str Purple Smoke",
    "values": {
     "now_patch": 891
    }
   },
   {
-   "name": "Bass Palm Muted Groove",
+   "name": "Str Purple Garden",
    "values": {
     "now_patch": 892
    }
   },
   {
-   "name": "Bass Acoustic Low Sun",
+   "name": "Str Purple Signal",
    "values": {
     "now_patch": 893
    }
   },
   {
-   "name": "Bass Hollow Body Rumble",
+   "name": "Str Purple Velvet",
    "values": {
     "now_patch": 894
    }
   },
   {
-   "name": "Bass Bowed Stone Cello",
+   "name": "Str Purple Orbit",
    "values": {
     "now_patch": 895
    }
   },
   {
-   "name": "Bass Cistern Low End",
+   "name": "Str Purple Chapel",
    "values": {
     "now_patch": 896
    }
   },
   {
-   "name": "Bass Gut String Ghost",
+   "name": "Str Purple Freeway",
    "values": {
     "now_patch": 897
    }
   },
   {
-   "name": "Bass Barn Wood Pulse",
+   "name": "Str Purple Lantern",
    "values": {
     "now_patch": 898
    }
   },
   {
-   "name": "Bass Plucked Riverbed",
+   "name": "Str Purple Mezzanine",
    "values": {
     "now_patch": 899
    }
   },
   {
-   "name": "Bass Drifting Fretless",
+   "name": "Str Purple Phantom",
    "values": {
     "now_patch": 900
    }
   },
   {
-   "name": "Bass Dusty Upright Room",
+   "name": "Str Purple Rooftop",
    "values": {
     "now_patch": 901
    }
   },
   {
-   "name": "Bass Thumb On Cedar",
+   "name": "Str Purple Satellite",
    "values": {
     "now_patch": 902
    }
   },
   {
-   "name": "Bass Orchestra Pit Low",
+   "name": "Str Purple Temple",
    "values": {
     "now_patch": 903
    }
   },
   {
-   "name": "Bass Rusted Chain Saw",
+   "name": "Str Purple Underglow",
    "values": {
     "now_patch": 904
    }
   },
   {
-   "name": "Bass Angry Refrigerator",
+   "name": "Str Purple Waterfall",
    "values": {
     "now_patch": 905
    }
   },
   {
-   "name": "Bass Distorted Chapel",
+   "name": "Str Purple Zenith",
    "values": {
     "now_patch": 906
    }
   },
   {
-   "name": "Bass Broken Amplifier",
+   "name": "Str Purple Marble",
    "values": {
     "now_patch": 907
    }
   },
   {
-   "name": "Bass Gravel Road Growl",
+   "name": "Str Purple Penthouse",
    "values": {
     "now_patch": 908
    }
   },
   {
-   "name": "Bass Iron Teeth",
+   "name": "Str Purple Eclipse",
    "values": {
     "now_patch": 909
    }
   },
   {
-   "name": "Bass Fuzz Tractor",
+   "name": "Str Purple Fountain",
    "values": {
     "now_patch": 910
    }
   },
   {
-   "name": "Bass Screaming Basement",
+   "name": "Str Purple Mirage",
    "values": {
     "now_patch": 911
    }
   },
   {
-   "name": "Bass Torn Speaker Cone",
+   "name": "Str Chrome City",
    "values": {
     "now_patch": 912
    }
   },
   {
-   "name": "Bass Factory Bulldozer",
+   "name": "Str Chrome Skyline",
    "values": {
     "now_patch": 913
    }
   },
   {
-   "name": "Bass Acid Rain Engine",
+   "name": "Str Chrome Halo",
    "values": {
     "now_patch": 914
    }
   },
   {
-   "name": "Bass Crushed Velvet",
+   "name": "Str Chrome Mirror",
    "values": {
     "now_patch": 915
    }
   },
   {
-   "name": "Bass Chainsaw Lullaby",
+   "name": "Str Chrome Rain",
    "values": {
     "now_patch": 916
    }
   },
   {
-   "name": "Bass Dirty Power Plant",
+   "name": "Str Chrome Hotel",
    "values": {
     "now_patch": 917
    }
   },
   {
-   "name": "Bass Mangled Tape Low",
+   "name": "Str Chrome Avenue",
    "values": {
     "now_patch": 918
    }
   },
   {
-   "name": "Bass Barbed Wire Pulse",
+   "name": "Str Chrome Moon",
    "values": {
     "now_patch": 919
    }
   },
   {
-   "name": "Bass Overdriven Heart",
+   "name": "Str Chrome Diamonds",
    "values": {
     "now_patch": 920
    }
   },
   {
-   "name": "Bass Scrap Metal Groove",
+   "name": "Str Chrome Smoke",
    "values": {
     "now_patch": 921
    }
   },
   {
-   "name": "Bass Trailer Impact Low",
+   "name": "Str Chrome Garden",
    "values": {
     "now_patch": 922
    }
   },
   {
-   "name": "Bass Giant Footsteps",
+   "name": "Str Chrome Signal",
    "values": {
     "now_patch": 923
    }
   },
   {
-   "name": "Bass Dread Approaching",
+   "name": "Str Chrome Velvet",
    "values": {
     "now_patch": 924
    }
   },
   {
-   "name": "Bass Black Ocean Drone",
+   "name": "Str Chrome Orbit",
    "values": {
     "now_patch": 925
    }
   },
   {
-   "name": "Bass War Drum Sub",
+   "name": "Str Chrome Chapel",
    "values": {
     "now_patch": 926
    }
   },
   {
-   "name": "Bass Monolith Awakening",
+   "name": "Str Chrome Freeway",
    "values": {
     "now_patch": 927
    }
   },
   {
-   "name": "Bass Siege Engine Pulse",
+   "name": "Str Chrome Lantern",
    "values": {
     "now_patch": 928
    }
   },
   {
-   "name": "Bass Dragon Sleeping",
+   "name": "Str Chrome Mezzanine",
    "values": {
     "now_patch": 929
    }
   },
   {
-   "name": "Bass Catacomb Rumble",
+   "name": "Str Chrome Phantom",
    "values": {
     "now_patch": 930
    }
   },
   {
-   "name": "Bass Imperial Low Brass",
+   "name": "Str Chrome Rooftop",
    "values": {
     "now_patch": 931
    }
   },
   {
-   "name": "Bass Earthquake Sermon",
+   "name": "Str Chrome Satellite",
    "values": {
     "now_patch": 932
    }
   },
   {
-   "name": "Bass Eclipsed Horizon",
+   "name": "Str Chrome Temple",
    "values": {
     "now_patch": 933
    }
   },
   {
-   "name": "Bass Colossal Heartbeat",
+   "name": "Str Chrome Underglow",
    "values": {
     "now_patch": 934
    }
   },
   {
-   "name": "Bass Ancient Machine",
+   "name": "Str Chrome Waterfall",
    "values": {
     "now_patch": 935
    }
   },
   {
-   "name": "Bass Doomsday Clock Low",
+   "name": "Str Chrome Zenith",
    "values": {
     "now_patch": 936
    }
   },
   {
-   "name": "Bass Frozen Battlefield",
+   "name": "Str Chrome Marble",
    "values": {
     "now_patch": 937
    }
   },
   {
-   "name": "Bass Underworld Gate",
+   "name": "Str Chrome Penthouse",
    "values": {
     "now_patch": 938
    }
   },
   {
-   "name": "Bass Titanium Abyss",
+   "name": "Str Chrome Eclipse",
    "values": {
     "now_patch": 939
    }
   },
   {
-   "name": "Lead Searing Neon Solo",
+   "name": "Str Chrome Fountain",
    "values": {
     "now_patch": 940
    }
   },
   {
-   "name": "Lead Vintage Saw Hero",
+   "name": "Str Chrome Mirage",
    "values": {
     "now_patch": 941
    }
   },
   {
-   "name": "Lead Gliding Chrome",
+   "name": "Str Silent City",
    "values": {
     "now_patch": 942
    }
   },
   {
-   "name": "Lead Analog Sunset",
+   "name": "Str Silent Skyline",
    "values": {
     "now_patch": 943
    }
   },
   {
-   "name": "Lead Laser Beam Ballad",
+   "name": "Str Silent Halo",
    "values": {
     "now_patch": 944
    }
   },
   {
-   "name": "Lead Space Captain",
+   "name": "Str Silent Mirror",
    "values": {
     "now_patch": 945
    }
   },
   {
-   "name": "Lead Detuned Glory",
+   "name": "Str Silent Rain",
    "values": {
     "now_patch": 946
    }
   },
   {
-   "name": "Lead Sawtooth Serenade",
+   "name": "Str Silent Hotel",
    "values": {
     "now_patch": 947
    }
   },
   {
-   "name": "Lead Pulse Wave Poet",
+   "name": "Str Silent Avenue",
    "values": {
     "now_patch": 948
    }
   },
   {
-   "name": "Lead Midnight Highway",
+   "name": "Str Silent Moon",
    "values": {
     "now_patch": 949
    }
   },
   {
-   "name": "Lead Soaring Circuit",
+   "name": "Str Silent Diamonds",
    "values": {
     "now_patch": 950
    }
   },
   {
-   "name": "Lead Warm Oscillator",
+   "name": "Str Silent Smoke",
    "values": {
     "now_patch": 951
    }
   },
   {
-   "name": "Lead Neon Skyline Solo",
+   "name": "Str Silent Garden",
    "values": {
     "now_patch": 952
    }
   },
   {
-   "name": "Lead Cosmic Road Trip",
+   "name": "Str Silent Signal",
    "values": {
     "now_patch": 953
    }
   },
   {
-   "name": "Lead Mountain Glide",
+   "name": "Str Silent Velvet",
    "values": {
     "now_patch": 954
    }
   },
   {
-   "name": "Lead Synthetic Trumpet",
+   "name": "Str Silent Orbit",
    "values": {
     "now_patch": 955
    }
   },
   {
-   "name": "Lead Golden Saw Melody",
+   "name": "Str Silent Chapel",
    "values": {
     "now_patch": 956
    }
   },
   {
-   "name": "Lead Starship Balcony",
+   "name": "Str Silent Freeway",
    "values": {
     "now_patch": 957
    }
   },
   {
-   "name": "Lead Voltage Daydream",
+   "name": "Str Silent Lantern",
    "values": {
     "now_patch": 958
    }
   },
   {
-   "name": "Lead Electric Horizon",
+   "name": "Str Silent Mezzanine",
    "values": {
     "now_patch": 959
    }
   },
   {
-   "name": "Lead Breathing Glass",
+   "name": "Arp Chrome Hotel",
    "values": {
     "now_patch": 960
    }
   },
   {
-   "name": "Lead Crying Cello",
+   "name": "Arp Chrome Avenue",
    "values": {
     "now_patch": 961
    }
   },
   {
-   "name": "Lead Human Machine",
+   "name": "Arp Chrome Moon",
    "values": {
     "now_patch": 962
    }
   },
   {
-   "name": "Lead Bowed Starlight",
+   "name": "Arp Chrome Diamonds",
    "values": {
     "now_patch": 963
    }
   },
   {
-   "name": "Lead Singing Saw Ghost",
+   "name": "Arp Chrome Smoke",
    "values": {
     "now_patch": 964
    }
   },
   {
-   "name": "Lead Velvet Sax Dream",
+   "name": "Arp Chrome Garden",
    "values": {
     "now_patch": 965
    }
   },
   {
-   "name": "Lead Theremin Moonlight",
+   "name": "Arp Chrome Signal",
    "values": {
     "now_patch": 966
    }
   },
   {
-   "name": "Lead Emotional Robot",
+   "name": "Arp Chrome Velvet",
    "values": {
     "now_patch": 967
    }
   },
   {
-   "name": "Lead Whistling Orbit",
+   "name": "Arp Chrome Orbit",
    "values": {
     "now_patch": 968
    }
   },
   {
-   "name": "Lead Cello In Fog",
+   "name": "Arp Chrome Chapel",
    "values": {
     "now_patch": 969
    }
   },
   {
-   "name": "Lead Operatic Synth",
+   "name": "Arp Chrome Freeway",
    "values": {
     "now_patch": 970
    }
   },
   {
-   "name": "Lead Mourning Dove",
+   "name": "Arp Chrome Lantern",
    "values": {
     "now_patch": 971
    }
   },
   {
-   "name": "Lead Expressive Ribbon",
+   "name": "Arp Chrome Mezzanine",
    "values": {
     "now_patch": 972
    }
   },
   {
-   "name": "Lead Soulful Mono Voice",
+   "name": "Arp Chrome Phantom",
    "values": {
     "now_patch": 973
    }
   },
   {
-   "name": "Lead Tearful Lyre",
+   "name": "Arp Chrome Rooftop",
    "values": {
     "now_patch": 974
    }
   },
   {
-   "name": "Lead Breath And Voltage",
+   "name": "Arp Chrome Satellite",
    "values": {
     "now_patch": 975
    }
   },
   {
-   "name": "Lead Lonely Trumpet",
+   "name": "Arp Chrome Temple",
    "values": {
     "now_patch": 976
    }
   },
   {
-   "name": "Lead Ice Sculpture Aria",
+   "name": "Arp Chrome Underglow",
    "values": {
     "now_patch": 977
    }
   },
   {
-   "name": "Lead Vocal Cord Circuit",
+   "name": "Arp Chrome Waterfall",
    "values": {
     "now_patch": 978
    }
   },
   {
-   "name": "Lead Heartstring Glide",
+   "name": "Arp Chrome Zenith",
    "values": {
     "now_patch": 979
    }
   },
   {
-   "name": "Lead Obsidian Scream",
+   "name": "Arp Chrome Marble",
    "values": {
     "now_patch": 980
    }
   },
   {
-   "name": "Lead Gothic Choir Solo",
+   "name": "Arp Chrome Penthouse",
    "values": {
     "now_patch": 981
    }
   },
   {
-   "name": "Lead Raven Over Ruins",
+   "name": "Arp Chrome Eclipse",
    "values": {
     "now_patch": 982
    }
   },
   {
-   "name": "Lead Demon Lullaby",
+   "name": "Arp Chrome Fountain",
    "values": {
     "now_patch": 983
    }
   },
   {
-   "name": "Lead Cursed Clockwork",
+   "name": "Arp Chrome Mirage",
    "values": {
     "now_patch": 984
    }
   },
   {
-   "name": "Lead Shadow Serpent",
+   "name": "Arp Silent City",
    "values": {
     "now_patch": 985
    }
   },
   {
-   "name": "Lead Funeral Procession",
+   "name": "Arp Silent Skyline",
    "values": {
     "now_patch": 986
    }
   },
   {
-   "name": "Lead Iron Angel Wings",
+   "name": "Arp Silent Halo",
    "values": {
     "now_patch": 987
    }
   },
   {
-   "name": "Lead Widow Night Song",
+   "name": "Arp Silent Mirror",
    "values": {
     "now_patch": 988
    }
   },
   {
-   "name": "Lead Crypt Violin",
+   "name": "Arp Silent Rain",
    "values": {
     "now_patch": 989
    }
   },
   {
-   "name": "Lead Noir Saxophone",
+   "name": "Arp Silent Hotel",
    "values": {
     "now_patch": 990
    }
   },
   {
-   "name": "Lead Haunted Theremin",
+   "name": "Arp Silent Avenue",
    "values": {
     "now_patch": 991
    }
   },
   {
-   "name": "Lead Dark Cathedral",
+   "name": "Arp Silent Moon",
    "values": {
     "now_patch": 992
    }
   },
   {
-   "name": "Lead Poisoned Honey",
+   "name": "Arp Silent Diamonds",
    "values": {
     "now_patch": 993
    }
   },
   {
-   "name": "Lead Ghost Train",
+   "name": "Arp Silent Smoke",
    "values": {
     "now_patch": 994
    }
   },
   {
-   "name": "Lead Sinking Siren",
+   "name": "Arp Silent Garden",
    "values": {
     "now_patch": 995
    }
   },
   {
-   "name": "Lead Nightmare Velvet",
+   "name": "Arp Silent Signal",
    "values": {
     "now_patch": 996
    }
   },
   {
-   "name": "Lead Abandoned Opera",
+   "name": "Arp Silent Velvet",
    "values": {
     "now_patch": 997
    }
   },
   {
-   "name": "Lead Bunker Siren",
+   "name": "Arp Silent Orbit",
    "values": {
     "now_patch": 998
    }
   },
   {
-   "name": "Lead Last Human Signal",
+   "name": "Arp Silent Chapel",
    "values": {
     "now_patch": 999
    }
   },
   {
-   "name": "Lead Aurora Voice",
+   "name": "Arp Silent Freeway",
    "values": {
     "now_patch": 1000
    }
   },
   {
-   "name": "Lead Floating Angel",
+   "name": "Arp Silent Lantern",
    "values": {
     "now_patch": 1001
    }
   },
   {
-   "name": "Lead Starlight Whisper",
+   "name": "Arp Silent Mezzanine",
    "values": {
     "now_patch": 1002
    }
   },
   {
-   "name": "Lead Cloud Dancer Solo",
+   "name": "Arp Silent Phantom",
    "values": {
     "now_patch": 1003
    }
   },
   {
-   "name": "Lead Pale Moon Melody",
+   "name": "Arp Silent Rooftop",
    "values": {
     "now_patch": 1004
    }
   },
   {
-   "name": "Lead Weightless Choir",
+   "name": "Arp Silent Satellite",
    "values": {
     "now_patch": 1005
    }
   },
   {
-   "name": "Lead Crystal Birdsong",
+   "name": "Arp Silent Temple",
    "values": {
     "now_patch": 1006
    }
   },
   {
-   "name": "Lead Dawn Chorus Synth",
+   "name": "Arp Silent Underglow",
    "values": {
     "now_patch": 1007
    }
   },
   {
-   "name": "Lead Luminous Feather",
+   "name": "Arp Silent Waterfall",
    "values": {
     "now_patch": 1008
    }
   },
   {
-   "name": "Lead Ocean Mist Flute",
+   "name": "Arp Silent Zenith",
    "values": {
     "now_patch": 1009
    }
   },
   {
-   "name": "Lead Heavenly Ribbon",
+   "name": "Arp Silent Marble",
    "values": {
     "now_patch": 1010
    }
   },
   {
-   "name": "Lead Soft Comet Trail",
+   "name": "Arp Silent Penthouse",
    "values": {
     "now_patch": 1011
    }
   },
   {
-   "name": "Lead Dreaming Satellite",
+   "name": "Arp Silent Eclipse",
    "values": {
     "now_patch": 1012
    }
   },
   {
-   "name": "Lead Iridescent Veil",
+   "name": "Arp Silent Fountain",
    "values": {
     "now_patch": 1013
    }
   },
   {
-   "name": "Lead Snowfall Serenade",
+   "name": "Arp Silent Mirage",
    "values": {
     "now_patch": 1014
    }
   },
   {
-   "name": "Lead Glass Butterfly",
+   "name": "Arp Hollow City",
    "values": {
     "now_patch": 1015
    }
   },
   {
-   "name": "Lead Twilight Spirit",
+   "name": "Arp Hollow Skyline",
    "values": {
     "now_patch": 1016
    }
   },
   {
-   "name": "Lead Ethereal Postcard",
+   "name": "Arp Hollow Halo",
    "values": {
     "now_patch": 1017
    }
   },
   {
-   "name": "Lead Sun Through Fog",
+   "name": "Arp Hollow Mirror",
    "values": {
     "now_patch": 1018
    }
   },
   {
-   "name": "Lead Hushed Stars",
+   "name": "Arp Hollow Rain",
    "values": {
     "now_patch": 1019
    }
   },
   {
-   "name": "Pluck Gentle Fingers",
+   "name": "Arp Hollow Hotel",
    "values": {
     "now_patch": 1020
    }
   },
   {
-   "name": "Pluck Morning Dew",
+   "name": "Arp Hollow Avenue",
    "values": {
     "now_patch": 1021
    }
   },
   {
-   "name": "Pluck Paper Strings",
+   "name": "Arp Hollow Moon",
    "values": {
     "now_patch": 1022
    }
   },
   {
-   "name": "Pluck Hushed Guitar",
+   "name": "Arp Hollow Diamonds",
    "values": {
     "now_patch": 1023
    }
   },
   {
-   "name": "Pluck Petal Notes",
+   "name": "Arp Hollow Smoke",
    "values": {
     "now_patch": 1024
    }
   },
   {
-   "name": "Pluck Warm Nylon",
+   "name": "Arp Hollow Garden",
    "values": {
     "now_patch": 1025
    }
   },
   {
-   "name": "Pluck Sleepy Harp",
+   "name": "Arp Hollow Signal",
    "values": {
     "now_patch": 1026
    }
   },
   {
-   "name": "Pluck Cedar Whisper",
+   "name": "Arp Hollow Velvet",
    "values": {
     "now_patch": 1027
    }
   },
   {
-   "name": "Pluck Soft Footsteps",
+   "name": "Arp Hollow Orbit",
    "values": {
     "now_patch": 1028
    }
   },
   {
-   "name": "Pluck Milk And Honey",
+   "name": "Arp Hollow Chapel",
    "values": {
     "now_patch": 1029
    }
   },
   {
-   "name": "Pluck Quiet Garden",
+   "name": "Arp Hollow Freeway",
    "values": {
     "now_patch": 1030
    }
   },
   {
-   "name": "Pluck Feather Strings",
+   "name": "Arp Hollow Lantern",
    "values": {
     "now_patch": 1031
    }
   },
   {
-   "name": "Pluck Lullaby Plucks",
+   "name": "Arp Hollow Mezzanine",
    "values": {
     "now_patch": 1032
    }
   },
   {
-   "name": "Pluck Dusty Fingers",
+   "name": "Arp Hollow Phantom",
    "values": {
     "now_patch": 1033
    }
   },
   {
-   "name": "Pluck Crystal Strings",
+   "name": "Arp Hollow Rooftop",
    "values": {
     "now_patch": 1034
    }
   },
   {
-   "name": "Pluck Sunlit Harp",
+   "name": "Arp Hollow Satellite",
    "values": {
     "now_patch": 1035
    }
   },
   {
-   "name": "Pluck Glass Guitar",
+   "name": "Arp Hollow Temple",
    "values": {
     "now_patch": 1036
    }
   },
   {
-   "name": "Pluck Silver Fingers",
+   "name": "Arp Hollow Underglow",
    "values": {
     "now_patch": 1037
    }
   },
   {
-   "name": "Pluck Sparkling Cedar",
+   "name": "Arp Hollow Waterfall",
    "values": {
     "now_patch": 1038
    }
   },
   {
-   "name": "Pluck Neon Strings",
+   "name": "Arp Hollow Zenith",
    "values": {
     "now_patch": 1039
    }
   },
   {
-   "name": "Pluck Diamond Harp",
+   "name": "Arp Hollow Marble",
    "values": {
     "now_patch": 1040
    }
   },
   {
-   "name": "Pluck Bright Caravan",
+   "name": "Arp Hollow Penthouse",
    "values": {
     "now_patch": 1041
    }
   },
   {
-   "name": "Pluck Starlight Plucks",
+   "name": "Arp Hollow Eclipse",
    "values": {
     "now_patch": 1042
    }
   },
   {
-   "name": "Pluck Copper Strings",
+   "name": "Arp Hollow Fountain",
    "values": {
     "now_patch": 1043
    }
   },
   {
-   "name": "Pluck Electric Harp",
+   "name": "Arp Hollow Mirage",
    "values": {
     "now_patch": 1044
    }
   },
   {
-   "name": "Pluck Prism Strings",
+   "name": "Arp Crystal City",
    "values": {
     "now_patch": 1045
    }
   },
   {
-   "name": "Pluck Golden Fingers",
+   "name": "Arp Crystal Skyline",
    "values": {
     "now_patch": 1046
    }
   },
   {
-   "name": "Pluck Muted Canyon",
+   "name": "Arp Crystal Halo",
    "values": {
     "now_patch": 1047
    }
   },
   {
-   "name": "Pluck Dry Wood",
+   "name": "Arp Crystal Mirror",
    "values": {
     "now_patch": 1048
    }
   },
   {
-   "name": "Pluck Night Fingers",
+   "name": "Arp Crystal Rain",
    "values": {
     "now_patch": 1049
    }
   },
   {
-   "name": "Pluck Stone Strings",
+   "name": "Arp Crystal Hotel",
    "values": {
     "now_patch": 1050
    }
   },
   {
-   "name": "Pluck Tape Plucks",
+   "name": "Arp Crystal Avenue",
    "values": {
     "now_patch": 1051
    }
   },
   {
-   "name": "Pluck Rubber Strings",
+   "name": "Arp Crystal Moon",
    "values": {
     "now_patch": 1052
    }
   },
   {
-   "name": "Pluck Hidden Harp",
+   "name": "Arp Crystal Diamonds",
    "values": {
     "now_patch": 1053
    }
   },
   {
-   "name": "Pluck Bone Plucks",
+   "name": "Arp Crystal Smoke",
    "values": {
     "now_patch": 1054
    }
   },
   {
-   "name": "Pluck Short Story",
+   "name": "Arp Crystal Garden",
    "values": {
     "now_patch": 1055
    }
   },
   {
-   "name": "Pluck Cloth Mute",
+   "name": "Arp Crystal Signal",
    "values": {
     "now_patch": 1056
    }
   },
   {
-   "name": "Pluck Desert Plucks",
+   "name": "Arp Crystal Velvet",
    "values": {
     "now_patch": 1057
    }
   },
   {
-   "name": "Pluck Clockwork Strings",
+   "name": "Arp Crystal Orbit",
    "values": {
     "now_patch": 1058
    }
   },
   {
-   "name": "Pluck Low Lantern",
+   "name": "Arp Crystal Chapel",
    "values": {
     "now_patch": 1059
    }
   },
   {
-   "name": "Bell Crystal Morning",
+   "name": "Cine Silent Velvet",
    "values": {
     "now_patch": 1060
    }
   },
   {
-   "name": "Bell Glass Garden",
+   "name": "Cine Silent Orbit",
    "values": {
     "now_patch": 1061
    }
   },
   {
-   "name": "Bell Frozen Chimes",
+   "name": "Cine Silent Chapel",
    "values": {
     "now_patch": 1062
    }
   },
   {
-   "name": "Bell Prism Bells",
+   "name": "Cine Silent Freeway",
    "values": {
     "now_patch": 1063
    }
   },
   {
-   "name": "Bell Dewdrop Bells",
+   "name": "Cine Silent Lantern",
    "values": {
     "now_patch": 1064
    }
   },
   {
-   "name": "Bell Moon Glass",
+   "name": "Cine Silent Mezzanine",
    "values": {
     "now_patch": 1065
    }
   },
   {
-   "name": "Bell Sparkling Dome",
+   "name": "Cine Silent Phantom",
    "values": {
     "now_patch": 1066
    }
   },
   {
-   "name": "Bell Ice Lantern",
+   "name": "Cine Silent Rooftop",
    "values": {
     "now_patch": 1067
    }
   },
   {
-   "name": "Bell Glass River",
+   "name": "Cine Silent Satellite",
    "values": {
     "now_patch": 1068
    }
   },
   {
-   "name": "Bell Star Glass",
+   "name": "Cine Silent Temple",
    "values": {
     "now_patch": 1069
    }
   },
   {
-   "name": "Bell Clear Horizon",
+   "name": "Cine Silent Underglow",
    "values": {
     "now_patch": 1070
    }
   },
   {
-   "name": "Bell Winter Chimes",
+   "name": "Cine Silent Waterfall",
    "values": {
     "now_patch": 1071
    }
   },
   {
-   "name": "Bell Crystal Lullaby",
+   "name": "Cine Silent Zenith",
    "values": {
     "now_patch": 1072
    }
   },
   {
-   "name": "Bell Air Prism",
+   "name": "Cine Silent Marble",
    "values": {
     "now_patch": 1073
    }
   },
   {
-   "name": "Bell Copper Temple",
+   "name": "Cine Silent Penthouse",
    "values": {
     "now_patch": 1074
    }
   },
   {
-   "name": "Bell Iron Chapel",
+   "name": "Cine Silent Eclipse",
    "values": {
     "now_patch": 1075
    }
   },
   {
-   "name": "Bell Golden Tower",
+   "name": "Cine Silent Fountain",
    "values": {
     "now_patch": 1076
    }
   },
   {
-   "name": "Bell Bronze Garden",
+   "name": "Cine Silent Mirage",
    "values": {
     "now_patch": 1077
    }
   },
   {
-   "name": "Bell Old Clock Tower",
+   "name": "Cine Hollow City",
    "values": {
     "now_patch": 1078
    }
   },
   {
-   "name": "Bell Temple Bronze",
+   "name": "Cine Hollow Skyline",
    "values": {
     "now_patch": 1079
    }
   },
   {
-   "name": "Bell Harbor Bell",
+   "name": "Cine Hollow Halo",
    "values": {
     "now_patch": 1080
    }
   },
   {
-   "name": "Bell Ancient Bronze",
+   "name": "Cine Hollow Mirror",
    "values": {
     "now_patch": 1081
    }
   },
   {
-   "name": "Bell Silver Tower",
+   "name": "Cine Hollow Rain",
    "values": {
     "now_patch": 1082
    }
   },
   {
-   "name": "Bell Night Chapel",
+   "name": "Cine Hollow Hotel",
    "values": {
     "now_patch": 1083
    }
   },
   {
-   "name": "Bell Copper Bowls",
+   "name": "Cine Hollow Avenue",
    "values": {
     "now_patch": 1084
    }
   },
   {
-   "name": "Bell Stone Bell",
+   "name": "Cine Hollow Moon",
    "values": {
     "now_patch": 1085
    }
   },
   {
-   "name": "Bell Market Bells",
+   "name": "Cine Hollow Diamonds",
    "values": {
     "now_patch": 1086
    }
   },
   {
-   "name": "Bell Wind Chimes",
+   "name": "Cine Hollow Smoke",
    "values": {
     "now_patch": 1087
    }
   },
   {
-   "name": "Bell Air Cathedral",
+   "name": "Cine Hollow Garden",
    "values": {
     "now_patch": 1088
    }
   },
   {
-   "name": "Bell Cloud Bells",
+   "name": "Cine Hollow Signal",
    "values": {
     "now_patch": 1089
    }
   },
   {
-   "name": "Bell Distant Chimes",
+   "name": "Cine Hollow Velvet",
    "values": {
     "now_patch": 1090
    }
   },
   {
-   "name": "Bell Breath Bells",
+   "name": "Cine Hollow Orbit",
    "values": {
     "now_patch": 1091
    }
   },
   {
-   "name": "Bell Halo Bells",
+   "name": "Cine Hollow Chapel",
    "values": {
     "now_patch": 1092
    }
   },
   {
-   "name": "Bell Fog Bells",
+   "name": "Cine Hollow Freeway",
    "values": {
     "now_patch": 1093
    }
   },
   {
-   "name": "Bell Sky Lanterns",
+   "name": "Cine Hollow Lantern",
    "values": {
     "now_patch": 1094
    }
   },
   {
-   "name": "Bell Feather Bells",
+   "name": "Cine Hollow Mezzanine",
    "values": {
     "now_patch": 1095
    }
   },
   {
-   "name": "Bell Dream Chimes",
+   "name": "Cine Hollow Phantom",
    "values": {
     "now_patch": 1096
    }
   },
   {
-   "name": "Bell Morning Air",
+   "name": "Cine Hollow Rooftop",
    "values": {
     "now_patch": 1097
    }
   },
   {
-   "name": "Bell Softened Chimes",
+   "name": "Cine Hollow Satellite",
    "values": {
     "now_patch": 1098
    }
   },
   {
-   "name": "Bell Last Chime",
+   "name": "Cine Hollow Temple",
    "values": {
     "now_patch": 1099
-   }
-  },
-  {
-   "name": "Drums Dusty Room Kit",
-   "values": {
-    "now_patch": 1100
-   }
-  },
-  {
-   "name": "Drums Midnight Kit",
-   "values": {
-    "now_patch": 1101
-   }
-  },
-  {
-   "name": "Drums Brushed Kit",
-   "values": {
-    "now_patch": 1102
-   }
-  },
-  {
-   "name": "Drums Chrome Kit",
-   "values": {
-    "now_patch": 1103
-   }
-  },
-  {
-   "name": "Drums Garage Kit",
-   "values": {
-    "now_patch": 1104
-   }
-  },
-  {
-   "name": "Drums Tape Kit",
-   "values": {
-    "now_patch": 1105
-   }
-  },
-  {
-   "name": "Drums Crystal Kit",
-   "values": {
-    "now_patch": 1106
-   }
-  },
-  {
-   "name": "Drums Wooden Kit",
-   "values": {
-    "now_patch": 1107
-   }
-  },
-  {
-   "name": "Drums Neon Kit",
-   "values": {
-    "now_patch": 1108
-   }
-  },
-  {
-   "name": "Drums Canyon Kit",
-   "values": {
-    "now_patch": 1109
-   }
-  },
-  {
-   "name": "Drums Hand And Skin",
-   "values": {
-    "now_patch": 1110
-   }
-  },
-  {
-   "name": "Drums Bamboo Percussion",
-   "values": {
-    "now_patch": 1111
-   }
-  },
-  {
-   "name": "Drums Clay And Stone",
-   "values": {
-    "now_patch": 1112
-   }
-  },
-  {
-   "name": "Drums Seed And Shell",
-   "values": {
-    "now_patch": 1113
-   }
-  },
-  {
-   "name": "Drums Temple Percussion",
-   "values": {
-    "now_patch": 1114
-   }
-  },
-  {
-   "name": "Drums Market Percussion",
-   "values": {
-    "now_patch": 1115
-   }
-  },
-  {
-   "name": "Drums Forest Percussion",
-   "values": {
-    "now_patch": 1116
-   }
-  },
-  {
-   "name": "Drums Desert Hands",
-   "values": {
-    "now_patch": 1117
-   }
-  },
-  {
-   "name": "Drums Copper Percussion",
-   "values": {
-    "now_patch": 1118
-   }
-  },
-  {
-   "name": "Drums Night Percussion",
-   "values": {
-    "now_patch": 1119
-   }
-  },
-  {
-   "name": "Drums Dusty Loop Bed",
-   "values": {
-    "now_patch": 1120
-   }
-  },
-  {
-   "name": "Drums Heartbeat Pulse",
-   "values": {
-    "now_patch": 1121
-   }
-  },
-  {
-   "name": "Drums Clockwork Groove",
-   "values": {
-    "now_patch": 1122
-   }
-  },
-  {
-   "name": "Drums Rain Groove",
-   "values": {
-    "now_patch": 1123
-   }
-  },
-  {
-   "name": "Drums Machine Groove",
-   "values": {
-    "now_patch": 1124
-   }
-  },
-  {
-   "name": "Drums Tribal Pulse",
-   "values": {
-    "now_patch": 1125
-   }
-  },
-  {
-   "name": "Drums Suede Groove",
-   "values": {
-    "now_patch": 1126
-   }
-  },
-  {
-   "name": "Drums Neon Pulse",
-   "values": {
-    "now_patch": 1127
-   }
-  },
-  {
-   "name": "Drums Stone Groove",
-   "values": {
-    "now_patch": 1128
-   }
-  },
-  {
-   "name": "Drums Distant March",
-   "values": {
-    "now_patch": 1129
-   }
-  },
-  {
-   "name": "Drums Iron Legion",
-   "values": {
-    "now_patch": 1130
-   }
-  },
-  {
-   "name": "Drums Stone Giants",
-   "values": {
-    "now_patch": 1131
-   }
-  },
-  {
-   "name": "Drums War Prayer",
-   "values": {
-    "now_patch": 1132
-   }
-  },
-  {
-   "name": "Drums Storm Drums",
-   "values": {
-    "now_patch": 1133
-   }
-  },
-  {
-   "name": "Drums Ancient Ritual",
-   "values": {
-    "now_patch": 1134
-   }
-  },
-  {
-   "name": "Drums Mountain Drums",
-   "values": {
-    "now_patch": 1135
-   }
-  },
-  {
-   "name": "Drums Dark Procession",
-   "values": {
-    "now_patch": 1136
-   }
-  },
-  {
-   "name": "Drums Battle Horizon",
-   "values": {
-    "now_patch": 1137
-   }
-  },
-  {
-   "name": "Drums Temple Giants",
-   "values": {
-    "now_patch": 1138
-   }
-  },
-  {
-   "name": "Drums Final Impact Kit",
-   "values": {
-    "now_patch": 1139
-   }
-  },
-  {
-   "name": "SFX Slow Horizon Rise",
-   "values": {
-    "now_patch": 1140
-   }
-  },
-  {
-   "name": "SFX Crystal Ascent",
-   "values": {
-    "now_patch": 1141
-   }
-  },
-  {
-   "name": "SFX Iron Rising",
-   "values": {
-    "now_patch": 1142
-   }
-  },
-  {
-   "name": "SFX Breath Before Storm",
-   "values": {
-    "now_patch": 1143
-   }
-  },
-  {
-   "name": "SFX Neon Climb",
-   "values": {
-    "now_patch": 1144
-   }
-  },
-  {
-   "name": "SFX Ghost Staircase",
-   "values": {
-    "now_patch": 1145
-   }
-  },
-  {
-   "name": "SFX Tape Rewind Rise",
-   "values": {
-    "now_patch": 1146
-   }
-  },
-  {
-   "name": "SFX Cathedral Rise",
-   "values": {
-    "now_patch": 1147
-   }
-  },
-  {
-   "name": "SFX Frozen Ascent",
-   "values": {
-    "now_patch": 1148
-   }
-  },
-  {
-   "name": "SFX Engine Ignition",
-   "values": {
-    "now_patch": 1149
-   }
-  },
-  {
-   "name": "SFX Starlight Rise",
-   "values": {
-    "now_patch": 1150
-   }
-  },
-  {
-   "name": "SFX Tension Wire",
-   "values": {
-    "now_patch": 1151
-   }
-  },
-  {
-   "name": "SFX Stone Gate Slam",
-   "values": {
-    "now_patch": 1152
-   }
-  },
-  {
-   "name": "SFX Iron Heart Hit",
-   "values": {
-    "now_patch": 1153
-   }
-  },
-  {
-   "name": "SFX Crystal Shatter",
-   "values": {
-    "now_patch": 1154
-   }
-  },
-  {
-   "name": "SFX Thunder Door",
-   "values": {
-    "now_patch": 1155
-   }
-  },
-  {
-   "name": "SFX Ancient Boom",
-   "values": {
-    "now_patch": 1156
-   }
-  },
-  {
-   "name": "SFX Frozen Impact",
-   "values": {
-    "now_patch": 1157
-   }
-  },
-  {
-   "name": "SFX Metal Giant Step",
-   "values": {
-    "now_patch": 1158
-   }
-  },
-  {
-   "name": "SFX Deep Earth Hit",
-   "values": {
-    "now_patch": 1159
-   }
-  },
-  {
-   "name": "SFX Glass Cathedral Hit",
-   "values": {
-    "now_patch": 1160
-   }
-  },
-  {
-   "name": "SFX War Drum Boom",
-   "values": {
-    "now_patch": 1161
-   }
-  },
-  {
-   "name": "SFX Neon Impact",
-   "values": {
-    "now_patch": 1162
-   }
-  },
-  {
-   "name": "SFX Last Door",
-   "values": {
-    "now_patch": 1163
-   }
-  },
-  {
-   "name": "SFX Abandoned Station",
-   "values": {
-    "now_patch": 1164
-   }
-  },
-  {
-   "name": "SFX Sunken Cathedral",
-   "values": {
-    "now_patch": 1165
-   }
-  },
-  {
-   "name": "SFX Frozen Observatory",
-   "values": {
-    "now_patch": 1166
-   }
-  },
-  {
-   "name": "SFX Desert Night Air",
-   "values": {
-    "now_patch": 1167
-   }
-  },
-  {
-   "name": "SFX Old Hotel Hall",
-   "values": {
-    "now_patch": 1168
-   }
-  },
-  {
-   "name": "SFX Cave Breathing",
-   "values": {
-    "now_patch": 1169
-   }
-  },
-  {
-   "name": "SFX Forest At Dusk",
-   "values": {
-    "now_patch": 1170
-   }
-  },
-  {
-   "name": "SFX Harbor Fog",
-   "values": {
-    "now_patch": 1171
-   }
-  },
-  {
-   "name": "SFX Attic Rain",
-   "values": {
-    "now_patch": 1172
-   }
-  },
-  {
-   "name": "SFX Empty Theater",
-   "values": {
-    "now_patch": 1173
-   }
-  },
-  {
-   "name": "SFX Mountain Wind",
-   "values": {
-    "now_patch": 1174
-   }
-  },
-  {
-   "name": "SFX Night Observatory",
-   "values": {
-    "now_patch": 1175
-   }
-  },
-  {
-   "name": "SFX Silk Whoosh",
-   "values": {
-    "now_patch": 1176
-   }
-  },
-  {
-   "name": "SFX Crystal Sweep",
-   "values": {
-    "now_patch": 1177
-   }
-  },
-  {
-   "name": "SFX Tape Stop Dream",
-   "values": {
-    "now_patch": 1178
-   }
-  },
-  {
-   "name": "SFX Reverse Garden",
-   "values": {
-    "now_patch": 1179
-   }
-  },
-  {
-   "name": "SFX Iron Sweep",
-   "values": {
-    "now_patch": 1180
-   }
-  },
-  {
-   "name": "SFX Breath Transition",
-   "values": {
-    "now_patch": 1181
-   }
-  },
-  {
-   "name": "SFX Neon Pass By",
-   "values": {
-    "now_patch": 1182
-   }
-  },
-  {
-   "name": "SFX Ghost Reverse",
-   "values": {
-    "now_patch": 1183
-   }
-  },
-  {
-   "name": "SFX Water Transition",
-   "values": {
-    "now_patch": 1184
-   }
-  },
-  {
-   "name": "SFX Star Dust Sweep",
-   "values": {
-    "now_patch": 1185
-   }
-  },
-  {
-   "name": "SFX Dark Curtain",
-   "values": {
-    "now_patch": 1186
-   }
-  },
-  {
-   "name": "SFX Light Through Door",
-   "values": {
-    "now_patch": 1187
-   }
-  },
-  {
-   "name": "SFX Detuned Machine",
-   "values": {
-    "now_patch": 1188
-   }
-  },
-  {
-   "name": "SFX Clockwork Garden",
-   "values": {
-    "now_patch": 1189
-   }
-  },
-  {
-   "name": "SFX Radio From Mars",
-   "values": {
-    "now_patch": 1190
-   }
-  },
-  {
-   "name": "SFX Bowed Wires",
-   "values": {
-    "now_patch": 1191
-   }
-  },
-  {
-   "name": "SFX Granular Insects",
-   "values": {
-    "now_patch": 1192
-   }
-  },
-  {
-   "name": "SFX Haunted Elevator",
-   "values": {
-    "now_patch": 1193
-   }
-  },
-  {
-   "name": "SFX Crystal Machinery",
-   "values": {
-    "now_patch": 1194
-   }
-  },
-  {
-   "name": "SFX Tape Monsters",
-   "values": {
-    "now_patch": 1195
-   }
-  },
-  {
-   "name": "SFX Electric Rain",
-   "values": {
-    "now_patch": 1196
-   }
-  },
-  {
-   "name": "SFX Dream Telephone",
-   "values": {
-    "now_patch": 1197
-   }
-  },
-  {
-   "name": "SFX Metallic Bees",
-   "values": {
-    "now_patch": 1198
-   }
-  },
-  {
-   "name": "SFX Last Transmission",
-   "values": {
-    "now_patch": 1199
    }
   }
  ]

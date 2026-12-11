@@ -7301,7 +7301,7 @@
    "key": "now_patch",
    "name": "Now Patch",
    "min": 0,
-   "max": 1199,
+   "max": 1099,
    "default": 0,
    "display": "int",
    "dynamic_display": true,
@@ -7312,19 +7312,16 @@
    "name": "Now Category",
    "options": [
     "All",
-    "Pads Atmos",
-    "Textures",
-    "Arps Seq",
-    "Synth Brass Str",
-    "Acoustic Hybrid",
-    "Cinematic",
-    "Vintage Analog",
-    "Keys EP",
+    "Atmospheric Keys",
+    "Plucks",
+    "Bells",
+    "Guitars",
+    "Dark Pads",
     "Bass",
     "Leads",
-    "Plucks Bells",
-    "Drums Perc",
-    "SFX Design",
+    "Strings & Choir",
+    "Arps & Sequences",
+    "Cinematic Textures",
     "User"
    ],
    "default": 0
@@ -7644,7 +7641,7 @@
    "key": "browser_directory",
    "name": "Browser Directory",
    "min": 1,
-   "max": 100,
+   "max": 92,
    "default": 1,
    "display": "int"
   },
@@ -7906,6 +7903,14 @@
    "max": 1,
    "default": 0.5,
    "unit": "ms"
+  },
+  {
+   "key": "transpose",
+   "name": "Transpose",
+   "min": -12,
+   "max": 12,
+   "default": 0,
+   "display": "int"
   }
  ]
 }

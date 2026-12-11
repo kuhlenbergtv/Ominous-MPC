@@ -188,6 +188,9 @@ impl VoiceAllocator {
         }
     }
 
+    /// Mono (Solo): one voice means one voice.
+    pub fn free_all(&mut self) { self.voices = [Voice::FREE; MAX_VOICES]; }
+
     /// Renderer hook: a Released voice whose envelope finished frees its slot.
     pub fn release_done(&mut self, idx: usize) {
         if self.voices[idx].state == VoiceState::Released {

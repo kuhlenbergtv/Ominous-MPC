@@ -4546,10 +4546,10 @@
   "index": 413,
   "name": "Now Patch",
   "kind": "int",
-  "steps": 1200,
+  "steps": 1100,
   "offset": null,
   "unit": null,
-  "names": 1200,
+  "names": 1100,
   "default": 0.0,
   "owner": "core"
  },
@@ -4557,10 +4557,10 @@
   "index": 414,
   "name": "Now Category",
   "kind": "name",
-  "steps": 15,
+  "steps": 12,
   "offset": null,
   "unit": null,
-  "names": 15,
+  "names": 12,
   "default": 0.0,
   "owner": "core"
  },
@@ -4953,7 +4953,7 @@
   "index": 450,
   "name": "Browser Directory",
   "kind": "int",
-  "steps": 100,
+  "steps": 92,
   "offset": 1,
   "unit": null,
   "names": null,
@@ -5300,5 +5300,16 @@
   "names": null,
   "default": 0.5,
   "owner": "modulation"
+ },
+ "transpose": {
+  "index": 482,
+  "name": "Transpose",
+  "kind": "int",
+  "steps": 25,
+  "offset": -12,
+  "unit": null,
+  "names": null,
+  "default": 0.0,
+  "owner": "core"
  }
 }

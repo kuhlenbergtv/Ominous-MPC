@@ -10,9 +10,9 @@ never presents the waived gate as passed.
 import json, os, re, sys
 from PIL import Image
 
-ROOT = os.path.expanduser("~/workspace/ominous-mockup-skin")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIN = os.path.join(ROOT, "face", "Plugin Skins")
-PARAMS = json.load(open(os.path.expanduser("~/workspace/ominous-finish/params-482.json")))["params"]
+PARAMS = json.load(open(os.path.join(ROOT, "vst", "params.json")))["params"]
 MAN = json.load(open(os.path.join(ROOT, "face", "skin-manifest.json")))
 tui_text = open(os.path.join(SKIN, "TUI.json")).read()
 tui = json.loads(tui_text); page = tui["pageData"]; tabs = page["tabs"]
@@ -63,9 +63,9 @@ check(first_ok == 19, f"413 int ValueSlider first focusable {first_ok}/19 pages 
 exact = 0; strings = 0
 for k, v in reps.items():
     idx = int(k.split()[1]); p = PARAMS[idx]; strings += len(v)
-    want = list(p["options"]) if p["type"] == "options" else [str(x) for x in range(p["min"], p["max"] + 1)]
+    want = list(p["options"]) if p.get("options") else [str(x) for x in range(p["min"], p["max"] + 1)]
     exact += v == want
-check(exact == len(reps), f"replacementStrings exact vs params-482: {exact}/{len(reps)} entries, {strings} strings")
+check(exact == len(reps), f"replacementStrings exact vs vst/params.json: {exact}/{len(reps)} entries, {strings} strings")
 
 # images
 imgs = [os.path.join(r, f) for r, _, fs in os.walk(SKIN) for f in fs if f.lower().endswith((".png", ".jpg", ".jpeg"))]
@@ -79,8 +79,8 @@ check(len(bgs) == 19 and all(Image.open(os.path.join(SKIN, f)).size == (1280, 62
       "19 backgrounds 1280x628")
 th = Image.open(os.path.join(SKIN, "browser_images", "soundsmode.png"))
 check(th.size == (270, 110) and th.mode != "P", f"thumbnail browser_images/soundsmode.png {th.size} {th.mode} (centre crop, populated MAIN GLOBAL)")
-comps = os.listdir(os.path.join(ROOT, "composites"))
-check(len(comps) == 19 and all(Image.open(os.path.join(ROOT, "composites", f)).size == (1280, 628) for f in comps),
+comps = os.listdir(os.path.join(ROOT, "face", "composites"))
+check(len(comps) == 19 and all(Image.open(os.path.join(ROOT, "face", "composites", f)).size == (1280, 628) for f in comps),
       "19 populated composites 1280x628 at program 0")
 
 # drag axes from shipped definitions + manifest seats
@@ -120,8 +120,61 @@ check(wasted == 0, "0 Q-Links on readouts/rows/triggers/view")
 check(all(len(i["qlinks"]) <= 16 for i in MAN["pages"].values()), "max 16 Q-Links per page, primary, visual reading order (generator-sorted)")
 used = MAN["used_params"]
 print(f"     touch: {sum(i['touch_instances'] for i in MAN['pages'].values())} instances, "
-      f"{len(used)} unique params wired of 482; {482-len(used)} not pictured/not wired (no pages added)")
+      f"{len(used)} unique params wired of {len(PARAMS)}; {len(PARAMS)-len(used)} not pictured/not wired (no pages added)")
 print("     Q-Link all-controls gate: WAIVED by Wallace for this plugin -- unaudited as a pass, counts above")
+
+# ---- tap audit (Dec 11 dead-tap fix): proven family forms only ----
+# rows/triggers toggle on Mouse Down; radios one Button-only def per
+# segment; no def packs >1 Button; no alpha-0 button art; no Value
+# label over a filmstrip; category list has no Drums/SFX.
+def acts(d): return {(a["onAction"], a["handler"]) for a in d.get("actions", [])}
+multi = [k for k, d in defs.items() if sum(1 for c in d["componentsData"] if c["componentData"]["type"] == "Button") > 1]
+check(not multi, f"0 definitions pack >1 Button (radio = one instance/segment), got {multi[:4]}")
+rowtrig = toggles = segs = 0; tap_bad = []
+for pg, info in MAN["pages"].items():
+    for sp in info["specs"]:
+        d = defs[sp["def"]]
+        if sp["kind"] in ("row", "trigger"):
+            rowtrig += 1
+            if ("Mouse Down", "Toggle Switch") not in acts(d): tap_bad.append((pg, sp["key"], "no Toggle Switch"))
+        elif sp["kind"] == "toggle":
+            toggles += 1
+            if ("Enter Pressed", "Toggle Switch") not in acts(d): tap_bad.append((pg, sp["key"], "toggle actions"))
+        elif sp["kind"] in ("radio", "lane"):
+            for dn in sp.get("seg_defs", [sp["def"]]):
+                segs += 1; dd = defs[dn]
+                if [c["componentData"]["type"] for c in dd["componentsData"]] != ["Button"]:
+                    tap_bad.append((pg, sp["key"], "segment not Button-only"))
+        # Value label must not cover a filmstrip knob
+        strips = [c for c in d["componentsData"] if c["componentData"]["type"] == "Knob"
+                  and c["componentData"]["data"].get("knobType") == "FilmStrip"]
+        labs = [c for c in d["componentsData"] if c["componentData"]["type"] == "Label"]
+        for a in strips:
+            ax, ay, aw, ah = map(int, a["bounds"]["bounds"].split())
+            for b in labs:
+                bx, by, bw, bh = map(int, b["bounds"]["bounds"].split())
+                if bx < ax+aw and ax < bx+bw and by < ay+ah and ay < by+bh:
+                    tap_bad.append((pg, sp["key"], "label over filmstrip"))
+check(not tap_bad, f"tap forms: {rowtrig} rows/triggers Toggle-Switch, {toggles} toggles, {segs} Button-only radio segments; bad {tap_bad[:6]}")
+btn_art = set()
+for d in defs.values():
+    for c in d["componentsData"]:
+        if c["componentData"]["type"] == "Button":
+            btn_art |= {c["componentData"]["data"]["onImage"], c["componentData"]["data"]["offImage"]}
+alpha0 = [f for f in btn_art if Image.open(os.path.join(SKIN, f)).convert("RGBA").getextrema()[3][1] == 0]
+check(not alpha0, f"0 alpha-0 button images of {len(btn_art)} (hit plates alpha>=1), got {alpha0[:4]}")
+big = [i for i in imgs if max(Image.open(i).size) > 8192]
+check(not big, f"every image side <=8192, got {big[:4]}")
+cats = PARAMS[414].get("options", [])
+check(not any("Drums" in c or "SFX" in c for c in cats), f"category list has no Drums/SFX: {cats}")
+check(PARAMS[413].get("max") == 1099, f"now_patch max 1099 (1100 presets), got {PARAMS[413].get('max')}")
+_tk = [i for i, q in enumerate(PARAMS) if q["key"] in ("transpose", "master_transpose", "patch_transpose")]
+check(bool(_tk) and _tk[0] in MAN["pages"]["main-global"]["qlinks"]
+      and any(sp["idx"] == _tk[0] for sp in MAN["pages"]["main-global"]["specs"]),
+      f"transpose seated+Q-Linked on MAIN GLOBAL (top delay slider seat), got {_tk}")
+check(not any(sp["key"] == "send_delay_level" and sp["kind"] == "hslider"
+              for sp in MAN["pages"]["main-global"]["specs"]),
+      "top DELAY slider removed from MAIN GLOBAL (knob/FX delay remain)")
 
 # SDK validator
 sys.path.insert(0, os.path.expanduser("~/workspace/mpc-plugin-builder-sdk/tools"))
@@ -130,8 +183,8 @@ rep = V.Report()
 import io, contextlib
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
-    V.check_skins(rep, SKIN, 482)
-print(f"     SDK check_skins(...,482): {rep.errors} errors, {rep.warnings} warnings")
+    V.check_skins(rep, SKIN, len(PARAMS))
+print(f"     SDK check_skins(...,len(PARAMS)): {rep.errors} errors, {rep.warnings} warnings")
 if rep.errors or rep.warnings:
     print("\n".join(l for l in buf.getvalue().splitlines() if l.startswith(("ERROR", "WARN"))))
 check(rep.errors == 0, "SDK check_skins 0 errors")

@@ -34,7 +34,8 @@
     418,
     419,
     450,
-    480
+    480,
+    482
    ],
    "qlinks": [
     413,
@@ -45,11 +46,11 @@
     313,
     418,
     316,
-    318,
     36,
     314,
     312,
     311,
+    482,
     380,
     381,
     416
@@ -61,6 +62,7 @@
     62,
     63,
     317,
+    318,
     319,
     328,
     412,
@@ -85,11 +87,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field24.png",
+      "field31.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -162,10 +164,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio22",
+     "def": "omSeg22",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg22",
+      "omSeg23",
+      "omSeg24",
+      "omSeg25",
+      "omSeg26",
+      "omSeg27",
+      "omSeg28",
+      "omSeg29"
+     ]
     },
     {
      "key": "master_volume",
@@ -178,13 +190,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider23",
+     "def": "omSlider30",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -197,15 +208,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField26",
+     "def": "omField33",
      "focus": "Yes",
      "render": [
       "field",
-      "field25.png",
+      "field32.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -228,15 +239,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField28",
+     "def": "omField35",
      "focus": "Yes",
      "render": [
       "field",
-      "field27.png",
+      "field34.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -259,15 +270,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField30",
+     "def": "omField37",
      "focus": "Yes",
      "render": [
       "field",
-      "field29.png",
+      "field36.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -470,12 +481,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn33",
+     "def": "omBtn40",
      "focus": "Yes",
      "render": [
       "button",
-      "btn31.png",
-      "btn32.png"
+      "btn38.png",
+      "btn39.png"
      ]
     },
     {
@@ -507,15 +518,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField35",
+     "def": "omField42",
      "focus": "Yes",
      "render": [
       "field",
-      "field34.png",
+      "field41.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -538,12 +549,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn38",
+     "def": "omBtn45",
      "focus": "Yes",
      "render": [
       "button",
-      "btn36.png",
-      "btn37.png"
+      "btn43.png",
+      "btn44.png"
      ]
     },
     {
@@ -557,12 +568,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn41",
+     "def": "omBtn48",
      "focus": "Yes",
      "render": [
       "button",
-      "btn39.png",
-      "btn40.png"
+      "btn46.png",
+      "btn47.png"
      ]
     },
     {
@@ -576,12 +587,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn44",
+     "def": "omBtn51",
      "focus": "Yes",
      "render": [
       "button",
-      "btn42.png",
-      "btn43.png"
+      "btn49.png",
+      "btn50.png"
      ]
     },
     {
@@ -595,15 +606,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField46",
+     "def": "omField53",
      "focus": "Yes",
      "render": [
       "field",
-      "field45.png",
+      "field52.png",
       [
        3,
        1,
-       46,
+       59,
        22
       ],
       [
@@ -626,15 +637,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField48",
+     "def": "omField55",
      "focus": "Yes",
      "render": [
       "field",
-      "field47.png",
+      "field54.png",
       [
        3,
        1,
-       136,
+       149,
        22
       ],
       [
@@ -657,15 +668,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField50",
+     "def": "omField57",
      "focus": "Yes",
      "render": [
       "field",
-      "field49.png",
+      "field56.png",
       [
        3,
        1,
-       136,
+       149,
        22
       ],
       [
@@ -688,15 +699,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField52",
+     "def": "omField59",
      "focus": "Yes",
      "render": [
       "field",
-      "field51.png",
+      "field58.png",
       [
        3,
        1,
-       136,
+       149,
        22
       ],
       [
@@ -719,12 +730,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn55",
+     "def": "omBtn62",
      "focus": "Yes",
      "render": [
       "button",
-      "btn53.png",
-      "btn54.png"
+      "btn60.png",
+      "btn61.png"
      ]
     },
     {
@@ -738,13 +749,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider56",
+     "def": "omSlider63",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_156x20_l.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_mute",
@@ -757,12 +767,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn59",
+     "def": "omBtn66",
      "focus": "Yes",
      "render": [
       "button",
-      "btn57.png",
-      "btn58.png"
+      "btn64.png",
+      "btn65.png"
      ]
     },
     {
@@ -776,12 +786,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn62",
+     "def": "omBtn69",
      "focus": "Yes",
      "render": [
       "button",
-      "btn60.png",
-      "btn61.png"
+      "btn67.png",
+      "btn68.png"
      ]
     },
     {
@@ -795,10 +805,17 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio73",
+     "def": "omSeg80",
      "focus": "Yes",
      "render": null,
-     "nseg": 5
+     "nseg": 5,
+     "seg_defs": [
+      "omSeg80",
+      "omSeg81",
+      "omSeg82",
+      "omSeg83",
+      "omSeg84"
+     ]
     },
     {
      "key": "l1_solo",
@@ -811,12 +828,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn76",
+     "def": "omBtn87",
      "focus": "Yes",
      "render": [
       "button",
-      "btn74.png",
-      "btn75.png"
+      "btn85.png",
+      "btn86.png"
      ]
     },
     {
@@ -830,15 +847,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField78",
+     "def": "omField89",
      "focus": "Yes",
      "render": [
       "field",
-      "field77.png",
+      "field88.png",
       [
        3,
        1,
-       52,
+       65,
        34
       ],
       [
@@ -879,15 +896,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField80",
+     "def": "omField91",
      "focus": "Yes",
      "render": [
       "field",
-      "field79.png",
+      "field90.png",
       [
        3,
        1,
-       48,
+       61,
        22
       ],
       [
@@ -910,15 +927,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField82",
+     "def": "omField93",
      "focus": "Yes",
      "render": [
       "field",
-      "field81.png",
+      "field92.png",
       [
        3,
        1,
-       48,
+       61,
        22
       ],
       [
@@ -1129,8 +1146,8 @@
      ]
     },
     {
-     "key": "send_delay_level",
-     "idx": 381,
+     "key": "transpose",
+     "idx": 482,
      "bounds": [
       918,
       546,
@@ -1138,12 +1155,24 @@
       20
      ],
      "mock_type": "hslider",
-     "kind": "hslider",
-     "def": "omSlider_hslider_112x20_dt",
+     "kind": "stepped-field",
+     "def": "omStep94",
      "focus": "Yes",
      "render": [
-      "strip",
-      "hslider_112x20_dt.png"
+      "field",
+      "step95.png",
+      [
+       0,
+       0,
+       112,
+       20
+      ],
+      [
+       110,
+       205,
+       245
+      ],
+      13
      ]
     },
     {
@@ -1257,11 +1286,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field106.png",
+      "field126.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -1284,12 +1313,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn85",
+     "def": "omBtn98",
      "focus": "Yes",
      "render": [
       "button",
-      "btn83.png",
-      "btn84.png"
+      "btn96.png",
+      "btn97.png"
      ]
     },
     {
@@ -1303,11 +1332,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField87",
+     "def": "omField100",
      "focus": "Yes",
      "render": [
       "field",
-      "field86.png",
+      "field99.png",
       [
        169,
        1,
@@ -1334,10 +1363,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio104",
+     "def": "omSeg117",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg117",
+      "omSeg118",
+      "omSeg119",
+      "omSeg120",
+      "omSeg121",
+      "omSeg122",
+      "omSeg123",
+      "omSeg124"
+     ]
     },
     {
      "key": "master_volume",
@@ -1350,13 +1389,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider105",
+     "def": "omSlider125",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -1369,15 +1407,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField108",
+     "def": "omField128",
      "focus": "Yes",
      "render": [
       "field",
-      "field107.png",
+      "field127.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -1400,15 +1438,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField110",
+     "def": "omField130",
      "focus": "Yes",
      "render": [
       "field",
-      "field109.png",
+      "field129.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -1431,15 +1469,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField112",
+     "def": "omField132",
      "focus": "Yes",
      "render": [
       "field",
-      "field111.png",
+      "field131.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -1642,12 +1680,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn115",
+     "def": "omBtn135",
      "focus": "Yes",
      "render": [
       "button",
-      "btn113.png",
-      "btn114.png"
+      "btn133.png",
+      "btn134.png"
      ]
     },
     {
@@ -1679,15 +1717,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField117",
+     "def": "omField137",
      "focus": "Yes",
      "render": [
       "field",
-      "field116.png",
+      "field136.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -1710,12 +1748,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn120",
+     "def": "omBtn140",
      "focus": "Yes",
      "render": [
       "button",
-      "btn118.png",
-      "btn119.png"
+      "btn138.png",
+      "btn139.png"
      ]
     },
     {
@@ -1729,12 +1767,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn123",
+     "def": "omBtn143",
      "focus": "Yes",
      "render": [
       "button",
-      "btn121.png",
-      "btn122.png"
+      "btn141.png",
+      "btn142.png"
      ]
     },
     {
@@ -1748,12 +1786,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn126",
+     "def": "omBtn146",
      "focus": "Yes",
      "render": [
       "button",
-      "btn124.png",
-      "btn125.png"
+      "btn144.png",
+      "btn145.png"
      ]
     },
     {
@@ -1767,15 +1805,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField128",
+     "def": "omField148",
      "focus": "Yes",
      "render": [
       "field",
-      "field127.png",
+      "field147.png",
       [
        3,
        1,
-       46,
+       59,
        22
       ],
       [
@@ -1798,15 +1836,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField130",
+     "def": "omField150",
      "focus": "Yes",
      "render": [
       "field",
-      "field129.png",
+      "field149.png",
       [
        3,
        1,
-       136,
+       149,
        22
       ],
       [
@@ -1829,15 +1867,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField132",
+     "def": "omField152",
      "focus": "Yes",
      "render": [
       "field",
-      "field131.png",
+      "field151.png",
       [
        3,
        1,
-       136,
+       149,
        22
       ],
       [
@@ -1860,15 +1898,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField134",
+     "def": "omField154",
      "focus": "Yes",
      "render": [
       "field",
-      "field133.png",
+      "field153.png",
       [
        3,
        1,
-       136,
+       149,
        22
       ],
       [
@@ -1891,12 +1929,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn137",
+     "def": "omBtn157",
      "focus": "Yes",
      "render": [
       "button",
-      "btn135.png",
-      "btn136.png"
+      "btn155.png",
+      "btn156.png"
      ]
     },
     {
@@ -1910,13 +1948,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider138",
+     "def": "omSlider158",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_156x20_l.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_mute",
@@ -1929,12 +1966,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn141",
+     "def": "omBtn161",
      "focus": "Yes",
      "render": [
       "button",
-      "btn139.png",
-      "btn140.png"
+      "btn159.png",
+      "btn160.png"
      ]
     },
     {
@@ -1948,12 +1985,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn144",
+     "def": "omBtn164",
      "focus": "Yes",
      "render": [
       "button",
-      "btn142.png",
-      "btn143.png"
+      "btn162.png",
+      "btn163.png"
      ]
     },
     {
@@ -1967,10 +2004,17 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio155",
+     "def": "omSeg175",
      "focus": "Yes",
      "render": null,
-     "nseg": 5
+     "nseg": 5,
+     "seg_defs": [
+      "omSeg175",
+      "omSeg176",
+      "omSeg177",
+      "omSeg178",
+      "omSeg179"
+     ]
     },
     {
      "key": "l1_solo",
@@ -1983,12 +2027,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn158",
+     "def": "omBtn182",
      "focus": "Yes",
      "render": [
       "button",
-      "btn156.png",
-      "btn157.png"
+      "btn180.png",
+      "btn181.png"
      ]
     },
     {
@@ -2002,15 +2046,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField160",
+     "def": "omField184",
      "focus": "Yes",
      "render": [
       "field",
-      "field159.png",
+      "field183.png",
       [
        3,
        1,
-       52,
+       65,
        34
       ],
       [
@@ -2051,15 +2095,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField162",
+     "def": "omField186",
      "focus": "Yes",
      "render": [
       "field",
-      "field161.png",
+      "field185.png",
       [
        3,
        1,
-       48,
+       61,
        22
       ],
       [
@@ -2082,15 +2126,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField164",
+     "def": "omField188",
      "focus": "Yes",
      "render": [
       "field",
-      "field163.png",
+      "field187.png",
       [
        3,
        1,
-       48,
+       61,
        22
       ],
       [
@@ -2149,11 +2193,11 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField166",
+     "def": "omField190",
      "focus": "Yes",
      "render": [
       "field",
-      "field165.png",
+      "field189.png",
       [
        4,
        29,
@@ -2180,13 +2224,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider167",
+     "def": "omSlider191",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_176x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l2_wavetable",
@@ -2199,11 +2242,11 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField169",
+     "def": "omField193",
      "focus": "Yes",
      "render": [
       "field",
-      "field168.png",
+      "field192.png",
       [
        4,
        29,
@@ -2230,13 +2273,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider170",
+     "def": "omSlider194",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_176x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l3_wavetable",
@@ -2249,11 +2291,11 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField172",
+     "def": "omField196",
      "focus": "Yes",
      "render": [
       "field",
-      "field171.png",
+      "field195.png",
       [
        4,
        29,
@@ -2280,13 +2322,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider173",
+     "def": "omSlider197",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_176x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l4_wavetable",
@@ -2299,11 +2340,11 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField175",
+     "def": "omField199",
      "focus": "Yes",
      "render": [
       "field",
-      "field174.png",
+      "field198.png",
       [
        4,
        29,
@@ -2330,13 +2371,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider176",
+     "def": "omSlider200",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_176x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "master_cutoff",
@@ -2349,13 +2389,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider177",
+     "def": "omSlider201",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_180x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "master_filter_mode",
@@ -2368,12 +2407,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn180",
+     "def": "omBtn204",
      "focus": "Yes",
      "render": [
       "button",
-      "btn178.png",
-      "btn179.png"
+      "btn202.png",
+      "btn203.png"
      ]
     },
     {
@@ -2387,13 +2426,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider181",
+     "def": "omSlider205",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_180x20_d.png"
-     ],
-     "value_label": true
+     ]
     }
    ]
   },
@@ -2451,11 +2489,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field205.png",
+      "field236.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -2478,12 +2516,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn184",
+     "def": "omBtn208",
      "focus": "Yes",
      "render": [
       "button",
-      "btn182.png",
-      "btn183.png"
+      "btn206.png",
+      "btn207.png"
      ]
     },
     {
@@ -2497,11 +2535,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField186",
+     "def": "omField210",
      "focus": "Yes",
      "render": [
       "field",
-      "field185.png",
+      "field209.png",
       [
        169,
        1,
@@ -2528,10 +2566,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio203",
+     "def": "omSeg227",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg227",
+      "omSeg228",
+      "omSeg229",
+      "omSeg230",
+      "omSeg231",
+      "omSeg232",
+      "omSeg233",
+      "omSeg234"
+     ]
     },
     {
      "key": "master_volume",
@@ -2544,13 +2592,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider204",
+     "def": "omSlider235",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -2563,15 +2610,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField207",
+     "def": "omField238",
      "focus": "Yes",
      "render": [
       "field",
-      "field206.png",
+      "field237.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -2594,15 +2641,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField209",
+     "def": "omField240",
      "focus": "Yes",
      "render": [
       "field",
-      "field208.png",
+      "field239.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -2625,15 +2672,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField211",
+     "def": "omField242",
      "focus": "Yes",
      "render": [
       "field",
-      "field210.png",
+      "field241.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -2836,12 +2883,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn214",
+     "def": "omBtn245",
      "focus": "Yes",
      "render": [
       "button",
-      "btn212.png",
-      "btn213.png"
+      "btn243.png",
+      "btn244.png"
      ]
     },
     {
@@ -2873,15 +2920,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField216",
+     "def": "omField247",
      "focus": "Yes",
      "render": [
       "field",
-      "field215.png",
+      "field246.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -2904,12 +2951,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn219",
+     "def": "omBtn250",
      "focus": "Yes",
      "render": [
       "button",
-      "btn217.png",
-      "btn218.png"
+      "btn248.png",
+      "btn249.png"
      ]
     },
     {
@@ -2923,12 +2970,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn222",
+     "def": "omBtn253",
      "focus": "Yes",
      "render": [
       "button",
-      "btn220.png",
-      "btn221.png"
+      "btn251.png",
+      "btn252.png"
      ]
     },
     {
@@ -2942,12 +2989,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn225",
+     "def": "omBtn256",
      "focus": "Yes",
      "render": [
       "button",
-      "btn223.png",
-      "btn224.png"
+      "btn254.png",
+      "btn255.png"
      ]
     },
     {
@@ -2961,12 +3008,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn228",
+     "def": "omBtn259",
      "focus": "Yes",
      "render": [
       "button",
-      "btn226.png",
-      "btn227.png"
+      "btn257.png",
+      "btn258.png"
      ]
     },
     {
@@ -2980,11 +3027,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField230",
+     "def": "omField261",
      "focus": "Yes",
      "render": [
       "field",
-      "field229.png",
+      "field260.png",
       [
        79,
        1,
@@ -3011,11 +3058,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField232",
+     "def": "omField263",
      "focus": "Yes",
      "render": [
       "field",
-      "field231.png",
+      "field262.png",
       [
        79,
        1,
@@ -3042,12 +3089,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn235",
+     "def": "omBtn266",
      "focus": "Yes",
      "render": [
       "button",
-      "btn233.png",
-      "btn234.png"
+      "btn264.png",
+      "btn265.png"
      ]
     },
     {
@@ -3061,13 +3108,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider236",
+     "def": "omSlider267",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "orb_y",
@@ -3080,13 +3126,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider237",
+     "def": "omSlider268",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "mutate",
@@ -3099,12 +3144,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn240",
+     "def": "omBtn271",
      "focus": "Yes",
      "render": [
       "button",
-      "btn238.png",
-      "btn239.png"
+      "btn269.png",
+      "btn270.png"
      ]
     },
     {
@@ -3118,13 +3163,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider241",
+     "def": "omSlider272",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x15_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "orb_attractor_rate",
@@ -3137,13 +3181,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider242",
+     "def": "omSlider273",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x15_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "orb_inertia",
@@ -3156,11 +3199,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField244",
+     "def": "omField275",
      "focus": "Yes",
      "render": [
       "field",
-      "field243.png",
+      "field274.png",
       [
        60,
        1,
@@ -3187,12 +3230,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn247",
+     "def": "omBtn278",
      "focus": "Yes",
      "render": [
       "button",
-      "btn245.png",
-      "btn246.png"
+      "btn276.png",
+      "btn277.png"
      ]
     }
    ]
@@ -3245,11 +3288,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field271.png",
+      "field309.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -3272,12 +3315,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn250",
+     "def": "omBtn281",
      "focus": "Yes",
      "render": [
       "button",
-      "btn248.png",
-      "btn249.png"
+      "btn279.png",
+      "btn280.png"
      ]
     },
     {
@@ -3291,11 +3334,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField252",
+     "def": "omField283",
      "focus": "Yes",
      "render": [
       "field",
-      "field251.png",
+      "field282.png",
       [
        169,
        1,
@@ -3322,10 +3365,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio269",
+     "def": "omSeg300",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg300",
+      "omSeg301",
+      "omSeg302",
+      "omSeg303",
+      "omSeg304",
+      "omSeg305",
+      "omSeg306",
+      "omSeg307"
+     ]
     },
     {
      "key": "master_volume",
@@ -3338,13 +3391,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider270",
+     "def": "omSlider308",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -3357,15 +3409,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField273",
+     "def": "omField311",
      "focus": "Yes",
      "render": [
       "field",
-      "field272.png",
+      "field310.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -3388,15 +3440,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField275",
+     "def": "omField313",
      "focus": "Yes",
      "render": [
       "field",
-      "field274.png",
+      "field312.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -3419,15 +3471,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField277",
+     "def": "omField315",
      "focus": "Yes",
      "render": [
       "field",
-      "field276.png",
+      "field314.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -3630,12 +3682,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn280",
+     "def": "omBtn318",
      "focus": "Yes",
      "render": [
       "button",
-      "btn278.png",
-      "btn279.png"
+      "btn316.png",
+      "btn317.png"
      ]
     },
     {
@@ -3667,15 +3719,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField282",
+     "def": "omField320",
      "focus": "Yes",
      "render": [
       "field",
-      "field281.png",
+      "field319.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -3698,12 +3750,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn285",
+     "def": "omBtn323",
      "focus": "Yes",
      "render": [
       "button",
-      "btn283.png",
-      "btn284.png"
+      "btn321.png",
+      "btn322.png"
      ]
     },
     {
@@ -3717,12 +3769,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn288",
+     "def": "omBtn326",
      "focus": "Yes",
      "render": [
       "button",
-      "btn286.png",
-      "btn287.png"
+      "btn324.png",
+      "btn325.png"
      ]
     },
     {
@@ -3736,12 +3788,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn291",
+     "def": "omBtn329",
      "focus": "Yes",
      "render": [
       "button",
-      "btn289.png",
-      "btn290.png"
+      "btn327.png",
+      "btn328.png"
      ]
     },
     {
@@ -3755,7 +3807,7 @@
      ],
      "mock_type": "lane",
      "kind": "lane",
-     "def": "omLane292",
+     "def": "omLane330",
      "focus": "Yes",
      "render": null,
      "seg": 0,
@@ -3772,7 +3824,7 @@
      ],
      "mock_type": "lane",
      "kind": "lane",
-     "def": "omLane293",
+     "def": "omLane331",
      "focus": "Yes",
      "render": null,
      "seg": 1,
@@ -3789,7 +3841,7 @@
      ],
      "mock_type": "lane",
      "kind": "lane",
-     "def": "omLane294",
+     "def": "omLane332",
      "focus": "Yes",
      "render": null,
      "seg": 2,
@@ -3806,7 +3858,7 @@
      ],
      "mock_type": "lane",
      "kind": "lane",
-     "def": "omLane295",
+     "def": "omLane333",
      "focus": "Yes",
      "render": null,
      "seg": 3,
@@ -3823,15 +3875,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField297",
+     "def": "omField335",
      "focus": "Yes",
      "render": [
       "field",
-      "field296.png",
+      "field334.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -3854,15 +3906,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField299",
+     "def": "omField337",
      "focus": "Yes",
      "render": [
       "field",
-      "field298.png",
+      "field336.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -3885,15 +3937,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField301",
+     "def": "omField339",
      "focus": "Yes",
      "render": [
       "field",
-      "field300.png",
+      "field338.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -4018,11 +4070,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field325.png",
+      "field370.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -4045,12 +4097,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn304",
+     "def": "omBtn342",
      "focus": "Yes",
      "render": [
       "button",
-      "btn302.png",
-      "btn303.png"
+      "btn340.png",
+      "btn341.png"
      ]
     },
     {
@@ -4064,11 +4116,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField306",
+     "def": "omField344",
      "focus": "Yes",
      "render": [
       "field",
-      "field305.png",
+      "field343.png",
       [
        169,
        1,
@@ -4095,10 +4147,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio323",
+     "def": "omSeg361",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg361",
+      "omSeg362",
+      "omSeg363",
+      "omSeg364",
+      "omSeg365",
+      "omSeg366",
+      "omSeg367",
+      "omSeg368"
+     ]
     },
     {
      "key": "master_volume",
@@ -4111,13 +4173,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider324",
+     "def": "omSlider369",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -4130,15 +4191,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField327",
+     "def": "omField372",
      "focus": "Yes",
      "render": [
       "field",
-      "field326.png",
+      "field371.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -4161,15 +4222,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField329",
+     "def": "omField374",
      "focus": "Yes",
      "render": [
       "field",
-      "field328.png",
+      "field373.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -4192,15 +4253,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField331",
+     "def": "omField376",
      "focus": "Yes",
      "render": [
       "field",
-      "field330.png",
+      "field375.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -4403,12 +4464,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn334",
+     "def": "omBtn379",
      "focus": "Yes",
      "render": [
       "button",
-      "btn332.png",
-      "btn333.png"
+      "btn377.png",
+      "btn378.png"
      ]
     },
     {
@@ -4440,15 +4501,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField336",
+     "def": "omField381",
      "focus": "Yes",
      "render": [
       "field",
-      "field335.png",
+      "field380.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -4471,12 +4532,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn339",
+     "def": "omBtn384",
      "focus": "Yes",
      "render": [
       "button",
-      "btn337.png",
-      "btn338.png"
+      "btn382.png",
+      "btn383.png"
      ]
     },
     {
@@ -4490,12 +4551,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn342",
+     "def": "omBtn387",
      "focus": "Yes",
      "render": [
       "button",
-      "btn340.png",
-      "btn341.png"
+      "btn385.png",
+      "btn386.png"
      ]
     },
     {
@@ -4509,12 +4570,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn345",
+     "def": "omBtn390",
      "focus": "Yes",
      "render": [
       "button",
-      "btn343.png",
-      "btn344.png"
+      "btn388.png",
+      "btn389.png"
      ]
     },
     {
@@ -4528,15 +4589,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField347",
+     "def": "omField392",
      "focus": "Yes",
      "render": [
       "field",
-      "field346.png",
+      "field391.png",
       [
        3,
        1,
-       42,
+       55,
        21
       ],
       [
@@ -4559,11 +4620,11 @@
      ],
      "mock_type": "knob",
      "kind": "stepped-field",
-     "def": "omStep348",
+     "def": "omStep393",
      "focus": "Yes",
      "render": [
       "field",
-      "step349.png",
+      "step394.png",
       [
        0,
        0,
@@ -4625,15 +4686,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField351",
+     "def": "omField396",
      "focus": "Yes",
      "render": [
       "field",
-      "field350.png",
+      "field395.png",
       [
        3,
        1,
-       189,
+       202,
        21
       ],
       [
@@ -4674,15 +4735,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField353",
+     "def": "omField398",
      "focus": "Yes",
      "render": [
       "field",
-      "field352.png",
+      "field397.png",
       [
        3,
        1,
-       189,
+       202,
        21
       ],
       [
@@ -4723,15 +4784,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField355",
+     "def": "omField400",
      "focus": "Yes",
      "render": [
       "field",
-      "field354.png",
+      "field399.png",
       [
        3,
        1,
-       76,
+       89,
        18
       ],
       [
@@ -4754,12 +4815,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn358",
+     "def": "omBtn403",
      "focus": "Yes",
      "render": [
       "button",
-      "btn356.png",
-      "btn357.png"
+      "btn401.png",
+      "btn402.png"
      ]
     },
     {
@@ -4773,10 +4834,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio375",
+     "def": "omSeg420",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg420",
+      "omSeg421",
+      "omSeg422",
+      "omSeg423",
+      "omSeg424",
+      "omSeg425",
+      "omSeg426",
+      "omSeg427"
+     ]
     },
     {
      "key": "lfo_shape",
@@ -4789,11 +4860,11 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField377",
+     "def": "omField429",
      "focus": "Yes",
      "render": [
       "field",
-      "field376.png",
+      "field428.png",
       [
        4,
        37,
@@ -4856,15 +4927,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField379",
+     "def": "omField431",
      "focus": "Yes",
      "render": [
       "field",
-      "field378.png",
+      "field430.png",
       [
        3,
        1,
-       62,
+       75,
        17
       ],
       [
@@ -4905,15 +4976,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField381",
+     "def": "omField433",
      "focus": "Yes",
      "render": [
       "field",
-      "field380.png",
+      "field432.png",
       [
        3,
        1,
-       160,
+       173,
        18
       ],
       [
@@ -4936,11 +5007,11 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField383",
+     "def": "omField435",
      "focus": "Yes",
      "render": [
       "field",
-      "field382.png",
+      "field434.png",
       [
        4,
        88,
@@ -4967,12 +5038,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn386",
+     "def": "omBtn438",
      "focus": "Yes",
      "render": [
       "button",
-      "btn384.png",
-      "btn385.png"
+      "btn436.png",
+      "btn437.png"
      ]
     },
     {
@@ -4986,15 +5057,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField388",
+     "def": "omField440",
      "focus": "Yes",
      "render": [
       "field",
-      "field387.png",
+      "field439.png",
       [
        3,
        1,
-       191,
+       204,
        21
       ],
       [
@@ -5251,13 +5322,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider389",
+     "def": "omSlider441",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l2_level",
@@ -5270,13 +5340,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider390",
+     "def": "omSlider442",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l3_level",
@@ -5289,13 +5358,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider391",
+     "def": "omSlider443",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l4_level",
@@ -5308,13 +5376,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider392",
+     "def": "omSlider444",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     }
    ]
   },
@@ -5429,11 +5496,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field416.png",
+      "field475.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -5456,12 +5523,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn395",
+     "def": "omBtn447",
      "focus": "Yes",
      "render": [
       "button",
-      "btn393.png",
-      "btn394.png"
+      "btn445.png",
+      "btn446.png"
      ]
     },
     {
@@ -5475,11 +5542,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField397",
+     "def": "omField449",
      "focus": "Yes",
      "render": [
       "field",
-      "field396.png",
+      "field448.png",
       [
        169,
        1,
@@ -5506,10 +5573,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio414",
+     "def": "omSeg466",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg466",
+      "omSeg467",
+      "omSeg468",
+      "omSeg469",
+      "omSeg470",
+      "omSeg471",
+      "omSeg472",
+      "omSeg473"
+     ]
     },
     {
      "key": "master_volume",
@@ -5522,13 +5599,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider415",
+     "def": "omSlider474",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -5541,15 +5617,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField418",
+     "def": "omField477",
      "focus": "Yes",
      "render": [
       "field",
-      "field417.png",
+      "field476.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -5572,15 +5648,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField420",
+     "def": "omField479",
      "focus": "Yes",
      "render": [
       "field",
-      "field419.png",
+      "field478.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -5603,15 +5679,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField422",
+     "def": "omField481",
      "focus": "Yes",
      "render": [
       "field",
-      "field421.png",
+      "field480.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -5814,12 +5890,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn425",
+     "def": "omBtn484",
      "focus": "Yes",
      "render": [
       "button",
-      "btn423.png",
-      "btn424.png"
+      "btn482.png",
+      "btn483.png"
      ]
     },
     {
@@ -5851,15 +5927,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField427",
+     "def": "omField486",
      "focus": "Yes",
      "render": [
       "field",
-      "field426.png",
+      "field485.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -5882,12 +5958,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn430",
+     "def": "omBtn489",
      "focus": "Yes",
      "render": [
       "button",
-      "btn428.png",
-      "btn429.png"
+      "btn487.png",
+      "btn488.png"
      ]
     },
     {
@@ -5901,12 +5977,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn433",
+     "def": "omBtn492",
      "focus": "Yes",
      "render": [
       "button",
-      "btn431.png",
-      "btn432.png"
+      "btn490.png",
+      "btn491.png"
      ]
     },
     {
@@ -5920,12 +5996,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn436",
+     "def": "omBtn495",
      "focus": "Yes",
      "render": [
       "button",
-      "btn434.png",
-      "btn435.png"
+      "btn493.png",
+      "btn494.png"
      ]
     },
     {
@@ -5939,15 +6015,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField438",
+     "def": "omField497",
      "focus": "Yes",
      "render": [
       "field",
-      "field437.png",
+      "field496.png",
       [
        3,
        1,
-       42,
+       55,
        21
       ],
       [
@@ -5970,11 +6046,11 @@
      ],
      "mock_type": "knob",
      "kind": "stepped-field",
-     "def": "omStep439",
+     "def": "omStep498",
      "focus": "Yes",
      "render": [
       "field",
-      "step440.png",
+      "step499.png",
       [
        0,
        0,
@@ -6036,15 +6112,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField442",
+     "def": "omField501",
      "focus": "Yes",
      "render": [
       "field",
-      "field441.png",
+      "field500.png",
       [
        3,
        1,
-       189,
+       202,
        21
       ],
       [
@@ -6085,15 +6161,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField444",
+     "def": "omField503",
      "focus": "Yes",
      "render": [
       "field",
-      "field443.png",
+      "field502.png",
       [
        3,
        1,
-       189,
+       202,
        21
       ],
       [
@@ -6134,15 +6210,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField446",
+     "def": "omField505",
      "focus": "Yes",
      "render": [
       "field",
-      "field445.png",
+      "field504.png",
       [
        3,
        1,
-       76,
+       89,
        18
       ],
       [
@@ -6165,12 +6241,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn449",
+     "def": "omBtn508",
      "focus": "Yes",
      "render": [
       "button",
-      "btn447.png",
-      "btn448.png"
+      "btn506.png",
+      "btn507.png"
      ]
     },
     {
@@ -6184,10 +6260,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio466",
+     "def": "omSeg525",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg525",
+      "omSeg526",
+      "omSeg527",
+      "omSeg528",
+      "omSeg529",
+      "omSeg530",
+      "omSeg531",
+      "omSeg532"
+     ]
     },
     {
      "key": "lfo_shape",
@@ -6200,11 +6286,11 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField468",
+     "def": "omField534",
      "focus": "Yes",
      "render": [
       "field",
-      "field467.png",
+      "field533.png",
       [
        4,
        37,
@@ -6267,15 +6353,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField470",
+     "def": "omField536",
      "focus": "Yes",
      "render": [
       "field",
-      "field469.png",
+      "field535.png",
       [
        3,
        1,
-       62,
+       75,
        17
       ],
       [
@@ -6316,15 +6402,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField472",
+     "def": "omField538",
      "focus": "Yes",
      "render": [
       "field",
-      "field471.png",
+      "field537.png",
       [
        3,
        1,
-       160,
+       173,
        18
       ],
       [
@@ -6347,11 +6433,11 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField474",
+     "def": "omField540",
      "focus": "Yes",
      "render": [
       "field",
-      "field473.png",
+      "field539.png",
       [
        4,
        88,
@@ -6378,12 +6464,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn477",
+     "def": "omBtn543",
      "focus": "Yes",
      "render": [
       "button",
-      "btn475.png",
-      "btn476.png"
+      "btn541.png",
+      "btn542.png"
      ]
     },
     {
@@ -6397,15 +6483,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField479",
+     "def": "omField545",
      "focus": "Yes",
      "render": [
       "field",
-      "field478.png",
+      "field544.png",
       [
        3,
        1,
-       191,
+       204,
        21
       ],
       [
@@ -6662,13 +6748,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider480",
+     "def": "omSlider546",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l2_level",
@@ -6681,13 +6766,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider481",
+     "def": "omSlider547",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l3_level",
@@ -6700,13 +6784,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider482",
+     "def": "omSlider548",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l4_level",
@@ -6719,13 +6802,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider483",
+     "def": "omSlider549",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     }
    ]
   },
@@ -6840,11 +6922,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field507.png",
+      "field580.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -6867,12 +6949,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn486",
+     "def": "omBtn552",
      "focus": "Yes",
      "render": [
       "button",
-      "btn484.png",
-      "btn485.png"
+      "btn550.png",
+      "btn551.png"
      ]
     },
     {
@@ -6886,11 +6968,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField488",
+     "def": "omField554",
      "focus": "Yes",
      "render": [
       "field",
-      "field487.png",
+      "field553.png",
       [
        169,
        1,
@@ -6917,10 +6999,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio505",
+     "def": "omSeg571",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg571",
+      "omSeg572",
+      "omSeg573",
+      "omSeg574",
+      "omSeg575",
+      "omSeg576",
+      "omSeg577",
+      "omSeg578"
+     ]
     },
     {
      "key": "master_volume",
@@ -6933,13 +7025,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider506",
+     "def": "omSlider579",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -6952,15 +7043,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField509",
+     "def": "omField582",
      "focus": "Yes",
      "render": [
       "field",
-      "field508.png",
+      "field581.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -6983,15 +7074,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField511",
+     "def": "omField584",
      "focus": "Yes",
      "render": [
       "field",
-      "field510.png",
+      "field583.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -7014,15 +7105,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField513",
+     "def": "omField586",
      "focus": "Yes",
      "render": [
       "field",
-      "field512.png",
+      "field585.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -7225,12 +7316,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn516",
+     "def": "omBtn589",
      "focus": "Yes",
      "render": [
       "button",
-      "btn514.png",
-      "btn515.png"
+      "btn587.png",
+      "btn588.png"
      ]
     },
     {
@@ -7262,15 +7353,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField518",
+     "def": "omField591",
      "focus": "Yes",
      "render": [
       "field",
-      "field517.png",
+      "field590.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -7293,12 +7384,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn521",
+     "def": "omBtn594",
      "focus": "Yes",
      "render": [
       "button",
-      "btn519.png",
-      "btn520.png"
+      "btn592.png",
+      "btn593.png"
      ]
     },
     {
@@ -7312,12 +7403,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn524",
+     "def": "omBtn597",
      "focus": "Yes",
      "render": [
       "button",
-      "btn522.png",
-      "btn523.png"
+      "btn595.png",
+      "btn596.png"
      ]
     },
     {
@@ -7331,12 +7422,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn527",
+     "def": "omBtn600",
      "focus": "Yes",
      "render": [
       "button",
-      "btn525.png",
-      "btn526.png"
+      "btn598.png",
+      "btn599.png"
      ]
     },
     {
@@ -7350,15 +7441,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField529",
+     "def": "omField602",
      "focus": "Yes",
      "render": [
       "field",
-      "field528.png",
+      "field601.png",
       [
        3,
        1,
-       42,
+       55,
        21
       ],
       [
@@ -7381,11 +7472,11 @@
      ],
      "mock_type": "knob",
      "kind": "stepped-field",
-     "def": "omStep530",
+     "def": "omStep603",
      "focus": "Yes",
      "render": [
       "field",
-      "step531.png",
+      "step604.png",
       [
        0,
        0,
@@ -7447,15 +7538,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField533",
+     "def": "omField606",
      "focus": "Yes",
      "render": [
       "field",
-      "field532.png",
+      "field605.png",
       [
        3,
        1,
-       189,
+       202,
        21
       ],
       [
@@ -7496,15 +7587,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField535",
+     "def": "omField608",
      "focus": "Yes",
      "render": [
       "field",
-      "field534.png",
+      "field607.png",
       [
        3,
        1,
-       189,
+       202,
        21
       ],
       [
@@ -7545,15 +7636,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField537",
+     "def": "omField610",
      "focus": "Yes",
      "render": [
       "field",
-      "field536.png",
+      "field609.png",
       [
        3,
        1,
-       76,
+       89,
        18
       ],
       [
@@ -7576,12 +7667,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn540",
+     "def": "omBtn613",
      "focus": "Yes",
      "render": [
       "button",
-      "btn538.png",
-      "btn539.png"
+      "btn611.png",
+      "btn612.png"
      ]
     },
     {
@@ -7595,10 +7686,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio557",
+     "def": "omSeg630",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg630",
+      "omSeg631",
+      "omSeg632",
+      "omSeg633",
+      "omSeg634",
+      "omSeg635",
+      "omSeg636",
+      "omSeg637"
+     ]
     },
     {
      "key": "lfo_shape",
@@ -7611,11 +7712,11 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField559",
+     "def": "omField639",
      "focus": "Yes",
      "render": [
       "field",
-      "field558.png",
+      "field638.png",
       [
        4,
        37,
@@ -7678,15 +7779,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField561",
+     "def": "omField641",
      "focus": "Yes",
      "render": [
       "field",
-      "field560.png",
+      "field640.png",
       [
        3,
        1,
-       62,
+       75,
        17
       ],
       [
@@ -7727,15 +7828,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField563",
+     "def": "omField643",
      "focus": "Yes",
      "render": [
       "field",
-      "field562.png",
+      "field642.png",
       [
        3,
        1,
-       160,
+       173,
        18
       ],
       [
@@ -7758,11 +7859,11 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField565",
+     "def": "omField645",
      "focus": "Yes",
      "render": [
       "field",
-      "field564.png",
+      "field644.png",
       [
        4,
        88,
@@ -7789,12 +7890,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn568",
+     "def": "omBtn648",
      "focus": "Yes",
      "render": [
       "button",
-      "btn566.png",
-      "btn567.png"
+      "btn646.png",
+      "btn647.png"
      ]
     },
     {
@@ -7808,15 +7909,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField570",
+     "def": "omField650",
      "focus": "Yes",
      "render": [
       "field",
-      "field569.png",
+      "field649.png",
       [
        3,
        1,
-       191,
+       204,
        21
       ],
       [
@@ -8073,13 +8174,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider571",
+     "def": "omSlider651",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l2_level",
@@ -8092,13 +8192,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider572",
+     "def": "omSlider652",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l3_level",
@@ -8111,13 +8210,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider573",
+     "def": "omSlider653",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l4_level",
@@ -8130,13 +8228,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider574",
+     "def": "omSlider654",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     }
    ]
   },
@@ -8251,11 +8348,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field598.png",
+      "field685.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -8278,12 +8375,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn577",
+     "def": "omBtn657",
      "focus": "Yes",
      "render": [
       "button",
-      "btn575.png",
-      "btn576.png"
+      "btn655.png",
+      "btn656.png"
      ]
     },
     {
@@ -8297,11 +8394,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField579",
+     "def": "omField659",
      "focus": "Yes",
      "render": [
       "field",
-      "field578.png",
+      "field658.png",
       [
        169,
        1,
@@ -8328,10 +8425,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio596",
+     "def": "omSeg676",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg676",
+      "omSeg677",
+      "omSeg678",
+      "omSeg679",
+      "omSeg680",
+      "omSeg681",
+      "omSeg682",
+      "omSeg683"
+     ]
     },
     {
      "key": "master_volume",
@@ -8344,13 +8451,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider597",
+     "def": "omSlider684",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -8363,15 +8469,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField600",
+     "def": "omField687",
      "focus": "Yes",
      "render": [
       "field",
-      "field599.png",
+      "field686.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -8394,15 +8500,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField602",
+     "def": "omField689",
      "focus": "Yes",
      "render": [
       "field",
-      "field601.png",
+      "field688.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -8425,15 +8531,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField604",
+     "def": "omField691",
      "focus": "Yes",
      "render": [
       "field",
-      "field603.png",
+      "field690.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -8636,12 +8742,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn607",
+     "def": "omBtn694",
      "focus": "Yes",
      "render": [
       "button",
-      "btn605.png",
-      "btn606.png"
+      "btn692.png",
+      "btn693.png"
      ]
     },
     {
@@ -8673,15 +8779,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField609",
+     "def": "omField696",
      "focus": "Yes",
      "render": [
       "field",
-      "field608.png",
+      "field695.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -8704,12 +8810,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn612",
+     "def": "omBtn699",
      "focus": "Yes",
      "render": [
       "button",
-      "btn610.png",
-      "btn611.png"
+      "btn697.png",
+      "btn698.png"
      ]
     },
     {
@@ -8723,12 +8829,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn615",
+     "def": "omBtn702",
      "focus": "Yes",
      "render": [
       "button",
-      "btn613.png",
-      "btn614.png"
+      "btn700.png",
+      "btn701.png"
      ]
     },
     {
@@ -8742,12 +8848,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn618",
+     "def": "omBtn705",
      "focus": "Yes",
      "render": [
       "button",
-      "btn616.png",
-      "btn617.png"
+      "btn703.png",
+      "btn704.png"
      ]
     },
     {
@@ -8761,15 +8867,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField620",
+     "def": "omField707",
      "focus": "Yes",
      "render": [
       "field",
-      "field619.png",
+      "field706.png",
       [
        3,
        1,
-       42,
+       55,
        21
       ],
       [
@@ -8792,11 +8898,11 @@
      ],
      "mock_type": "knob",
      "kind": "stepped-field",
-     "def": "omStep621",
+     "def": "omStep708",
      "focus": "Yes",
      "render": [
       "field",
-      "step622.png",
+      "step709.png",
       [
        0,
        0,
@@ -8858,15 +8964,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField624",
+     "def": "omField711",
      "focus": "Yes",
      "render": [
       "field",
-      "field623.png",
+      "field710.png",
       [
        3,
        1,
-       189,
+       202,
        21
       ],
       [
@@ -8907,15 +9013,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField626",
+     "def": "omField713",
      "focus": "Yes",
      "render": [
       "field",
-      "field625.png",
+      "field712.png",
       [
        3,
        1,
-       189,
+       202,
        21
       ],
       [
@@ -8956,15 +9062,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField628",
+     "def": "omField715",
      "focus": "Yes",
      "render": [
       "field",
-      "field627.png",
+      "field714.png",
       [
        3,
        1,
-       76,
+       89,
        18
       ],
       [
@@ -8987,12 +9093,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn631",
+     "def": "omBtn718",
      "focus": "Yes",
      "render": [
       "button",
-      "btn629.png",
-      "btn630.png"
+      "btn716.png",
+      "btn717.png"
      ]
     },
     {
@@ -9006,10 +9112,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio648",
+     "def": "omSeg735",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg735",
+      "omSeg736",
+      "omSeg737",
+      "omSeg738",
+      "omSeg739",
+      "omSeg740",
+      "omSeg741",
+      "omSeg742"
+     ]
     },
     {
      "key": "lfo_shape",
@@ -9022,11 +9138,11 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField650",
+     "def": "omField744",
      "focus": "Yes",
      "render": [
       "field",
-      "field649.png",
+      "field743.png",
       [
        4,
        37,
@@ -9089,15 +9205,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField652",
+     "def": "omField746",
      "focus": "Yes",
      "render": [
       "field",
-      "field651.png",
+      "field745.png",
       [
        3,
        1,
-       62,
+       75,
        17
       ],
       [
@@ -9138,15 +9254,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField654",
+     "def": "omField748",
      "focus": "Yes",
      "render": [
       "field",
-      "field653.png",
+      "field747.png",
       [
        3,
        1,
-       160,
+       173,
        18
       ],
       [
@@ -9169,11 +9285,11 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField656",
+     "def": "omField750",
      "focus": "Yes",
      "render": [
       "field",
-      "field655.png",
+      "field749.png",
       [
        4,
        88,
@@ -9200,12 +9316,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn659",
+     "def": "omBtn753",
      "focus": "Yes",
      "render": [
       "button",
-      "btn657.png",
-      "btn658.png"
+      "btn751.png",
+      "btn752.png"
      ]
     },
     {
@@ -9219,15 +9335,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField661",
+     "def": "omField755",
      "focus": "Yes",
      "render": [
       "field",
-      "field660.png",
+      "field754.png",
       [
        3,
        1,
-       191,
+       204,
        21
       ],
       [
@@ -9484,13 +9600,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider662",
+     "def": "omSlider756",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l2_level",
@@ -9503,13 +9618,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider663",
+     "def": "omSlider757",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l3_level",
@@ -9522,13 +9636,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider664",
+     "def": "omSlider758",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l4_level",
@@ -9541,13 +9654,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider665",
+     "def": "omSlider759",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     }
    ]
   },
@@ -9616,11 +9728,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field689.png",
+      "field790.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -9643,12 +9755,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn668",
+     "def": "omBtn762",
      "focus": "Yes",
      "render": [
       "button",
-      "btn666.png",
-      "btn667.png"
+      "btn760.png",
+      "btn761.png"
      ]
     },
     {
@@ -9662,11 +9774,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField670",
+     "def": "omField764",
      "focus": "Yes",
      "render": [
       "field",
-      "field669.png",
+      "field763.png",
       [
        169,
        1,
@@ -9693,10 +9805,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio687",
+     "def": "omSeg781",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg781",
+      "omSeg782",
+      "omSeg783",
+      "omSeg784",
+      "omSeg785",
+      "omSeg786",
+      "omSeg787",
+      "omSeg788"
+     ]
     },
     {
      "key": "master_volume",
@@ -9709,13 +9831,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider688",
+     "def": "omSlider789",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -9728,15 +9849,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField691",
+     "def": "omField792",
      "focus": "Yes",
      "render": [
       "field",
-      "field690.png",
+      "field791.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -9759,15 +9880,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField693",
+     "def": "omField794",
      "focus": "Yes",
      "render": [
       "field",
-      "field692.png",
+      "field793.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -9790,15 +9911,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField695",
+     "def": "omField796",
      "focus": "Yes",
      "render": [
       "field",
-      "field694.png",
+      "field795.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -10001,12 +10122,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn698",
+     "def": "omBtn799",
      "focus": "Yes",
      "render": [
       "button",
-      "btn696.png",
-      "btn697.png"
+      "btn797.png",
+      "btn798.png"
      ]
     },
     {
@@ -10038,15 +10159,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField700",
+     "def": "omField801",
      "focus": "Yes",
      "render": [
       "field",
-      "field699.png",
+      "field800.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -10069,12 +10190,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn703",
+     "def": "omBtn804",
      "focus": "Yes",
      "render": [
       "button",
-      "btn701.png",
-      "btn702.png"
+      "btn802.png",
+      "btn803.png"
      ]
     },
     {
@@ -10088,12 +10209,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn706",
+     "def": "omBtn807",
      "focus": "Yes",
      "render": [
       "button",
-      "btn704.png",
-      "btn705.png"
+      "btn805.png",
+      "btn806.png"
      ]
     },
     {
@@ -10107,12 +10228,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn709",
+     "def": "omBtn810",
      "focus": "Yes",
      "render": [
       "button",
-      "btn707.png",
-      "btn708.png"
+      "btn808.png",
+      "btn809.png"
      ]
     },
     {
@@ -10126,15 +10247,15 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField711",
+     "def": "omField812",
      "focus": "Yes",
      "render": [
       "field",
-      "field710.png",
+      "field811.png",
       [
        3,
        1,
-       70,
+       83,
        22
       ],
       [
@@ -10157,11 +10278,11 @@
      ],
      "mock_type": "hslider",
      "kind": "stepped-field",
-     "def": "omStep712",
+     "def": "omStep813",
      "focus": "Yes",
      "render": [
       "field",
-      "step713.png",
+      "step814.png",
       [
        0,
        0,
@@ -10187,13 +10308,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider714",
+     "def": "omSlider815",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_210x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_f1_key_track",
@@ -10224,15 +10344,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField716",
+     "def": "omField817",
      "focus": "Yes",
      "render": [
       "field",
-      "field715.png",
+      "field816.png",
       [
        3,
        1,
-       160,
+       173,
        18
       ],
       [
@@ -10255,11 +10375,11 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField718",
+     "def": "omField819",
      "focus": "Yes",
      "render": [
       "field",
-      "field717.png",
+      "field818.png",
       [
        4,
        106,
@@ -10322,13 +10442,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider719",
+     "def": "omSlider820",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_200x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_timbre_shift",
@@ -10341,13 +10460,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider720",
+     "def": "omSlider821",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_200x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_osc_level",
@@ -10360,13 +10478,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider721",
+     "def": "omSlider822",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_200x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_soundsource",
@@ -10379,15 +10496,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField723",
+     "def": "omField824",
      "focus": "Yes",
      "render": [
       "field",
-      "field722.png",
+      "field823.png",
       [
        3,
        1,
-       100,
+       113,
        20
       ],
       [
@@ -10476,11 +10593,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field747.png",
+      "field855.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -10503,12 +10620,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn726",
+     "def": "omBtn827",
      "focus": "Yes",
      "render": [
       "button",
-      "btn724.png",
-      "btn725.png"
+      "btn825.png",
+      "btn826.png"
      ]
     },
     {
@@ -10522,11 +10639,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField728",
+     "def": "omField829",
      "focus": "Yes",
      "render": [
       "field",
-      "field727.png",
+      "field828.png",
       [
        169,
        1,
@@ -10553,10 +10670,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio745",
+     "def": "omSeg846",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg846",
+      "omSeg847",
+      "omSeg848",
+      "omSeg849",
+      "omSeg850",
+      "omSeg851",
+      "omSeg852",
+      "omSeg853"
+     ]
     },
     {
      "key": "master_volume",
@@ -10569,13 +10696,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider746",
+     "def": "omSlider854",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -10588,15 +10714,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField749",
+     "def": "omField857",
      "focus": "Yes",
      "render": [
       "field",
-      "field748.png",
+      "field856.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -10619,15 +10745,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField751",
+     "def": "omField859",
      "focus": "Yes",
      "render": [
       "field",
-      "field750.png",
+      "field858.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -10650,15 +10776,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField753",
+     "def": "omField861",
      "focus": "Yes",
      "render": [
       "field",
-      "field752.png",
+      "field860.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -10861,12 +10987,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn756",
+     "def": "omBtn864",
      "focus": "Yes",
      "render": [
       "button",
-      "btn754.png",
-      "btn755.png"
+      "btn862.png",
+      "btn863.png"
      ]
     },
     {
@@ -10898,15 +11024,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField758",
+     "def": "omField866",
      "focus": "Yes",
      "render": [
       "field",
-      "field757.png",
+      "field865.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -10929,12 +11055,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn761",
+     "def": "omBtn869",
      "focus": "Yes",
      "render": [
       "button",
-      "btn759.png",
-      "btn760.png"
+      "btn867.png",
+      "btn868.png"
      ]
     },
     {
@@ -10948,12 +11074,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn764",
+     "def": "omBtn872",
      "focus": "Yes",
      "render": [
       "button",
-      "btn762.png",
-      "btn763.png"
+      "btn870.png",
+      "btn871.png"
      ]
     },
     {
@@ -10967,12 +11093,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn767",
+     "def": "omBtn875",
      "focus": "Yes",
      "render": [
       "button",
-      "btn765.png",
-      "btn766.png"
+      "btn873.png",
+      "btn874.png"
      ]
     },
     {
@@ -10986,12 +11112,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn770",
+     "def": "omBtn878",
      "focus": "Yes",
      "render": [
       "button",
-      "btn768.png",
-      "btn769.png"
+      "btn876.png",
+      "btn877.png"
      ]
     },
     {
@@ -11005,12 +11131,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn773",
+     "def": "omBtn881",
      "focus": "Yes",
      "render": [
       "button",
-      "btn771.png",
-      "btn772.png"
+      "btn879.png",
+      "btn880.png"
      ]
     },
     {
@@ -11024,15 +11150,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField775",
+     "def": "omField883",
      "focus": "Yes",
      "render": [
       "field",
-      "field774.png",
+      "field882.png",
       [
        3,
        1,
-       200,
+       213,
        22
       ],
       [
@@ -11055,13 +11181,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider776",
+     "def": "omSlider884",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_200x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_f1_res",
@@ -11074,13 +11199,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider777",
+     "def": "omSlider885",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_200x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_f1_key_track",
@@ -11111,12 +11235,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn780",
+     "def": "omBtn888",
      "focus": "Yes",
      "render": [
       "button",
-      "btn778.png",
-      "btn779.png"
+      "btn886.png",
+      "btn887.png"
      ]
     },
     {
@@ -11130,15 +11254,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField782",
+     "def": "omField890",
      "focus": "Yes",
      "render": [
       "field",
-      "field781.png",
+      "field889.png",
       [
        3,
        1,
-       200,
+       213,
        22
       ],
       [
@@ -11161,13 +11285,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider783",
+     "def": "omSlider891",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_200x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_f2_res",
@@ -11180,13 +11303,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider784",
+     "def": "omSlider892",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_200x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_filter_spread",
@@ -11217,10 +11339,15 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio791",
+     "def": "omSeg899",
      "focus": "Yes",
      "render": null,
-     "nseg": 3
+     "nseg": 3,
+     "seg_defs": [
+      "omSeg899",
+      "omSeg900",
+      "omSeg901"
+     ]
     },
     {
      "key": "l1_filter_mix",
@@ -11233,13 +11360,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider792",
+     "def": "omSlider902",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_304x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_filter_saturate",
@@ -11252,13 +11378,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider793",
+     "def": "omSlider903",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_304x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_filter_gain",
@@ -11271,13 +11396,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider794",
+     "def": "omSlider904",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_304x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_f1_cutoff",
@@ -11409,11 +11533,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field818.png",
+      "field935.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -11436,12 +11560,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn797",
+     "def": "omBtn907",
      "focus": "Yes",
      "render": [
       "button",
-      "btn795.png",
-      "btn796.png"
+      "btn905.png",
+      "btn906.png"
      ]
     },
     {
@@ -11455,11 +11579,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField799",
+     "def": "omField909",
      "focus": "Yes",
      "render": [
       "field",
-      "field798.png",
+      "field908.png",
       [
        169,
        1,
@@ -11486,10 +11610,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio816",
+     "def": "omSeg926",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg926",
+      "omSeg927",
+      "omSeg928",
+      "omSeg929",
+      "omSeg930",
+      "omSeg931",
+      "omSeg932",
+      "omSeg933"
+     ]
     },
     {
      "key": "master_volume",
@@ -11502,13 +11636,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider817",
+     "def": "omSlider934",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -11521,15 +11654,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField820",
+     "def": "omField937",
      "focus": "Yes",
      "render": [
       "field",
-      "field819.png",
+      "field936.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -11552,15 +11685,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField822",
+     "def": "omField939",
      "focus": "Yes",
      "render": [
       "field",
-      "field821.png",
+      "field938.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -11583,15 +11716,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField824",
+     "def": "omField941",
      "focus": "Yes",
      "render": [
       "field",
-      "field823.png",
+      "field940.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -11794,12 +11927,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn827",
+     "def": "omBtn944",
      "focus": "Yes",
      "render": [
       "button",
-      "btn825.png",
-      "btn826.png"
+      "btn942.png",
+      "btn943.png"
      ]
     },
     {
@@ -11831,15 +11964,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField829",
+     "def": "omField946",
      "focus": "Yes",
      "render": [
       "field",
-      "field828.png",
+      "field945.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -11862,12 +11995,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn832",
+     "def": "omBtn949",
      "focus": "Yes",
      "render": [
       "button",
-      "btn830.png",
-      "btn831.png"
+      "btn947.png",
+      "btn948.png"
      ]
     },
     {
@@ -11881,12 +12014,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn835",
+     "def": "omBtn952",
      "focus": "Yes",
      "render": [
       "button",
-      "btn833.png",
-      "btn834.png"
+      "btn950.png",
+      "btn951.png"
      ]
     },
     {
@@ -11900,12 +12033,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn838",
+     "def": "omBtn955",
      "focus": "Yes",
      "render": [
       "button",
-      "btn836.png",
-      "btn837.png"
+      "btn953.png",
+      "btn954.png"
      ]
     },
     {
@@ -11919,10 +12052,60 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio935",
+     "def": "omSeg1052",
      "focus": "Yes",
      "render": null,
-     "nseg": 48
+     "nseg": 48,
+     "seg_defs": [
+      "omSeg1052",
+      "omSeg1053",
+      "omSeg1054",
+      "omSeg1055",
+      "omSeg1056",
+      "omSeg1057",
+      "omSeg1058",
+      "omSeg1059",
+      "omSeg1060",
+      "omSeg1061",
+      "omSeg1062",
+      "omSeg1063",
+      "omSeg1064",
+      "omSeg1065",
+      "omSeg1066",
+      "omSeg1067",
+      "omSeg1068",
+      "omSeg1069",
+      "omSeg1070",
+      "omSeg1071",
+      "omSeg1072",
+      "omSeg1073",
+      "omSeg1074",
+      "omSeg1075",
+      "omSeg1076",
+      "omSeg1077",
+      "omSeg1078",
+      "omSeg1079",
+      "omSeg1080",
+      "omSeg1081",
+      "omSeg1082",
+      "omSeg1083",
+      "omSeg1084",
+      "omSeg1085",
+      "omSeg1086",
+      "omSeg1087",
+      "omSeg1088",
+      "omSeg1089",
+      "omSeg1090",
+      "omSeg1091",
+      "omSeg1092",
+      "omSeg1093",
+      "omSeg1094",
+      "omSeg1095",
+      "omSeg1096",
+      "omSeg1097",
+      "omSeg1098",
+      "omSeg1099"
+     ]
     },
     {
      "key": "mod_source",
@@ -11935,15 +12118,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField937",
+     "def": "omField1101",
      "focus": "Yes",
      "render": [
       "field",
-      "field936.png",
+      "field1100.png",
       [
        3,
        1,
-       340,
+       353,
        40
       ],
       [
@@ -11966,15 +12149,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField939",
+     "def": "omField1103",
      "focus": "Yes",
      "render": [
       "field",
-      "field938.png",
+      "field1102.png",
       [
        3,
        1,
-       344,
+       357,
        40
       ],
       [
@@ -12015,12 +12198,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn942",
+     "def": "omBtn1106",
      "focus": "Yes",
      "render": [
       "button",
-      "btn940.png",
-      "btn941.png"
+      "btn1104.png",
+      "btn1105.png"
      ]
     },
     {
@@ -12117,11 +12300,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field966.png",
+      "field1137.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -12144,12 +12327,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn945",
+     "def": "omBtn1109",
      "focus": "Yes",
      "render": [
       "button",
-      "btn943.png",
-      "btn944.png"
+      "btn1107.png",
+      "btn1108.png"
      ]
     },
     {
@@ -12163,11 +12346,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField947",
+     "def": "omField1111",
      "focus": "Yes",
      "render": [
       "field",
-      "field946.png",
+      "field1110.png",
       [
        169,
        1,
@@ -12194,10 +12377,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio964",
+     "def": "omSeg1128",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg1128",
+      "omSeg1129",
+      "omSeg1130",
+      "omSeg1131",
+      "omSeg1132",
+      "omSeg1133",
+      "omSeg1134",
+      "omSeg1135"
+     ]
     },
     {
      "key": "master_volume",
@@ -12210,13 +12403,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider965",
+     "def": "omSlider1136",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -12229,15 +12421,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField968",
+     "def": "omField1139",
      "focus": "Yes",
      "render": [
       "field",
-      "field967.png",
+      "field1138.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -12260,15 +12452,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField970",
+     "def": "omField1141",
      "focus": "Yes",
      "render": [
       "field",
-      "field969.png",
+      "field1140.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -12291,15 +12483,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField972",
+     "def": "omField1143",
      "focus": "Yes",
      "render": [
       "field",
-      "field971.png",
+      "field1142.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -12502,12 +12694,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn975",
+     "def": "omBtn1146",
      "focus": "Yes",
      "render": [
       "button",
-      "btn973.png",
-      "btn974.png"
+      "btn1144.png",
+      "btn1145.png"
      ]
     },
     {
@@ -12539,15 +12731,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField977",
+     "def": "omField1148",
      "focus": "Yes",
      "render": [
       "field",
-      "field976.png",
+      "field1147.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -12570,12 +12762,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn980",
+     "def": "omBtn1151",
      "focus": "Yes",
      "render": [
       "button",
-      "btn978.png",
-      "btn979.png"
+      "btn1149.png",
+      "btn1150.png"
      ]
     },
     {
@@ -12589,12 +12781,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn983",
+     "def": "omBtn1154",
      "focus": "Yes",
      "render": [
       "button",
-      "btn981.png",
-      "btn982.png"
+      "btn1152.png",
+      "btn1153.png"
      ]
     },
     {
@@ -12608,12 +12800,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn986",
+     "def": "omBtn1157",
      "focus": "Yes",
      "render": [
       "button",
-      "btn984.png",
-      "btn985.png"
+      "btn1155.png",
+      "btn1156.png"
      ]
     },
     {
@@ -12627,10 +12819,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio1003",
+     "def": "omSeg1174",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg1174",
+      "omSeg1175",
+      "omSeg1176",
+      "omSeg1177",
+      "omSeg1178",
+      "omSeg1179",
+      "omSeg1180",
+      "omSeg1181"
+     ]
     },
     {
      "key": "lfo_shape",
@@ -12643,11 +12845,11 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1005",
+     "def": "omField1183",
      "focus": "Yes",
      "render": [
       "field",
-      "field1004.png",
+      "field1182.png",
       [
        4,
        88,
@@ -12674,15 +12876,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1007",
+     "def": "omField1185",
      "focus": "Yes",
      "render": [
       "field",
-      "field1006.png",
+      "field1184.png",
       [
        3,
        1,
-       208,
+       221,
        38
       ],
       [
@@ -12861,11 +13063,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field1031.png",
+      "field1216.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -12888,12 +13090,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1010",
+     "def": "omBtn1188",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1008.png",
-      "btn1009.png"
+      "btn1186.png",
+      "btn1187.png"
      ]
     },
     {
@@ -12907,11 +13109,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1012",
+     "def": "omField1190",
      "focus": "Yes",
      "render": [
       "field",
-      "field1011.png",
+      "field1189.png",
       [
        169,
        1,
@@ -12938,10 +13140,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio1029",
+     "def": "omSeg1207",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg1207",
+      "omSeg1208",
+      "omSeg1209",
+      "omSeg1210",
+      "omSeg1211",
+      "omSeg1212",
+      "omSeg1213",
+      "omSeg1214"
+     ]
     },
     {
      "key": "master_volume",
@@ -12954,13 +13166,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1030",
+     "def": "omSlider1215",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -12973,15 +13184,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1033",
+     "def": "omField1218",
      "focus": "Yes",
      "render": [
       "field",
-      "field1032.png",
+      "field1217.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -13004,15 +13215,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1035",
+     "def": "omField1220",
      "focus": "Yes",
      "render": [
       "field",
-      "field1034.png",
+      "field1219.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -13035,15 +13246,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1037",
+     "def": "omField1222",
      "focus": "Yes",
      "render": [
       "field",
-      "field1036.png",
+      "field1221.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -13246,12 +13457,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1040",
+     "def": "omBtn1225",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1038.png",
-      "btn1039.png"
+      "btn1223.png",
+      "btn1224.png"
      ]
     },
     {
@@ -13283,15 +13494,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1042",
+     "def": "omField1227",
      "focus": "Yes",
      "render": [
       "field",
-      "field1041.png",
+      "field1226.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -13314,12 +13525,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1045",
+     "def": "omBtn1230",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1043.png",
-      "btn1044.png"
+      "btn1228.png",
+      "btn1229.png"
      ]
     },
     {
@@ -13333,12 +13544,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1048",
+     "def": "omBtn1233",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1046.png",
-      "btn1047.png"
+      "btn1231.png",
+      "btn1232.png"
      ]
     },
     {
@@ -13352,12 +13563,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1051",
+     "def": "omBtn1236",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1049.png",
-      "btn1050.png"
+      "btn1234.png",
+      "btn1235.png"
      ]
     },
     {
@@ -13371,13 +13582,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1052",
+     "def": "omSlider1237",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "fx_1_type",
@@ -13390,16 +13600,16 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1054",
+     "def": "omField1239",
      "focus": "Yes",
      "render": [
       "field",
-      "field1053.png",
+      "field1238.png",
       [
+       6,
        8,
-       13,
-       146,
-       27
+       150,
+       36
       ],
       [
        24,
@@ -13511,16 +13721,16 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1056",
+     "def": "omField1241",
      "focus": "Yes",
      "render": [
       "field",
-      "field1055.png",
+      "field1240.png",
       [
+       6,
        8,
-       13,
-       146,
-       27
+       150,
+       36
       ],
       [
        24,
@@ -13632,16 +13842,16 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1058",
+     "def": "omField1243",
      "focus": "Yes",
      "render": [
       "field",
-      "field1057.png",
+      "field1242.png",
       [
+       6,
        8,
-       13,
-       146,
-       27
+       150,
+       36
       ],
       [
        24,
@@ -13753,16 +13963,16 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1060",
+     "def": "omField1245",
      "focus": "Yes",
      "render": [
       "field",
-      "field1059.png",
+      "field1244.png",
       [
+       6,
        8,
-       13,
-       146,
-       27
+       150,
+       36
       ],
       [
        24,
@@ -13936,11 +14146,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field1084.png",
+      "field1276.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -13963,12 +14173,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1063",
+     "def": "omBtn1248",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1061.png",
-      "btn1062.png"
+      "btn1246.png",
+      "btn1247.png"
      ]
     },
     {
@@ -13982,11 +14192,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1065",
+     "def": "omField1250",
      "focus": "Yes",
      "render": [
       "field",
-      "field1064.png",
+      "field1249.png",
       [
        169,
        1,
@@ -14013,10 +14223,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio1082",
+     "def": "omSeg1267",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg1267",
+      "omSeg1268",
+      "omSeg1269",
+      "omSeg1270",
+      "omSeg1271",
+      "omSeg1272",
+      "omSeg1273",
+      "omSeg1274"
+     ]
     },
     {
      "key": "master_volume",
@@ -14029,13 +14249,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1083",
+     "def": "omSlider1275",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -14048,15 +14267,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1086",
+     "def": "omField1278",
      "focus": "Yes",
      "render": [
       "field",
-      "field1085.png",
+      "field1277.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -14079,15 +14298,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1088",
+     "def": "omField1280",
      "focus": "Yes",
      "render": [
       "field",
-      "field1087.png",
+      "field1279.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -14110,15 +14329,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1090",
+     "def": "omField1282",
      "focus": "Yes",
      "render": [
       "field",
-      "field1089.png",
+      "field1281.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -14321,12 +14540,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1093",
+     "def": "omBtn1285",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1091.png",
-      "btn1092.png"
+      "btn1283.png",
+      "btn1284.png"
      ]
     },
     {
@@ -14358,15 +14577,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1095",
+     "def": "omField1287",
      "focus": "Yes",
      "render": [
       "field",
-      "field1094.png",
+      "field1286.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -14389,12 +14608,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1098",
+     "def": "omBtn1290",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1096.png",
-      "btn1097.png"
+      "btn1288.png",
+      "btn1289.png"
      ]
     },
     {
@@ -14408,12 +14627,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1101",
+     "def": "omBtn1293",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1099.png",
-      "btn1100.png"
+      "btn1291.png",
+      "btn1292.png"
      ]
     },
     {
@@ -14427,12 +14646,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1104",
+     "def": "omBtn1296",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1102.png",
-      "btn1103.png"
+      "btn1294.png",
+      "btn1295.png"
      ]
     },
     {
@@ -14446,13 +14665,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1105",
+     "def": "omSlider1297",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "fx_5_type",
@@ -14465,16 +14683,16 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1107",
+     "def": "omField1299",
      "focus": "Yes",
      "render": [
       "field",
-      "field1106.png",
+      "field1298.png",
       [
+       6,
        8,
-       13,
-       146,
-       27
+       150,
+       36
       ],
       [
        24,
@@ -14586,16 +14804,16 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1109",
+     "def": "omField1301",
      "focus": "Yes",
      "render": [
       "field",
-      "field1108.png",
+      "field1300.png",
       [
+       6,
        8,
-       13,
-       146,
-       27
+       150,
+       36
       ],
       [
        24,
@@ -14707,13 +14925,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1110",
+     "def": "omSlider1302",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_360x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "send_delay_level",
@@ -14726,13 +14943,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1111",
+     "def": "omSlider1303",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_360x20_d.png"
-     ],
-     "value_label": true
+     ]
     }
    ]
   },
@@ -14813,11 +15029,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field1135.png",
+      "field1334.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -14840,12 +15056,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1114",
+     "def": "omBtn1306",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1112.png",
-      "btn1113.png"
+      "btn1304.png",
+      "btn1305.png"
      ]
     },
     {
@@ -14859,11 +15075,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1116",
+     "def": "omField1308",
      "focus": "Yes",
      "render": [
       "field",
-      "field1115.png",
+      "field1307.png",
       [
        169,
        1,
@@ -14890,10 +15106,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio1133",
+     "def": "omSeg1325",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg1325",
+      "omSeg1326",
+      "omSeg1327",
+      "omSeg1328",
+      "omSeg1329",
+      "omSeg1330",
+      "omSeg1331",
+      "omSeg1332"
+     ]
     },
     {
      "key": "master_volume",
@@ -14906,13 +15132,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1134",
+     "def": "omSlider1333",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -14925,15 +15150,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1137",
+     "def": "omField1336",
      "focus": "Yes",
      "render": [
       "field",
-      "field1136.png",
+      "field1335.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -14956,15 +15181,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1139",
+     "def": "omField1338",
      "focus": "Yes",
      "render": [
       "field",
-      "field1138.png",
+      "field1337.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -14987,15 +15212,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1141",
+     "def": "omField1340",
      "focus": "Yes",
      "render": [
       "field",
-      "field1140.png",
+      "field1339.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -15198,12 +15423,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1144",
+     "def": "omBtn1343",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1142.png",
-      "btn1143.png"
+      "btn1341.png",
+      "btn1342.png"
      ]
     },
     {
@@ -15235,15 +15460,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1146",
+     "def": "omField1345",
      "focus": "Yes",
      "render": [
       "field",
-      "field1145.png",
+      "field1344.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -15266,12 +15491,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1149",
+     "def": "omBtn1348",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1147.png",
-      "btn1148.png"
+      "btn1346.png",
+      "btn1347.png"
      ]
     },
     {
@@ -15285,12 +15510,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1152",
+     "def": "omBtn1351",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1150.png",
-      "btn1151.png"
+      "btn1349.png",
+      "btn1350.png"
      ]
     },
     {
@@ -15304,12 +15529,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1155",
+     "def": "omBtn1354",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1153.png",
-      "btn1154.png"
+      "btn1352.png",
+      "btn1353.png"
      ]
     },
     {
@@ -15323,13 +15548,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1156",
+     "def": "omSlider1355",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_150x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "mst_1_type",
@@ -15342,16 +15566,16 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1158",
+     "def": "omField1357",
      "focus": "Yes",
      "render": [
       "field",
-      "field1157.png",
+      "field1356.png",
       [
+       6,
        8,
-       13,
-       146,
-       27
+       150,
+       36
       ],
       [
        24,
@@ -15427,16 +15651,16 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1160",
+     "def": "omField1359",
      "focus": "Yes",
      "render": [
       "field",
-      "field1159.png",
+      "field1358.png",
       [
+       6,
        8,
-       13,
-       146,
-       27
+       150,
+       36
       ],
       [
        24,
@@ -15512,16 +15736,16 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1162",
+     "def": "omField1361",
      "focus": "Yes",
      "render": [
       "field",
-      "field1161.png",
+      "field1360.png",
       [
+       6,
        8,
-       13,
-       146,
-       27
+       150,
+       36
       ],
       [
        24,
@@ -15597,16 +15821,16 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1164",
+     "def": "omField1363",
      "focus": "Yes",
      "render": [
       "field",
-      "field1163.png",
+      "field1362.png",
       [
+       6,
        8,
-       13,
-       146,
-       27
+       150,
+       36
       ],
       [
        24,
@@ -15736,11 +15960,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field1188.png",
+      "field1394.png",
       [
-       42,
+       3,
        1,
-       327,
+       379,
        31
       ],
       [
@@ -15763,12 +15987,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1167",
+     "def": "omBtn1366",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1165.png",
-      "btn1166.png"
+      "btn1364.png",
+      "btn1365.png"
      ]
     },
     {
@@ -15782,11 +16006,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1169",
+     "def": "omField1368",
      "focus": "Yes",
      "render": [
       "field",
-      "field1168.png",
+      "field1367.png",
       [
        169,
        1,
@@ -15813,10 +16037,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio1186",
+     "def": "omSeg1385",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg1385",
+      "omSeg1386",
+      "omSeg1387",
+      "omSeg1388",
+      "omSeg1389",
+      "omSeg1390",
+      "omSeg1391",
+      "omSeg1392"
+     ]
     },
     {
      "key": "master_volume",
@@ -15829,13 +16063,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1187",
+     "def": "omSlider1393",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -15848,15 +16081,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1190",
+     "def": "omField1396",
      "focus": "Yes",
      "render": [
       "field",
-      "field1189.png",
+      "field1395.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -15879,15 +16112,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1192",
+     "def": "omField1398",
      "focus": "Yes",
      "render": [
       "field",
-      "field1191.png",
+      "field1397.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -15910,15 +16143,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1194",
+     "def": "omField1400",
      "focus": "Yes",
      "render": [
       "field",
-      "field1193.png",
+      "field1399.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -16121,12 +16354,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1197",
+     "def": "omBtn1403",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1195.png",
-      "btn1196.png"
+      "btn1401.png",
+      "btn1402.png"
      ]
     },
     {
@@ -16158,15 +16391,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1199",
+     "def": "omField1405",
      "focus": "Yes",
      "render": [
       "field",
-      "field1198.png",
+      "field1404.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -16189,12 +16422,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1202",
+     "def": "omBtn1408",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1200.png",
-      "btn1201.png"
+      "btn1406.png",
+      "btn1407.png"
      ]
     },
     {
@@ -16208,12 +16441,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1205",
+     "def": "omBtn1411",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1203.png",
-      "btn1204.png"
+      "btn1409.png",
+      "btn1410.png"
      ]
     },
     {
@@ -16227,12 +16460,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1208",
+     "def": "omBtn1414",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1206.png",
-      "btn1207.png"
+      "btn1412.png",
+      "btn1413.png"
      ]
     },
     {
@@ -16246,12 +16479,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1211",
+     "def": "omBtn1417",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1209.png",
-      "btn1210.png"
+      "btn1415.png",
+      "btn1416.png"
      ]
     },
     {
@@ -16265,15 +16498,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1213",
+     "def": "omField1419",
      "focus": "Yes",
      "render": [
       "field",
-      "field1212.png",
+      "field1418.png",
       [
        3,
        1,
-       120,
+       133,
        24
       ],
       [
@@ -16296,15 +16529,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1215",
+     "def": "omField1421",
      "focus": "Yes",
      "render": [
       "field",
-      "field1214.png",
+      "field1420.png",
       [
        3,
        1,
-       84,
+       97,
        24
       ],
       [
@@ -16327,15 +16560,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1217",
+     "def": "omField1423",
      "focus": "Yes",
      "render": [
       "field",
-      "field1216.png",
+      "field1422.png",
       [
        3,
        1,
-       84,
+       97,
        24
       ],
       [
@@ -16358,15 +16591,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1219",
+     "def": "omField1425",
      "focus": "Yes",
      "render": [
       "field",
-      "field1218.png",
+      "field1424.png",
       [
        3,
        1,
-       120,
+       133,
        24
       ],
       [
@@ -16389,15 +16622,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1221",
+     "def": "omField1427",
      "focus": "Yes",
      "render": [
       "field",
-      "field1220.png",
+      "field1426.png",
       [
        3,
        1,
-       84,
+       97,
        24
       ],
       [
@@ -16420,12 +16653,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1224",
+     "def": "omBtn1430",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1222.png",
-      "btn1223.png"
+      "btn1428.png",
+      "btn1429.png"
      ]
     },
     {
@@ -16511,11 +16744,11 @@
      ],
      "mock_type": "knob",
      "kind": "stepped-field",
-     "def": "omStep1225",
+     "def": "omStep1431",
      "focus": "Yes",
      "render": [
       "field",
-      "step1226.png",
+      "step1432.png",
       [
        0,
        0,
@@ -16541,10 +16774,44 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omArpGrid1227",
+     "def": "omArpStep1433",
      "focus": "Yes",
      "render": null,
      "nseg": 32,
+     "seg_defs": [
+      "omArpStep1433",
+      "omArpStep1434",
+      "omArpStep1435",
+      "omArpStep1436",
+      "omArpStep1437",
+      "omArpStep1438",
+      "omArpStep1439",
+      "omArpStep1440",
+      "omArpStep1441",
+      "omArpStep1442",
+      "omArpStep1443",
+      "omArpStep1444",
+      "omArpStep1445",
+      "omArpStep1446",
+      "omArpStep1447",
+      "omArpStep1448",
+      "omArpStep1449",
+      "omArpStep1450",
+      "omArpStep1451",
+      "omArpStep1452",
+      "omArpStep1453",
+      "omArpStep1454",
+      "omArpStep1455",
+      "omArpStep1456",
+      "omArpStep1457",
+      "omArpStep1458",
+      "omArpStep1459",
+      "omArpStep1460",
+      "omArpStep1461",
+      "omArpStep1462",
+      "omArpStep1463",
+      "omArpStep1464"
+     ],
      "overlay": true
     },
     {
@@ -16558,11 +16825,11 @@
      ],
      "mock_type": "hslider",
      "kind": "stepped-field",
-     "def": "omStep1228",
+     "def": "omStep1465",
      "focus": "Yes",
      "render": [
       "field",
-      "step1229.png",
+      "step1466.png",
       [
        0,
        0,
@@ -16588,13 +16855,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1230",
+     "def": "omSlider1467",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_170x20_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "arp_mode",
@@ -16606,16 +16872,16 @@
       26
      ],
      "mock_type": "display",
-     "kind": "display",
-     "def": "omDisp1231",
-     "focus": "No",
+     "kind": "field",
+     "def": "omField1469",
+     "focus": "Yes",
      "render": [
       "field",
-      "field1232.png",
+      "field1468.png",
       [
        3,
        1,
-       200,
+       213,
        24
       ],
       [
@@ -16623,8 +16889,9 @@
        205,
        245
       ],
-      16
-     ]
+      14
+     ],
+     "value_label": true
     },
     {
      "key": "clear",
@@ -16637,12 +16904,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1235",
+     "def": "omBtn1472",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1233.png",
-      "btn1234.png"
+      "btn1470.png",
+      "btn1471.png"
      ]
     }
    ]
@@ -16804,11 +17071,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field1363.png",
+      "field1607.png",
       [
-       42,
+       3,
        1,
-       203,
+       255,
        30
       ],
       [
@@ -16831,12 +17098,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1238",
+     "def": "omBtn1475",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1236.png",
-      "btn1237.png"
+      "btn1473.png",
+      "btn1474.png"
      ]
     },
     {
@@ -16850,11 +17117,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1240",
+     "def": "omField1477",
      "focus": "Yes",
      "render": [
       "field",
-      "field1239.png",
+      "field1476.png",
       [
        169,
        1,
@@ -16881,10 +17148,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio1257",
+     "def": "omSeg1494",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg1494",
+      "omSeg1495",
+      "omSeg1496",
+      "omSeg1497",
+      "omSeg1498",
+      "omSeg1499",
+      "omSeg1500",
+      "omSeg1501"
+     ]
     },
     {
      "key": "master_volume",
@@ -16897,13 +17174,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1258",
+     "def": "omSlider1502",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -16916,15 +17192,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1260",
+     "def": "omField1504",
      "focus": "Yes",
      "render": [
       "field",
-      "field1259.png",
+      "field1503.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -16947,15 +17223,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1262",
+     "def": "omField1506",
      "focus": "Yes",
      "render": [
       "field",
-      "field1261.png",
+      "field1505.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -16978,15 +17254,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1264",
+     "def": "omField1508",
      "focus": "Yes",
      "render": [
       "field",
-      "field1263.png",
+      "field1507.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -17189,12 +17465,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1267",
+     "def": "omBtn1511",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1265.png",
-      "btn1266.png"
+      "btn1509.png",
+      "btn1510.png"
      ]
     },
     {
@@ -17226,15 +17502,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1269",
+     "def": "omField1513",
      "focus": "Yes",
      "render": [
       "field",
-      "field1268.png",
+      "field1512.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -17257,12 +17533,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1272",
+     "def": "omBtn1516",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1270.png",
-      "btn1271.png"
+      "btn1514.png",
+      "btn1515.png"
      ]
     },
     {
@@ -17276,12 +17552,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1275",
+     "def": "omBtn1519",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1273.png",
-      "btn1274.png"
+      "btn1517.png",
+      "btn1518.png"
      ]
     },
     {
@@ -17295,12 +17571,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1278",
+     "def": "omBtn1522",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1276.png",
-      "btn1277.png"
+      "btn1520.png",
+      "btn1521.png"
      ]
     },
     {
@@ -17314,12 +17590,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1281",
+     "def": "omBtn1525",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1279.png",
-      "btn1280.png"
+      "btn1523.png",
+      "btn1524.png"
      ]
     },
     {
@@ -17333,12 +17609,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1284",
+     "def": "omBtn1528",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1282.png",
-      "btn1283.png"
+      "btn1526.png",
+      "btn1527.png"
      ]
     },
     {
@@ -17352,15 +17628,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1286",
+     "def": "omField1530",
      "focus": "Yes",
      "render": [
       "field",
-      "field1285.png",
+      "field1529.png",
       [
        3,
        1,
-       200,
+       213,
        27
       ],
       [
@@ -17383,13 +17659,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1287",
+     "def": "omSlider1531",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_180x20_l.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l1_pan",
@@ -17456,12 +17731,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1290",
+     "def": "omBtn1534",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1288.png",
-      "btn1289.png"
+      "btn1532.png",
+      "btn1533.png"
      ]
     },
     {
@@ -17475,12 +17750,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1293",
+     "def": "omBtn1537",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1291.png",
-      "btn1292.png"
+      "btn1535.png",
+      "btn1536.png"
      ]
     },
     {
@@ -17494,15 +17769,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1295",
+     "def": "omField1539",
      "focus": "Yes",
      "render": [
       "field",
-      "field1294.png",
+      "field1538.png",
       [
        3,
        1,
-       200,
+       213,
        27
       ],
       [
@@ -17525,13 +17800,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1296",
+     "def": "omSlider1540",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_180x20_l.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l2_pan",
@@ -17598,12 +17872,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1299",
+     "def": "omBtn1543",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1297.png",
-      "btn1298.png"
+      "btn1541.png",
+      "btn1542.png"
      ]
     },
     {
@@ -17617,12 +17891,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1302",
+     "def": "omBtn1546",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1300.png",
-      "btn1301.png"
+      "btn1544.png",
+      "btn1545.png"
      ]
     },
     {
@@ -17636,15 +17910,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1304",
+     "def": "omField1548",
      "focus": "Yes",
      "render": [
       "field",
-      "field1303.png",
+      "field1547.png",
       [
        3,
        1,
-       200,
+       213,
        27
       ],
       [
@@ -17667,13 +17941,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1305",
+     "def": "omSlider1549",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_180x20_l.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l3_pan",
@@ -17740,12 +18013,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1308",
+     "def": "omBtn1552",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1306.png",
-      "btn1307.png"
+      "btn1550.png",
+      "btn1551.png"
      ]
     },
     {
@@ -17759,12 +18032,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1311",
+     "def": "omBtn1555",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1309.png",
-      "btn1310.png"
+      "btn1553.png",
+      "btn1554.png"
      ]
     },
     {
@@ -17778,15 +18051,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1313",
+     "def": "omField1557",
      "focus": "Yes",
      "render": [
       "field",
-      "field1312.png",
+      "field1556.png",
       [
        3,
        1,
-       200,
+       213,
        27
       ],
       [
@@ -17809,13 +18082,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1314",
+     "def": "omSlider1558",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_180x20_l.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "l4_pan",
@@ -17882,12 +18154,12 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio11317",
+     "def": "omRadio11561",
      "focus": "Yes",
      "render": [
       "radio1",
-      "btn1315.png",
-      "btn1316.png"
+      "btn1559.png",
+      "btn1560.png"
      ],
      "seg": 0,
      "nseg": 4
@@ -17903,13 +18175,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1318",
+     "def": "omSlider1562",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_180x20_l.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "stack_1_pan",
@@ -17958,15 +18229,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1320",
+     "def": "omField1564",
      "focus": "Yes",
      "render": [
       "field",
-      "field1319.png",
+      "field1563.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -17989,15 +18260,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1322",
+     "def": "omField1566",
      "focus": "Yes",
      "render": [
       "field",
-      "field1321.png",
+      "field1565.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18020,15 +18291,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1324",
+     "def": "omField1568",
      "focus": "Yes",
      "render": [
       "field",
-      "field1323.png",
+      "field1567.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18051,15 +18322,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1326",
+     "def": "omField1570",
      "focus": "Yes",
      "render": [
       "field",
-      "field1325.png",
+      "field1569.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18082,12 +18353,12 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio11329",
+     "def": "omRadio11573",
      "focus": "Yes",
      "render": [
       "radio1",
-      "btn1327.png",
-      "btn1328.png"
+      "btn1571.png",
+      "btn1572.png"
      ],
      "seg": 1,
      "nseg": 4
@@ -18103,13 +18374,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1330",
+     "def": "omSlider1574",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_180x20_l.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "stack_2_pan",
@@ -18158,15 +18428,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1332",
+     "def": "omField1576",
      "focus": "Yes",
      "render": [
       "field",
-      "field1331.png",
+      "field1575.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18189,15 +18459,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1334",
+     "def": "omField1578",
      "focus": "Yes",
      "render": [
       "field",
-      "field1333.png",
+      "field1577.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18220,15 +18490,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1336",
+     "def": "omField1580",
      "focus": "Yes",
      "render": [
       "field",
-      "field1335.png",
+      "field1579.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18251,15 +18521,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1338",
+     "def": "omField1582",
      "focus": "Yes",
      "render": [
       "field",
-      "field1337.png",
+      "field1581.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18282,12 +18552,12 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio11341",
+     "def": "omRadio11585",
      "focus": "Yes",
      "render": [
       "radio1",
-      "btn1339.png",
-      "btn1340.png"
+      "btn1583.png",
+      "btn1584.png"
      ],
      "seg": 2,
      "nseg": 4
@@ -18303,13 +18573,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1342",
+     "def": "omSlider1586",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_180x20_l.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "stack_3_pan",
@@ -18358,15 +18627,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1344",
+     "def": "omField1588",
      "focus": "Yes",
      "render": [
       "field",
-      "field1343.png",
+      "field1587.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18389,15 +18658,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1346",
+     "def": "omField1590",
      "focus": "Yes",
      "render": [
       "field",
-      "field1345.png",
+      "field1589.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18420,15 +18689,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1348",
+     "def": "omField1592",
      "focus": "Yes",
      "render": [
       "field",
-      "field1347.png",
+      "field1591.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18451,15 +18720,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1350",
+     "def": "omField1594",
      "focus": "Yes",
      "render": [
       "field",
-      "field1349.png",
+      "field1593.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18482,12 +18751,12 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio11353",
+     "def": "omRadio11597",
      "focus": "Yes",
      "render": [
       "radio1",
-      "btn1351.png",
-      "btn1352.png"
+      "btn1595.png",
+      "btn1596.png"
      ],
      "seg": 3,
      "nseg": 4
@@ -18503,13 +18772,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1354",
+     "def": "omSlider1598",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_180x20_l.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "stack_4_pan",
@@ -18558,15 +18826,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1356",
+     "def": "omField1600",
      "focus": "Yes",
      "render": [
       "field",
-      "field1355.png",
+      "field1599.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18589,15 +18857,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1358",
+     "def": "omField1602",
      "focus": "Yes",
      "render": [
       "field",
-      "field1357.png",
+      "field1601.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18620,15 +18888,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1360",
+     "def": "omField1604",
      "focus": "Yes",
      "render": [
       "field",
-      "field1359.png",
+      "field1603.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18651,15 +18919,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1362",
+     "def": "omField1606",
      "focus": "Yes",
      "render": [
       "field",
-      "field1361.png",
+      "field1605.png",
       [
        3,
        1,
-       50,
+       63,
        18
       ],
       [
@@ -18776,11 +19044,11 @@
      "focus": "Yes",
      "render": [
       "field",
-      "field1460.png",
+      "field1718.png",
       [
-       42,
+       3,
        1,
-       203,
+       255,
        30
       ],
       [
@@ -18803,12 +19071,12 @@
      ],
      "mock_type": "toggle",
      "kind": "toggle",
-     "def": "omBtn1366",
+     "def": "omBtn1610",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1364.png",
-      "btn1365.png"
+      "btn1608.png",
+      "btn1609.png"
      ]
     },
     {
@@ -18822,11 +19090,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1368",
+     "def": "omField1612",
      "focus": "Yes",
      "render": [
       "field",
-      "field1367.png",
+      "field1611.png",
       [
        169,
        1,
@@ -18853,10 +19121,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio1385",
+     "def": "omSeg1629",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg1629",
+      "omSeg1630",
+      "omSeg1631",
+      "omSeg1632",
+      "omSeg1633",
+      "omSeg1634",
+      "omSeg1635",
+      "omSeg1636"
+     ]
     },
     {
      "key": "master_volume",
@@ -18869,13 +19147,12 @@
      ],
      "mock_type": "hslider",
      "kind": "hslider",
-     "def": "omSlider1386",
+     "def": "omSlider1637",
      "focus": "Yes",
      "render": [
       "strip",
       "hslider_168x22_d.png"
-     ],
-     "value_label": true
+     ]
     },
     {
      "key": "browser_directory",
@@ -18888,15 +19165,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1388",
+     "def": "omField1639",
      "focus": "Yes",
      "render": [
       "field",
-      "field1387.png",
+      "field1638.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -18919,15 +19196,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1390",
+     "def": "omField1641",
      "focus": "Yes",
      "render": [
       "field",
-      "field1389.png",
+      "field1640.png",
       [
        92,
        1,
-       167,
+       180,
        21
       ],
       [
@@ -18950,15 +19227,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1392",
+     "def": "omField1643",
      "focus": "Yes",
      "render": [
       "field",
-      "field1391.png",
+      "field1642.png",
       [
        44,
        1,
-       123,
+       136,
        17
       ],
       [
@@ -19161,12 +19438,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1395",
+     "def": "omBtn1646",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1393.png",
-      "btn1394.png"
+      "btn1644.png",
+      "btn1645.png"
      ]
     },
     {
@@ -19198,15 +19475,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1397",
+     "def": "omField1648",
      "focus": "Yes",
      "render": [
       "field",
-      "field1396.png",
+      "field1647.png",
       [
        3,
        1,
-       30,
+       43,
        20
       ],
       [
@@ -19229,12 +19506,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1400",
+     "def": "omBtn1651",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1398.png",
-      "btn1399.png"
+      "btn1649.png",
+      "btn1650.png"
      ]
     },
     {
@@ -19248,12 +19525,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1403",
+     "def": "omBtn1654",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1401.png",
-      "btn1402.png"
+      "btn1652.png",
+      "btn1653.png"
      ]
     },
     {
@@ -19267,12 +19544,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1406",
+     "def": "omBtn1657",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1404.png",
-      "btn1405.png"
+      "btn1655.png",
+      "btn1656.png"
      ]
     },
     {
@@ -19286,11 +19563,11 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField1408",
+     "def": "omField1659",
      "focus": "Yes",
      "render": [
       "field",
-      "field1407.png",
+      "field1658.png",
       [
        54,
        1,
@@ -19317,11 +19594,11 @@
      ],
      "mock_type": "stepper",
      "kind": "field",
-     "def": "omField1410",
+     "def": "omField1661",
      "focus": "Yes",
      "render": [
       "field",
-      "field1409.png",
+      "field1660.png",
       [
        59,
        1,
@@ -19348,15 +19625,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1412",
+     "def": "omField1663",
      "focus": "Yes",
      "render": [
       "field",
-      "field1411.png",
+      "field1662.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19379,15 +19656,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1414",
+     "def": "omField1665",
      "focus": "Yes",
      "render": [
       "field",
-      "field1413.png",
+      "field1664.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19410,15 +19687,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1416",
+     "def": "omField1667",
      "focus": "Yes",
      "render": [
       "field",
-      "field1415.png",
+      "field1666.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19441,15 +19718,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1418",
+     "def": "omField1669",
      "focus": "Yes",
      "render": [
       "field",
-      "field1417.png",
+      "field1668.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19526,15 +19803,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1420",
+     "def": "omField1671",
      "focus": "Yes",
      "render": [
       "field",
-      "field1419.png",
+      "field1670.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19557,15 +19834,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1422",
+     "def": "omField1673",
      "focus": "Yes",
      "render": [
       "field",
-      "field1421.png",
+      "field1672.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19588,15 +19865,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1424",
+     "def": "omField1675",
      "focus": "Yes",
      "render": [
       "field",
-      "field1423.png",
+      "field1674.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19619,15 +19896,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1426",
+     "def": "omField1677",
      "focus": "Yes",
      "render": [
       "field",
-      "field1425.png",
+      "field1676.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19704,15 +19981,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1428",
+     "def": "omField1679",
      "focus": "Yes",
      "render": [
       "field",
-      "field1427.png",
+      "field1678.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19735,15 +20012,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1430",
+     "def": "omField1681",
      "focus": "Yes",
      "render": [
       "field",
-      "field1429.png",
+      "field1680.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19766,15 +20043,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1432",
+     "def": "omField1683",
      "focus": "Yes",
      "render": [
       "field",
-      "field1431.png",
+      "field1682.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19797,15 +20074,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1434",
+     "def": "omField1685",
      "focus": "Yes",
      "render": [
       "field",
-      "field1433.png",
+      "field1684.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19882,15 +20159,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1436",
+     "def": "omField1687",
      "focus": "Yes",
      "render": [
       "field",
-      "field1435.png",
+      "field1686.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19913,15 +20190,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1438",
+     "def": "omField1689",
      "focus": "Yes",
      "render": [
       "field",
-      "field1437.png",
+      "field1688.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19944,15 +20221,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1440",
+     "def": "omField1691",
      "focus": "Yes",
      "render": [
       "field",
-      "field1439.png",
+      "field1690.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -19975,15 +20252,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1442",
+     "def": "omField1693",
      "focus": "Yes",
      "render": [
       "field",
-      "field1441.png",
+      "field1692.png",
       [
        3,
        1,
-       30,
+       43,
        17
       ],
       [
@@ -20060,10 +20337,20 @@
      ],
      "mock_type": "radio",
      "kind": "radio",
-     "def": "omRadio1459",
+     "def": "omSeg1710",
      "focus": "Yes",
      "render": null,
-     "nseg": 8
+     "nseg": 8,
+     "seg_defs": [
+      "omSeg1710",
+      "omSeg1711",
+      "omSeg1712",
+      "omSeg1713",
+      "omSeg1714",
+      "omSeg1715",
+      "omSeg1716",
+      "omSeg1717"
+     ]
     }
    ]
   },
@@ -20128,15 +20415,15 @@
      ],
      "mock_type": "patch-field",
      "kind": "patch",
-     "def": "omField1468",
+     "def": "omField1726",
      "focus": "Yes",
      "render": [
       "field",
-      "field1467.png",
+      "field1725.png",
       [
-       42,
+       3,
        1,
-       385,
+       437,
        24
       ],
       [
@@ -20159,11 +20446,11 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1462",
+     "def": "omField1720",
      "focus": "Yes",
      "render": [
       "field",
-      "field1461.png",
+      "field1719.png",
       [
        69,
        1,
@@ -20190,15 +20477,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1464",
+     "def": "omField1722",
      "focus": "Yes",
      "render": [
       "field",
-      "field1463.png",
+      "field1721.png",
       [
        92,
        1,
-       159,
+       172,
        24
       ],
       [
@@ -20221,15 +20508,15 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1466",
+     "def": "omField1724",
      "focus": "Yes",
      "render": [
       "field",
-      "field1465.png",
+      "field1723.png",
       [
        52,
        1,
-       151,
+       164,
        24
       ],
       [
@@ -20252,10 +20539,24 @@
      ],
      "mock_type": "list",
      "kind": "radio",
-     "def": "omList1499",
+     "def": "omListSeg1751",
      "focus": "Yes",
      "render": null,
-     "nseg": 15
+     "nseg": 12,
+     "seg_defs": [
+      "omListSeg1751",
+      "omListSeg1752",
+      "omListSeg1753",
+      "omListSeg1754",
+      "omListSeg1755",
+      "omListSeg1756",
+      "omListSeg1757",
+      "omListSeg1758",
+      "omListSeg1759",
+      "omListSeg1760",
+      "omListSeg1761",
+      "omListSeg1762"
+     ]
     },
     {
      "key": "now_type",
@@ -20268,10 +20569,21 @@
      ],
      "mock_type": "list",
      "kind": "radio",
-     "def": "omList1518",
+     "def": "omListSeg1781",
      "focus": "Yes",
      "render": null,
-     "nseg": 9
+     "nseg": 9,
+     "seg_defs": [
+      "omListSeg1781",
+      "omListSeg1782",
+      "omListSeg1783",
+      "omListSeg1784",
+      "omListSeg1785",
+      "omListSeg1786",
+      "omListSeg1787",
+      "omListSeg1788",
+      "omListSeg1789"
+     ]
     },
     {
      "key": "l1_wavetable",
@@ -20284,11 +20596,11 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1520",
+     "def": "omField1791",
      "focus": "Yes",
      "render": [
       "field",
-      "field1519.png",
+      "field1790.png",
       [
        34,
        2,
@@ -20333,11 +20645,11 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1522",
+     "def": "omField1793",
      "focus": "Yes",
      "render": [
       "field",
-      "field1521.png",
+      "field1792.png",
       [
        34,
        2,
@@ -20382,11 +20694,11 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1524",
+     "def": "omField1795",
      "focus": "Yes",
      "render": [
       "field",
-      "field1523.png",
+      "field1794.png",
       [
        34,
        2,
@@ -20431,11 +20743,11 @@
      ],
      "mock_type": "selector",
      "kind": "field",
-     "def": "omField1526",
+     "def": "omField1797",
      "focus": "Yes",
      "render": [
       "field",
-      "field1525.png",
+      "field1796.png",
       [
        34,
        2,
@@ -20588,7 +20900,7 @@
      ],
      "mock_type": "display",
      "kind": "display",
-     "def": "omDisp1527",
+     "def": "omDisp1798",
      "focus": "No",
      "render": [
       "label",
@@ -20797,12 +21109,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1530",
+     "def": "omBtn1801",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1528.png",
-      "btn1529.png"
+      "btn1799.png",
+      "btn1800.png"
      ]
     },
     {
@@ -20816,12 +21128,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1533",
+     "def": "omBtn1804",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1531.png",
-      "btn1532.png"
+      "btn1802.png",
+      "btn1803.png"
      ]
     },
     {
@@ -20835,12 +21147,12 @@
      ],
      "mock_type": "trigger",
      "kind": "trigger",
-     "def": "omBtn1536",
+     "def": "omBtn1807",
      "focus": "Yes",
      "render": [
       "button",
-      "btn1534.png",
-      "btn1535.png"
+      "btn1805.png",
+      "btn1806.png"
      ]
     },
     {
@@ -20854,15 +21166,15 @@
      ],
      "mock_type": "field",
      "kind": "field",
-     "def": "omField1538",
+     "def": "omField1809",
      "focus": "Yes",
      "render": [
       "field",
-      "field1537.png",
+      "field1808.png",
       [
        3,
        1,
-       50,
+       63,
        24
       ],
       [
@@ -21138,7 +21450,8 @@
   474,
   476,
   480,
-  481
+  481,
+  482
  ],
- "replacement_entries": 89
+ "replacement_entries": 90
 }

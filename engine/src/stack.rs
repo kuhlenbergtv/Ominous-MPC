@@ -49,7 +49,7 @@ use crate::params_gen::{NP, P_LIVE_SLOT, P_STACK_1_LEVEL, P_STACK_PATCH_STEP, P_
 
 pub const STACK_SLOTS: usize = 4;
 pub const LIVE_SLOTS: usize = 8;
-pub const NUM_PATCHES: usize = 1200;
+pub const NUM_PATCHES: usize = 1100;
 /// params per stack slot in the 529.. block
 const SLOT_STRIDE: usize = 7;
 

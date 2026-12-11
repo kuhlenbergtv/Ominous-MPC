@@ -147,6 +147,7 @@ pub struct Engine {
     last_peak: f32,
     /// instance musical strike sequence (Alternating/Three Step/Alt Gate)
     strike_counter: u32,
+    pedal_held: [bool; 128],
 }
 
 impl Engine {
@@ -190,6 +191,7 @@ impl Engine {
             dly_r: [0.0; MAX_BLOCK],
             last_peak: 0.0,
             strike_counter: 0,
+            pedal_held: [false; 128],
         };
         e.load_program(0);
         e
@@ -201,12 +203,13 @@ impl Engine {
     /// through this same entry point.
     fn load_program(&mut self, idx: usize) {
         self.program = idx.min(NUM_PROGRAMS - 1);
-        let (view, cat, typ) = (self.p[P_VIEW], self.p[P_NOW_CATEGORY], self.p[P_NOW_TYPE]);
+        let (view, cat, typ, tr) = (self.p[P_VIEW], self.p[P_NOW_CATEGORY], self.p[P_NOW_TYPE], self.p[P_TRANSPOSE]);
         self.p = DEFAULTS;
         self.quad = QuadZone::new();
         let routes = library::author(self.program, &mut self.p,
             &mut self.mod_engine.matrix, &mut self.mod_engine.lfo_cfg, &mut self.arp.steps);
-        self.p[P_VIEW] = view; self.p[P_NOW_CATEGORY] = cat; self.p[P_NOW_TYPE] = typ;
+        self.p[P_VIEW] = view; self.p[P_NOW_CATEGORY] = cat; self.p[P_NOW_TYPE] = typ; self.p[P_TRANSPOSE] = tr; // preset-safe
+        self.all_notes_off(); self.pedal_held = [false; 128];
         self.p[P_NOW_PATCH] = self.program as f32;
         self.mod_global = VoiceMod::new();
         self.sync_editors();
@@ -314,34 +317,16 @@ impl Engine {
         (0..LAYERS).any(|l| LayerOsc::layer_is_granular(&self.p, l))
     }
 
-    fn note_on(&mut self, note: u8, velocity: u8) {
-        if self.p[P_ARP_ON] > 0.5 {
-            self.arp.note_on(note);
-        }
-        let granular = self.patch_is_granular();
-        let curved = filters::curved_velocity(&self.p, velocity);
-        self.strike_counter = self.strike_counter.wrapping_add(1);
-        let seq = self.strike_counter;
-        let idx = self.voices.note_on(note, velocity, 0, granular);
-        self.dsp[idx].reset_with(note, velocity, idx, curved, seq);
-        // stack overlaps draw from the SAME pool (slot = 1..=4)
-        let slots = self.stack.slots_for_note(&self.p, note, velocity);
-        for (slot, gain) in slots {
-            if gain > 0.0 && slot > 0 {
-                let sidx = self.voices.note_on(note, velocity, slot, granular);
-                self.dsp[sidx].reset_with(note, velocity, sidx, curved, seq);
-                self.dsp[sidx].slot_gain = gain;
-            }
-        }
+    fn mono(&self) -> bool {
+        // Wallace Dec 11: "solo should be like the mono button. It
+        // should be like solo means one voice."
+        (0..LAYERS).any(|l| self.p[P_L1_SOLO + l * LAYER_STRIDE] > 0.5)
     }
-
-    fn note_off(&mut self, note: u8) {
-        if self.p[P_ARP_ON] > 0.5 {
-            self.arp.note_off(note);
-        }
-        for slot in 0..=4u8 {
-            self.voices.note_off(note, slot);
-        }
+    fn transposed(&self, note: u8) -> u8 {
+        (note as i32 + self.p[P_TRANSPOSE] as i32).clamp(0, 127) as u8
+    }
+    fn release_note(&mut self, note: u8) {
+        for slot in 0..=4u8 { self.voices.note_off(note, slot); }
         for i in 0..alloc::MAX_VOICES {
             let v = self.voices.voice(i);
             if v.state == VoiceState::Released && v.note == note {
@@ -349,12 +334,50 @@ impl Engine {
             }
         }
     }
+    fn note_on(&mut self, note: u8, velocity: u8) {
+        let note = self.transposed(note);
+        self.pedal_held[note as usize] = false;
+        if self.p[P_ARP_ON] > 0.5 {
+            self.arp.note_on(note);
+            if self.playing { return; } // arp sounds it; stopped transport sounds direct
+        }
+        if self.mono() { self.voices.free_all(); }
+        let granular = self.patch_is_granular();
+        let curved = filters::curved_velocity(&self.p, velocity);
+        self.strike_counter = self.strike_counter.wrapping_add(1);
+        let seq = self.strike_counter;
+        let idx = self.voices.note_on(note, velocity, 0, granular);
+        self.dsp[idx].reset_with(note, velocity, idx, curved, seq);
+        if !self.mono() {
+            let slots = self.stack.slots_for_note(&self.p, note, velocity);
+            for (slot, gain) in slots {
+                if gain > 0.0 && slot > 0 {
+                    let sidx = self.voices.note_on(note, velocity, slot, granular);
+                    self.dsp[sidx].reset_with(note, velocity, sidx, curved, seq);
+                    self.dsp[sidx].slot_gain = gain;
+                }
+            }
+        }
+    }
+
+    fn note_off(&mut self, note: u8) {
+        let note = self.transposed(note);
+        if self.p[P_ARP_ON] > 0.5 { self.arp.note_off(note); }
+        if self.pedal > 0.5 { self.pedal_held[note as usize] = true; return; }
+        self.release_note(note);
+    }
 
     fn all_notes_off(&mut self) {
         self.arp.all_notes_off();
-        for slot in 0..=4u8 {
-            self.voices.all_notes_off(slot);
+        for slot in 0..=4u8 { self.voices.all_notes_off(slot); }
+        // Dec 11 stuck-voice fix: allocator state alone never released
+        // the envelopes (arp/all-notes-off paths) — voices hung forever.
+        for i in 0..alloc::MAX_VOICES {
+            if self.voices.voice(i).state == VoiceState::Released {
+                self.dsp[i].vmod.note_off();
+            }
         }
+        self.pedal_held = [false; 128];
     }
 
     // ------------------------------------------------------------ midi
@@ -367,7 +390,12 @@ impl Engine {
                     123 | 120 => self.all_notes_off(),
                     1 => self.mod_wheel = d2 as f32 / 127.0,
                     2 => self.breath = d2 as f32 / 127.0,
-                    64 => self.pedal = d2 as f32 / 127.0,
+                    64 => {
+                        self.pedal = d2 as f32 / 127.0;
+                        if self.pedal <= 0.5 {
+                            for n in 0..128 { if self.pedal_held[n] { self.pedal_held[n] = false; self.release_note(n as u8); } }
+                        }
+                    }
                     _ => {}
                 }
             }
@@ -395,6 +423,32 @@ impl Engine {
         }
     }
 
+    /// Middle macros as live offsets (Dec 11: they did nothing — the
+    /// library authored no routes). Centre 0.5 = authored patch exact,
+    /// user edits preserved, every macro audible on every category.
+    fn apply_macro_offsets(&mut self) {
+        let d = |i: usize, p: &[f32; NP]| p[P_MACRO_TONE + i] - 0.5;
+        let (tone, amb, filt, env, vib, uni) =
+            (d(0, &self.p), d(1, &self.p), d(2, &self.p), d(3, &self.p), d(4, &self.p), d(5, &self.p));
+        for l in 0..LAYERS {
+            let b = l * LAYER_STRIDE;
+            let c = &mut self.mp[P_L1_F1_CUTOFF + b];
+            *c = (*c + tone * 0.45 + filt * 0.25).clamp(0.05, 1.0);
+            let r = &mut self.mp[P_L1_F1_RES + b];
+            *r = (*r + filt * 0.7).clamp(0.0, 0.95);
+            for (i, a) in [(P_L1_SEND_VERB, 0.8), (P_L1_SEND_DELAY, 0.6)] {
+                let v = &mut self.mp[i + b]; *v = (*v + amb * a).clamp(0.0, 1.0);
+            }
+            for i in [P_L1_AMP_DECAY, P_L1_AMP_RELEASE] {
+                let v = &mut self.mp[i + b]; *v = (*v + env * 0.35).clamp(0.0, 1.0);
+            }
+            let v = &mut self.mp[P_L1_DRIFT + l]; *v = (*v + vib * 0.8).clamp(0.0, 1.0);
+            let v = &mut self.mp[P_L1_UNISON_DETUNE + b]; *v = (*v + uni * 0.7).clamp(0.0, 1.0);
+            let v = &mut self.mp[P_L1_UNISON_VOICES + b]; *v = (*v + uni * 6.0).round().clamp(1.0, 8.0);
+        }
+        let v = &mut self.mp[P_MASTER_RES]; *v = (*v + filt * 0.4).clamp(0.0, 1.0);
+    }
+
     // ------------------------------------------------------------ render
     fn render(&mut self, out: &mut [i16]) {
         let frames_total = out.len() / 2;
@@ -409,6 +463,7 @@ impl Engine {
     fn render_block(&mut self, frames: usize, out: &mut [i16]) {
         // --- per-block subsystem evaluation (frozen call order) ---
         self.mp = self.p;
+        self.apply_macro_offsets(); // before envelopes, so Envelope macro is real
         // feed the performance inputs into the matrix sources: the bend
         // source tracks the same value VoiceCtx.bend renders with
         self.mod_engine.bend = self.pitch_bend;
@@ -432,10 +487,10 @@ impl Engine {
         self.mod_engine.quad_fader = quad_fader;
         self.mod_engine.arp_step = self.arp.current_step as f32 / 31.0;
         self.mod_engine.input_level = self.last_peak;
-        self.mod_engine.process_block(&self.p, SAMPLE_RATE, frames, self.bpm);
+        self.mod_engine.process_block(&self.mp, SAMPLE_RATE, frames, self.bpm);
         // global matrix pass: shared sources onto the global targets
         // (80..=149: FX mixes, Orb Depth, Arp Swing, Master, Macros)
-        self.mod_engine.apply_matrix(&self.p, &mut self.mod_global, frames);
+        self.mod_engine.apply_matrix(&self.mp, &mut self.mod_global, frames);
         for t in 80..modulation::TARGET_COUNT {
             let o = self.mod_global.offsets[t];
             if o != 0.0 {
@@ -461,7 +516,7 @@ impl Engine {
                     let idx = self.voices.note_on(note, velocity, 0, granular);
                     self.dsp[idx].reset_with(note, velocity, idx, curved, seq);
                 }
-                arp::ArpEvent::NoteOff { note } => self.voices.note_off(note, 0),
+                arp::ArpEvent::NoteOff { note } => self.release_note(note),
             }
         }
 
@@ -483,22 +538,19 @@ impl Engine {
         self.send_r[..frames].fill(0.0);
         self.dly_l[..frames].fill(0.0);
         self.dly_r[..frames].fill(0.0);
-        let any_solo = (0..LAYERS).any(|l| self.mp[P_L1_SOLO + l * LAYER_STRIDE] > 0.5);
         for vi in 0..alloc::MAX_VOICES {
             if !self.voices.is_active(vi) {
                 continue;
             }
             let v = *self.voices.voice(vi);
-            self.mod_engine.apply_matrix(&self.p, &mut self.dsp[vi].vmod, frames);
+            self.mod_engine.apply_matrix(&self.mp, &mut self.dsp[vi].vmod, frames);
             // this voice's modulated params: shared mp + its own offsets
             let mut vmp = self.mp;
             modulation::apply_to_params(&self.dsp[vi].vmod, &mut vmp);
             let quad_gains = self.quad.layer_gains(v.note, v.velocity);
             for l in 0..LAYERS {
                 let base = l * LAYER_STRIDE;
-                if vmp[P_L1_MUTE + base] > 0.5
-                    || (any_solo && vmp[P_L1_SOLO + base] <= 0.5)
-                {
+                if vmp[P_L1_MUTE + base] > 0.5 {
                     continue;
                 }
                 let ctx = oscillators::VoiceCtx {
@@ -680,7 +732,14 @@ impl Engine {
         }
         self.p[idx] = v;
         if idx == P_NOW_CATEGORY || idx == P_NOW_TYPE {
+            // Wallace: tapping a category should DO something — filter
+            // and load its first sound (tabs, not a scroll slider).
             self.p[P_BROWSER_DIRECTORY] = 1.0; self.display_rev += 1;
+            if let Some(&n) = self.filtered().first() {
+                if n != self.program { self.load_program(n); }
+                self.p[P_BROWSER_DIRECTORY] = 1.0;
+            }
+            return;
         }
         if idx == P_BROWSER_DIRECTORY {
             let pages = ((self.filtered().len() + 11) / 12).max(1);
@@ -725,13 +784,13 @@ impl Engine {
     /// enabled flag 1 digit (QDRA1 dropped it, losing an enabled
     /// slot pointing at patch 0), quad key/vel bytes 2 hex, and the
     /// quad fade is stored raw (QDRA1's editor units rounded it).
-    /// The length is therefore ALWAYS 6,774 chars whatever the
+    /// The length is therefore ALWAYS 6,782 chars whatever the
     /// patch holds — 6,775 with the NUL, 1,417 bytes of margin in
     /// the 8,192 buffer. QDRA1 (including host-truncated and
     /// 467-era saves) is still read by the untouched path below;
     /// only the writer moved.
     fn state_string(&self) -> String {
-        let mut s = String::with_capacity(6774);
+        let mut s = String::with_capacity(6782);
         s.push_str("QDRA2;");
         for v in self.p.iter() {
             s.push_str(&format!("{:08x}", v.to_bits()));
@@ -1276,8 +1335,8 @@ mod tests {
     fn surface_is_482() {
         // Package A 467 + Quadzone editor 9 + Drift 4 + Mutation Depth
         // + Mod Smooth Fall = 482 exactly; nothing before 467 moved.
-        assert_eq!(NP, 482);
-        assert_eq!(PARAMS.len(), 482);
+        assert_eq!(NP, 483);
+        assert_eq!(PARAMS.len(), 483);
         assert_eq!(P_VIEW, 449, "449 before the 18 integration params");
         assert_eq!(PARAMS[466].key, "browser_row_12");
         assert_eq!((P_QUAD_SELECT, P_QUAD_FADER_SOURCE, P_L1_DRIFT, P_L4_DRIFT,
@@ -1303,7 +1362,7 @@ mod tests {
                 }
                 Kind::Int | Kind::Name => {
                     if i == P_NOW_PATCH {
-                        assert_eq!(p.steps, 1200, "Now Patch is the single allowed exceedance");
+                        assert_eq!(p.steps, 1100, "Now Patch is the single allowed exceedance");
                     } else {
                         assert!(p.steps <= 942, "{} has {} steps", p.name, p.steps);
                     }
@@ -1318,8 +1377,8 @@ mod tests {
         // Now Patch is int + dynamic_display + nudge_pct in the wrapper
         // (data-wheel shim), names kept engine-side for the display text
         assert_eq!(PARAMS[P_NOW_PATCH].kind, Kind::Int);
-        assert_eq!(PARAMS[P_NOW_PATCH].names.len(), 1200);
-        assert_eq!(RANGES[P_NOW_PATCH], (0.0, 1199.0));
+        assert_eq!(PARAMS[P_NOW_PATCH].names.len(), 1100);
+        assert_eq!(RANGES[P_NOW_PATCH], (0.0, 1099.0));
         // patch-name displays fit the proven shape (<= 26 chars)
         let maxlen = PARAMS[P_NOW_PATCH].names.iter().map(|n| n.len()).max().unwrap();
         assert!(maxlen <= 26, "patch name max len {}", maxlen);
@@ -1332,14 +1391,14 @@ mod tests {
     #[test]
     fn program_slots_1200() {
         let mut e = Engine::new();
-        e.load_program(1199);
-        assert_eq!(e.program, 1199);
-        assert_eq!(e.p[P_NOW_PATCH], 1199.0);
+        e.load_program(1099);
+        assert_eq!(e.program, 1099);
+        assert_eq!(e.p[P_NOW_PATCH], 1099.0);
         e.load_program(5000); // clamped, never out of the library
-        assert_eq!(e.program, 1199);
+        assert_eq!(e.program, 1099);
         assert!(e.program_name(0).is_some());
-        assert!(e.program_name(1199).is_some());
-        assert!(e.program_name(1200).is_none());
+        assert!(e.program_name(1099).is_some());
+        assert!(e.program_name(1100).is_none());
     }
 
     #[test]
@@ -1635,8 +1694,8 @@ mod tests {
         assert_eq!(e.p[P_NEXT_PATCH], 0.0, "self-reset");
         e.set_param("prev_patch", "1");
         e.set_param("prev_patch", "1");
-        assert_eq!(e.program, 1199, "prev wraps");
-        assert_eq!(e.p[P_BROWSER_DIRECTORY], 100.0, "directory follows");
+        assert_eq!(e.program, 1099, "prev wraps");
+        assert_eq!(e.p[P_BROWSER_DIRECTORY], 92.0, "directory follows");
         e.set_param("next_patch", "1");
         assert_eq!(e.program, 0);
         // mutate changes only mutable params; clear centres the Orb
@@ -1828,8 +1887,8 @@ mod tests {
             e.p[i] = hard(i as u64 + 1, lo, hi, DEFAULTS[i]);
         }
         for i in P_MUTATE..=P_BROWSER_ROW_12 { e.p[i] = 0.0; }
-        e.p[P_NOW_PATCH] = 1199.0;
-        e.program = 1199;
+        e.p[P_NOW_PATCH] = 1099.0;
+        e.program = 1099;
         let def_m = modulation::default_matrix();
         for k in 0..48 {
             for f in 0..6 {
@@ -1854,16 +1913,16 @@ mod tests {
             z.fader_lo = hard(31_000 + k as u64, 0.0, 1.0, 0.0);
             z.fader_hi = hard(32_000 + k as u64, 0.0, 1.0, 1.0);
         }
-        for (k, (patch, on)) in [(1199, true), (0, true), (1198, false), (777, true)]
+        for (k, (patch, on)) in [(1099, true), (0, true), (1098, false), (777, true)]
             .into_iter().enumerate() {
             e.stack.slots[k].patch = patch; e.stack.slots[k].enabled = on;
         }
-        e.stack.live_patch = [1199, 1198, 1197, 1196, 1195, 1194, 1193, 1192];
+        e.stack.live_patch = [1099, 1098, 1097, 1096, 1095, 1094, 1093, 1092];
         let s = e.state_string();
         assert!(s.starts_with("QDRA2;"));
-        // fixed width: 6,774 always, so 6,775 with the NUL and
+        // fixed width: 6,782 always, so 6,775 with the NUL and
         // 1,417 bytes of margin in the wrapper's 8,192 buffer
-        assert_eq!(s.len(), 6774);
+        assert_eq!(s.len(), 6782);
         assert!(s.len() + 1 <= 8192);
         let mut e2 = Engine::new();
         e2.load_program(500); // dirty target: nothing may leak through
@@ -1887,15 +1946,15 @@ mod tests {
                        "zone {} floats", k);
         }
         assert_eq!(e2.stack.slots.iter().map(|x| (x.patch, x.enabled)).collect::<Vec<_>>(),
-                   vec![(1199, true), (0, true), (1198, false), (777, true)]);
+                   vec![(1099, true), (0, true), (1098, false), (777, true)]);
         assert_eq!(e2.stack.live_patch, e.stack.live_patch);
-        assert_eq!(e2.program, 1199);
+        assert_eq!(e2.program, 1099);
         assert_eq!(e2.state_string(), s, "re-save byte-identical");
         // length really is patch-independent
         let mut e3 = Engine::new();
-        for prog in [0, 626, 720, 1199] {
+        for prog in [0, 626, 720, 1099] {
             e3.load_program(prog);
-            assert_eq!(e3.state_string().len(), 6774, "program {}", prog);
+            assert_eq!(e3.state_string().len(), 6782, "program {}", prog);
         }
     }
 
@@ -1946,8 +2005,8 @@ mod tests {
         let mut e = Engine::new();
         e.load_program(720);
         e.p[P_L1_F1_CUTOFF] = 0.25;
-        e.stack.slots[0].patch = 1199; e.stack.slots[0].enabled = true;
-        e.stack.live_patch[7] = 1198;
+        e.stack.slots[0].patch = 1099; e.stack.slots[0].enabled = true;
+        e.stack.live_patch[7] = 1098;
         e.mod_engine.matrix[0][2] = 0.731;
         e.mod_engine.matrix[47][2] = 0.99;
         e.mod_engine.lfo_cfg[7][1] = 0.99;
@@ -1982,8 +2041,8 @@ mod tests {
         e2.apply_state(cut);
         assert_eq!(e2.program, 720);
         assert_eq!(e2.p[P_L1_F1_CUTOFF], 0.25);
-        assert_eq!((e2.stack.slots[0].patch, e2.stack.slots[0].enabled), (1199, true));
-        assert_eq!(e2.stack.live_patch[7], 1198);
+        assert_eq!((e2.stack.slots[0].patch, e2.stack.slots[0].enabled), (1099, true));
+        assert_eq!(e2.stack.live_patch[7], 1098);
         assert_eq!(e2.mod_engine.matrix[0][2], 0.731, "matrix prefix kept");
         assert_eq!(e2.mod_engine.matrix[47],
                    modulation::default_matrix()[47], "eaten matrix tail = default");
@@ -2001,7 +2060,7 @@ mod tests {
             e3.apply_state(&bad);
             assert!(e3.p.iter().all(|v| v.is_finite()));
             assert!(e3.program < NUM_PROGRAMS);
-            assert_eq!(e3.state_string().len(), 6774, "still saves whole");
+            assert_eq!(e3.state_string().len(), 6782, "still saves whole");
         }
     }
 
@@ -2087,32 +2146,64 @@ mod tests {
     }
 
     #[test]
+    fn dec11_hardware_fixes() {
+        // Solo = mono one voice; transpose preset-safe; note-off frees;
+        // macros audible; no Drums/SFX
+        assert!(!PARAMS[P_NOW_CATEGORY].names.iter().any(|n| n.contains("Drums") || n.contains("SFX")));
+        assert_eq!(PARAMS[P_NOW_CATEGORY].names[1], "Atmospheric Keys");
+        let mut e = Engine::new(); e.set_param("l1_solo","1");
+        e.midi(0x90,60,110); e.midi(0x90,64,110); e.midi(0x90,67,110);
+        assert_eq!(e.voices.active_count(), 1, "solo is one voice");
+        e.set_param("transpose","12"); e.load_program(300);
+        assert_eq!(e.p[P_TRANSPOSE], 12.0, "transpose preset-safe");
+        e.midi(0x90,60,110);
+        assert!((0..alloc::MAX_VOICES).any(|i| e.voices.is_active(i) && e.voices.voice(i).note == 72));
+        e.midi(0x80,60,0);
+        let mut o = vec![0i16; 44100*4*2]; e.render(&mut o);
+        assert_eq!(e.voices.active_count(), 0, "voice frees after release");
+        // all-notes-off and arp endings release envelopes
+        let mut e = Engine::new(); e.load_program(970); e.song_pos(0.0,140.0,true);
+        e.midi(0x90,60,110); let mut o = vec![0i16; 44100*2]; e.render(&mut o);
+        e.midi(0xB0,123,0); let mut o = vec![0i16; 44100*4*2]; e.render(&mut o);
+        assert_eq!(e.voices.active_count(), 0, "arp/all-notes-off never sticks");
+        // every middle macro changes the render
+        let run = |k: &str, v: &str| { let mut e=Engine::new(); e.set_param(k,v);
+            e.midi(0x90,60,110); let mut o=vec![0i16;22050*2]; e.render(&mut o); o };
+        let base = run("macro_tone","0.5");
+        for k in ["macro_tone","macro_ambience","macro_filter","macro_envelope","macro_vibrato","macro_unison"] {
+            assert!(run(k,"1") != base, "{k} audible");
+        }
+        assert!(run("master_cutoff","0.4") != base, "master cutoff audible");
+    }
+    #[test]
     fn library_filtering_exact() {
         let mut e=Engine::new();
         assert_eq!(PARAMS[P_NOW_CATEGORY].names[0],"All");
         assert_eq!(PARAMS[P_NOW_TYPE].names[0],"All");
-        for c in 0..13 { e.set_param("now_category",&(c+1).to_string());
+        for c in 0..10 { e.set_param("now_category",&(c+1).to_string());
             assert!(e.filtered().iter().all(|&i|library::category(i)==c));
             assert_eq!(e.p[P_BROWSER_DIRECTORY],1.0); }
-        e.set_param("now_category","14"); assert!(e.filtered().is_empty());
+        e.set_param("now_category","11"); assert!(e.filtered().is_empty());
         assert_eq!(get(&mut e,"browser_row_1"),""); assert_eq!(get(&mut e,"browser_row_1_on"),"0");
-        e.set_param("now_category","9"); // Bass 850..940
-        e.load_program(939); e.set_param("next_patch","1"); assert_eq!(e.program,850);
-        e.set_param("prev_patch","1"); assert_eq!(e.program,939);
+        e.set_param("now_category","6"); assert_eq!(e.program,700); // category tap loads Bass first
+        e.load_program(799); e.set_param("next_patch","1"); assert_eq!(e.program,700);
+        e.set_param("prev_patch","1"); assert_eq!(e.program,799);
         e.set_param("now_type","6"); assert!(e.filtered().is_empty()); // Bass+Arp
         e.set_param("now_patch","0"); assert_eq!((e.program,e.p[P_NOW_CATEGORY]),(0,0.0));
     }
     #[test]
-    #[ignore="full 1200 render sweep; OMINOUS_RANGE=start:end"]
+    #[ignore="full 1100 render sweep; OMINOUS_RANGE=start:end"]
     fn library_full_sweep() {
-        let r=std::env::var("OMINOUS_RANGE").unwrap_or("0:1200".into());
+        let r=std::env::var("OMINOUS_RANGE").unwrap_or("0:1100".into());
         let (a,b)=r.split_once(':').unwrap(); let (a,b)=(a.parse().unwrap(),b.parse().unwrap());
         let mut hashes=std::collections::HashSet::new(); let mut bad=Vec::new();
         let (mut lo,mut hi)=(1e9f64,0f64);
+        { let mut e=Engine::new(); let d=std::env::var("OMINOUS_BANK").unwrap_or_default();
+          if !d.is_empty() { e.load_bank(&d); println!("bank {:?}", oscillators::bank_stats()); } }
         for i in a..b { let mut e=Engine::new(); e.load_program(i);
             e.song_pos(0.0,120.0,true);
-            let n=match library::category(i){8=>43,11=>48,9=>65,_=>60};
-            e.midi(0x90,n,104); if matches!(library::category(i),0|1|2|3|4|5|6|7){e.midi(0x90,n+4,100);e.midi(0x90,n+7,100);}
+            let n=match library::category(i){5=>36,6=>65,_=>60};
+            e.midi(0x90,n,104); if matches!(library::category(i),0|4|7|9){e.midi(0x90,n+4,100);e.midi(0x90,n+7,100);}
             let mut o=vec![0i16;44100*2]; e.render(&mut o);
             let peak=o.iter().map(|x|x.unsigned_abs() as f64).fold(0.,f64::max);
             let rms=(o.iter().map(|x|(*x as f64).powi(2)).sum::<f64>()/o.len() as f64).sqrt();

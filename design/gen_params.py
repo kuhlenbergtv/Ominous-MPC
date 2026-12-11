@@ -95,9 +95,9 @@ fxTypes = ["Chorus", "Flanger", "Phaser", "Delay", "Ping Pong", "Reverb Hall", "
            "Lo Fi", "Gate", "Limiter", "Widener", "Dual Freq Shift", "Shimmer Verb",
            "Backward Verb", "Pump", "Tape Delay", "Granular Cloud", "Vocoder",
            "Auto Pan", "Saturator", "Comb", "Ensemble", "Dimension"]
-categories = ["All", "Pads Atmos", "Textures", "Arps Seq", "Synth Brass Str", "Acoustic Hybrid",
-              "Cinematic", "Vintage Analog", "Keys EP", "Bass", "Leads", "Plucks Bells",
-              "Drums Perc", "SFX Design", "User"]
+categories = ["All", "Atmospheric Keys", "Plucks", "Bells", "Guitars", "Dark Pads",
+              "Bass", "Leads", "Strings & Choir", "Arps & Sequences",
+              "Cinematic Textures", "User"]  # trap rebuild Dec 11 2026: no Drums/SFX
 patchTypes = ["All", "Init", "Designed", "Mutant", "Stack", "Split", "Arp", "Texture", "User"]
 loopModes = ["Off", "Loop", "Ping Pong"]
 # the approved Omnisphere 2 page set (Dec 10, 2026); View is the real
@@ -147,9 +147,9 @@ while t < 150:
 # checked metadata, never regenerated placeholder combinations.
 with open(os.path.join(ROOT, "design", "library-metadata.json")) as _f:
     _library = json.load(_f)
-assert len(_library["presets"]) == 1200
+assert len(_library["presets"]) == 1100
 patchPtr = [p["name"] for p in _library["presets"]]
-assert len(set(patchPtr)) == 1200
+assert len(set(patchPtr)) == 1100
 
 
 def build_surface():
@@ -313,7 +313,7 @@ def build_surface():
     # engine-side only (see addi), so names/browser rows are unchanged.
     # Index (413), range (0..1199), default and state value are identical
     # to the option form — no index moved, QDRA1 unchanged.
-    addi("Now Patch", 1200, 0, defn=0.0, names=patchPtr,
+    addi("Now Patch", 1100, 0, defn=0.0, names=patchPtr,
          flags={"dynamic_display": True, "nudge_pct": 10})
     addn("Now Category", len(categories), categories)
     addn("Now Type", len(patchTypes), patchTypes)
@@ -346,7 +346,7 @@ def build_surface():
     # re-windows the rows without loading; loading a patch moves it to
     # that patch's directory. Category filtering rides the library
     # metadata when it lands; no category is invented here.
-    addi("Browser Directory", 100, 1)
+    addi("Browser Directory", 92, 1)  # ceil(1100/12)
     # momentary triggers: act only on ON, self-reset in the engine (and
     # the wrapper springs momentary params back); OFF is a no-op.
     addn("Mutate", 2, onOff, flags={"momentary": True})
@@ -376,6 +376,9 @@ def build_surface():
         addf("L%d Drift" % l, "%", defn=0.0)
     addf("Mutation Depth", "%")
     addf("Mod Smooth Fall", "ms")
+    # Transpose appended Dec 11 2026 (Wallace default for instruments):
+    # index 482, nothing before it moved, old QDRA2 bodies restore short.
+    addi("Transpose", 25, -12, defn=0.0)
 
 
 # ---- module ownership (interface freeze; see design/INTERFACES.md) ----
@@ -415,14 +418,14 @@ def real_default(p):
 
 def main():
     build_surface()
-    assert len(P) == 482, "482 package surface must be exactly 482 params (467 + Quadzone 9 + Drift 4 + mutation 1 + smoothing fall 1), got %d" % len(P)
+    assert len(P) == 483, "483 params (482 + appended Transpose), got %d" % len(P)
     keys = [key_of(p["name"]) for p in P]
     assert len(set(keys)) == len(keys), "key collision"
     for p, k in zip(P, keys):
         p["key"] = k
         p["owner"] = owner(p["name"])
         if p["kind"] in (INT, NAME):
-            assert p["name"] != "Now Patch" or p["steps"] == 1200
+            assert p["name"] != "Now Patch" or p["steps"] == 1100
             assert p["steps"] <= 942 or p["name"] == "Now Patch", p["name"]
 
     # ---- vst/params.json ----
@@ -449,7 +452,7 @@ def main():
 
     # ---- vst/presets.json: 1200 programs, one per library slot ----
     now_patch_idx = keys.index("now_patch")
-    presets = [{"name": patchPtr[i], "values": {"now_patch": i}} for i in range(1200)]
+    presets = [{"name": patchPtr[i], "values": {"now_patch": i}} for i in range(1100)]
     with open(os.path.join(ROOT, "vst", "presets.json"), "w") as f:
         json.dump({"presets": presets}, f, indent=1)
         f.write("\n")
@@ -484,7 +487,7 @@ def main():
     out.append("#![allow(clippy::all)]")
     out.append("")
     out.append("pub const NP: usize = %d;" % len(P))
-    out.append("pub const NUM_PROGRAMS: usize = 1200;")
+    out.append("pub const NUM_PROGRAMS: usize = 1100;")
     out.append("")
     out.append("#[derive(Copy, Clone, PartialEq, Eq, Debug)]")
     out.append("pub enum Kind { Float, Int, Name }")

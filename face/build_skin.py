@@ -23,19 +23,43 @@ Outputs: face/Plugin Skins/, ../composites/, skin-manifest.json.
 import json, math, os, shutil, statistics
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = os.path.expanduser("~/workspace/ominous-mockup-skin")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
 MOCK = os.path.expanduser("~/workspace/ominous-omnisphere3")
 SKIN = os.path.join(ROOT, "face", "Plugin Skins")
-COMP = os.path.join(ROOT, "composites")
+COMP = os.path.join(ROOT, "face", "composites")
 FRAMES = 65
 CYAN = (110, 205, 245); TXT = (238, 240, 245); DIM = (175, 178, 190)
 DARKTXT = (24, 25, 32); ACCENT = (96, 196, 238)
 
 PARAMS = json.load(open(os.path.expanduser("~/workspace/ominous-finish/params-482.json")))["params"]
+# Live repo params win (sibling engine leg: 1100 presets, category list
+# without Drums/SFX, directory span, any appended transpose).  Old file
+# supplies only type/role metadata the vst file does not carry.
+_vst = json.load(open(os.path.join(ROOT, "vst", "params.json")))["params"]
+for _i, _v in enumerate(_vst):
+    if _i < len(PARAMS) and PARAMS[_i]["key"] == _v["key"]:
+        _p = PARAMS[_i]
+    else:
+        _p = {"index": _i, "key": _v["key"], "name": _v.get("name", _v["key"]),
+              "type": "options" if _v.get("options") else
+                      ("int" if _v.get("display") == "int" else "float"),
+              "role": "settable", "default": _v.get("default", 0)}
+        if _i < len(PARAMS): PARAMS[_i] = _p
+        else: PARAMS.append(_p)
+    _p["name"] = _v.get("name", _p["name"])
+    if _v.get("options") is not None:
+        _p["options"] = list(_v["options"]); _p["type"] = "options"
+        _p["min"], _p["max"] = 0, len(_v["options"]) - 1
+    else:
+        _p.pop("options", None)
+        if "min" in _v: _p["min"] = _v["min"]
+        if "max" in _v: _p["max"] = _v["max"]
+        if _v.get("display") == "int": _p["type"] = "int"
+PARAMS = PARAMS[:len(_vst)]
 BYKEY = {p["key"]: p for p in PARAMS}
 CONTROLS = json.load(open(os.path.join(MOCK, "controls.json")))
 SURF = {}
-for _l in open(os.path.expanduser("~/workspace/ominous-finish/proof/shim/surface-after.txt")).read().splitlines()[1:]:
+for _l in open(os.path.join(ROOT, "face", "surface.txt")).read().splitlines()[1:]:
     _f = _l.split("\t")
     if len(_f) >= 5:
         SURF[int(_f[0])] = (_f[3], float(_f[4]))
@@ -94,16 +118,25 @@ def border_color(img, x, y, w, h):
 def lum(c): return .3 * c[0] + .59 * c[1] + .11 * c[2]
 
 # ---------------- TUI shapes (SDK ui-reference / proven family route) -------
+def _act(on, handler):
+    return {"version": 1, "onAction": on, "handler": handler,
+            "handleName": "Data", "additionalData": ""}
 def action_q():
-    return [{"version": 1, "onAction": "Mouse Down", "handler": "Q-Link",
-             "handleName": "Data", "additionalData": ""}]
+    return [_act("Mouse Down", "Q-Link")]
+def action_toggle():
+    # Proven family form (shadow_skin.py shTrig/shRow; Hydrasonic G1 rows):
+    # a Value label over a Button takes the touch, so rows/triggers MUST
+    # toggle on Mouse Down themselves -- actions=[] was the dead-tap bug.
+    return [_act("Mouse Down", "Toggle Switch"), _act("Enter Pressed", "Toggle Switch")]
+def action_q_toggle():
+    return [_act("Mouse Down", "Q-Link"), _act("Enter Pressed", "Toggle Switch")]
 
 def defn(children, actions=None, bg="0"):
     side = lambda: {"version": 1, "colour": bg, "image": ""}
     return {"version": 4, "actions": action_q() if actions is None else actions,
             "backgroundData": {"version": 1, "focussed": side(), "unfocussed": side()},
             "ignoreMousePresses": False, "disableCoarseDataWheel": False,
-            "hideQLinkBounds": True, "componentsData": children}
+            "repeats": 1, "hideQLinkBounds": True, "componentsData": children}
 
 def entry(name, typ, data, b, focus="No", remap=None, vis="Always", invalid="Show"):
     return {"version": 2,
@@ -150,7 +183,7 @@ def save_art(name, img):
     return name
 
 def knob_frame(w, h, v, style):
-    S = 4; im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    S = 4; im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 1)); d = ImageDraw.Draw(im)  # alpha1: transparent centres eat taps
     cx, cy, r = w * S / 2, h * S / 2, min(w, h) * S / 2 - S
     a = math.radians(-135 + 270 * v)
     if style == "dome":
@@ -174,7 +207,7 @@ def knob_frame(w, h, v, style):
     return im.resize((w, h), Image.LANCZOS)
 
 def slider_frame(w, h, v, dark_panel, tri=False, vertical=False):
-    S = 3; im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    S = 3; im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 1)); d = ImageDraw.Draw(im)
     track = (52, 130, 170, 255) if dark_panel else (36, 37, 44, 255)
     if vertical:
         cx = w * S / 2; d.line([cx, 2 * S, cx, (h - 2) * S], fill=track, width=2 * S)
@@ -219,7 +252,8 @@ def btn_art(name, w, h, label, on, base=(52, 54, 64), sz=12, red=False):
 
 def overlay_art(name, w, h, on):
     if name in ART: return name
-    im = Image.new("RGBA", (max(1, w), max(1, h)), (0, 0, 0, 0))
+    # alpha 1, never 0: hosts skip fully transparent button art (hit test)
+    im = Image.new("RGBA", (max(1, w), max(1, h)), (0, 0, 0, 1))
     if on:
         d = ImageDraw.Draw(im)
         d.rectangle([0, 0, w - 1, h - 1], fill=(96, 196, 238, 55), outline=CYAN + (255,), width=2)
@@ -263,7 +297,9 @@ def field_art(page, c, key, mock, p):
         d.rounded_rectangle([10, 15, w - 10, 37], radius=11, fill=(112, 202, 232, 255),
                             outline=(40, 90, 120, 255), width=1)
         d.rounded_rectangle([14, 17, w - 14, 25], radius=4, fill=(170, 230, 250, 160))
-        save_art(name, crop); return name, (8, 13, w - 16, 27), DARKTXT, 14
+        # no dead dropdown triangle: the oval IS the control (drag/wheel/Q-Link)
+        d.rectangle([w // 2 - 16, 0, w // 2 + 16, 13], fill=crop.getpixel((8, 6))[:3] + (255,))
+        save_art(name, crop); return name, (6, 8, w - 12, 36), DARKTXT, 14
     # large waveform / card seats: art kept, live value in a cleared strip
     if h >= 44 and key.endswith(("_wavetable",)) and page == "browse":
         d.rectangle([34, 0, w, 32], fill=(18, 19, 24, 255))
@@ -272,17 +308,17 @@ def field_art(page, c, key, mock, p):
         strip_h = 22 if h >= 60 else 17
         d.rectangle([2, h - strip_h, w - 2, h - 1], fill=(16, 18, 28, 255))
         save_art(name, crop); return name, (4, h - strip_h, w - 8, strip_h - 1), CYAN, 14
-    # normal field: keep box/border/arrows strip, clear value interior
+    # normal field: box/border kept, interior AND dead arrow strip cleared;
+    # the ValueSlider covers the whole value area (tap focuses, drag/wheel steps)
     from collections import Counter
     cols = Counter(crop.getpixel((xx, yy))[:3] for xx in range(3, max(4, w - 3), 2)
                    for yy in range(3, max(4, h - 3), 2))
     dom = cols.most_common(1)[0][0]
     left = 3
-    if key == "now_patch" and w > 200: left = 42          # keep i seat print
     if x < 30 and key in ("browser_directory", "now_category"): left = 92
     if key == "now_type" and x == 104: left = 44
     if page == "browse" and key in ("browser_directory", "now_type") and y < 90: left = 92 if key == "browser_directory" else 52
-    d.rectangle([left, 3, w - (4 if w <= 80 else 17), h - 4], fill=dom + (255,))
+    d.rectangle([left, 3, w - 4, h - 4], fill=dom + (255,))
     col = DARKTXT if lum(dom) > 100 else CYAN
     pref = None
     if c["type"] in ("field", "stepper") and key in PREFIX and w > 100: pref = PREFIX[key]
@@ -291,7 +327,7 @@ def field_art(page, c, key, mock, p):
         text_c(d, w / 2 - 22, h / 2, pref, 12, col, bold=True)
         save_art(name, crop); return name, (int(w / 2 + 4), 1, 34, h - 2), col, 15
     save_art(name, crop)
-    just_w = w - 17 - left
+    just_w = w - 4 - left
     return name, (left, 1, max(20, just_w), h - 2), col, 16 if h >= 26 else 14
 
 def make_control(page, c, mock, ctx):
@@ -307,6 +343,13 @@ def make_control(page, c, mock, ctx):
     # the real page number is browser_directory 450
     if key == "now_patch" and typ == "field":
         key = "browser_directory"
+    if page == "main-global" and key == "send_delay_level" and typ == "hslider":
+        # Wallace Dec 11: top DELAY slider out (DELAY knob right + FX pages
+        # keep it), TRANSPOSE there instead; PART LEVEL is already level.
+        _tk = next((k for k in BYKEY if k in ("transpose", "master_transpose", "patch_transpose")), None)
+        if not _tk:
+            return "skip"
+        key = _tk  # int in a slider seat -> stepped-field box below
     p = BYKEY[key]; idx = p["index"]
     spec = {"key": key, "idx": idx, "bounds": c["bounds"], "mock_type": typ,
             "kind": None, "def": None, "focus": "Yes", "render": None}
@@ -323,8 +366,10 @@ def make_control(page, c, mock, ctx):
             DEFS[nm] = defn([focus_child(w, h),
                              entry("row", "Button", button(on, off, 1, 1), (0, 0, w, h)),
                              entry("value", "Label", value_label(TXT, 16, "left verticallyCentred"), (8, 0, w - 12, h))],
-                            actions=[])
+                            actions=action_toggle())
         spec.update(kind="row", **{"def": nm}); return spec
+    if typ == "display" and key == "arp_mode":
+        typ = "selector"  # real param in a box: a working field, not a readout
     # ---- read-only live displays pictured as boxes
     if typ == "display":
         nm = uniq("omDisp")
@@ -346,7 +391,7 @@ def make_control(page, c, mock, ctx):
         i = ctx["lane"]; ctx["lane"] += 1
         on = overlay_art(f"lane_on_{w}x{h}.png", w, h, True); off = overlay_art(f"lane_off_{w}x{h}.png", w, h, False)
         nm = uniq("omLane")
-        DEFS[nm] = defn([focus_child(w, h), entry("lane", "Button", button(on, off, i, 4), (0, 0, w, h))])
+        DEFS[nm] = defn([entry("lane", "Button", button(on, off, i, 4), (0, 0, w, h))])
         spec.update(kind="lane", seg=i, nseg=4, **{"def": nm}); return spec
     # ---- radios / lists
     if typ in ("radio", "list"):
@@ -364,7 +409,7 @@ def make_control(page, c, mock, ctx):
             off = btn_art(uniq("btn") + ".png", w, h, lab, False, base, 13 if h >= 26 else 11, red)
         nm = uniq("omBtn")
         DEFS[nm] = defn([focus_child(w, h), entry("btn", "Button", button(on, off, 1, 1), (0, 0, w, h))],
-                        actions=action_q() if typ == "toggle" else [])
+                        actions=action_q_toggle() if typ == "toggle" else action_toggle())
         spec.update(kind=typ, render=("button", on, off), **{"def": nm}); return spec
     # ---- knobs
     if typ == "knob" and p["type"] == "float":
@@ -385,12 +430,7 @@ def make_control(page, c, mock, ctx):
         if nm not in DEFS:
             ch = [focus_child(w, h),
                   entry("slider", "Knob", filmstrip(img, "Vertical" if vert else "Horizontal"), (0, 0, w, h))]
-            if not vert and w >= 150:
-                ch.append(entry("value", "Label", value_label(CYAN if dark else TXT, 12), (w - 44, -2, 42, 14)))
-                spec["value_label"] = True
-            DEFS[nm] = defn(ch)
-        elif not vert and w >= 150:
-            spec["value_label"] = True
+            DEFS[nm] = defn(ch)  # no Value label over the strip: it eats the touch
         spec.update(kind=typ, render=("strip", img), **{"def": nm}); return spec
     # ---- everything else pictured: stepped / float text field in its seat
     # selectors, steppers, fields, patch field, stepped knobs & sliders.
@@ -420,6 +460,19 @@ def make_control(page, c, mock, ctx):
     spec["value_label"] = True
     return spec
 
+def seg_defs(segs, n, prefix):
+    """One Button-only component PER SEGMENT (shadow_skin shSeg / Mirage
+    v1.7.4 mxKey / Hydrasonic hyBtn: the device-proven radio form).
+    v1.0.0 packed every segment as Button children of ONE focusable
+    custom component -- no proven family skin does that, and category
+    taps did nothing on hardware."""
+    out = []
+    for i, (sx, sy, sw, sh, on, off) in enumerate(segs):
+        nm = uniq(prefix)
+        DEFS[nm] = defn([entry("seg", "Button", button(on, off, i, n), (0, 0, sw, sh))])
+        out.append(nm)
+    return out
+
 def make_radio(page, c, key, p, spec, ctx):
     x, y, w, h = c["bounds"]; typ = c["type"]
     # mixer stack rows: one radio button per row seat
@@ -429,24 +482,23 @@ def make_radio(page, c, key, p, spec, ctx):
         on = btn_art(uniq("btn") + ".png", w, h, lab, True, (22, 23, 27), 13)
         off = btn_art(uniq("btn") + ".png", w, h, lab, False, (22, 23, 27), 13)
         nm = uniq("omRadio1")
-        DEFS[nm] = defn([focus_child(w, h), entry("seg", "Button", button(on, off, i, 4), (0, 0, w, h))])
+        DEFS[nm] = defn([entry("seg", "Button", button(on, off, i, 4), (0, 0, w, h))])
         spec.update(kind="radio", seg=i, nseg=4, render=("radio1", on, off), **{"def": nm}); return spec
     # arp grid: 32 tap columns over the printed grid + step buttons
     if key == "arp_step_select":
         H = 148  # grid 366..462 + step buttons below, one tap column each
         spec["bounds"] = [x, y, w, H]
-        segs = []; ch = [focus_child(w, H)]
+        segs = []
         for i in range(32):
             sx = round(i * w / 32); sw = round((i + 1) * w / 32) - sx
             on = overlay_art(f"arp_on_{sw}x{H}.png", sw, H, True)
             off = overlay_art(f"arp_off_{sw}x{H}.png", sw, H, False)
-            ch.append(entry(f"step {i+1}", "Button", button(on, off, i, 32), (sx, 0, sw, H)))
             segs.append((sx, 0, sw, H, on, off))
-        nm = uniq("omArpGrid"); DEFS[nm] = defn(ch)
-        spec.update(kind="radio", nseg=32, segs=segs, overlay=True, **{"def": nm}); return spec
+        sd = seg_defs(segs, 32, "omArpStep")
+        spec.update(kind="radio", nseg=32, segs=segs, seg_defs=sd, overlay=True, **{"def": sd[0]}); return spec
     if typ == "list":
-        labels = p["options"]; n = len(labels); sh = 30
-        segs = []; ch = [focus_child(w, h)]
+        labels = p["options"]; n = len(labels); sh = min(36, h // n) if n >= 13 else 30
+        segs = []
         for i, lab in enumerate(labels):
             on = btn_art(uniq("list") + ".png", w, sh - 2, "", True, (49, 62, 135))
             # repaint: left-aligned label, selection blue when on
@@ -458,10 +510,9 @@ def make_radio(page, c, key, p, spec, ctx):
             im = Image.new("RGBA", (w, sh - 2), (20, 20, 20, 255)); d = ImageDraw.Draw(im)
             d.text((10, (sh - 2) / 2), lab, font=font(13), fill=TXT + (255,), anchor="lm")
             save_art(off, im)
-            ch.append(entry(lab, "Button", button(on, off, i, n), (0, i * sh, w, sh - 2)))
             segs.append((0, i * sh, w, sh - 2, on, off))
-        nm = uniq("omList"); DEFS[nm] = defn(ch)
-        spec.update(kind="radio", nseg=n, segs=segs, **{"def": nm}); return spec
+        sd = seg_defs(segs, n, "omListSeg")
+        spec.update(kind="radio", nseg=n, segs=segs, seg_defs=sd, **{"def": sd[0]}); return spec
     # segmented radios
     if key == "mod_select": labels, cols = [str(i + 1) for i in range(48)], 16
     elif key in ("live_slot", "lfo_select"):
@@ -471,7 +522,7 @@ def make_radio(page, c, key, p, spec, ctx):
     else:
         labels = [str(v) for v in range(p["min"], p["max"] + 1)]; cols = len(labels)
     n = len(labels); rows = math.ceil(n / cols)
-    segs = []; ch = [focus_child(w, h)]
+    segs = []
     for i, lab in enumerate(labels):
         r, cc = divmod(i, cols)
         sx = round(cc * w / cols); sw = round((cc + 1) * w / cols) - sx - 3
@@ -479,10 +530,9 @@ def make_radio(page, c, key, p, spec, ctx):
         base = (52, 54, 64)
         on = btn_art(uniq("seg") + ".png", sw, sh, lab, True, base, 12)
         off = btn_art(uniq("seg") + ".png", sw, sh, lab, False, base, 12)
-        ch.append(entry(f"seg {i}", "Button", button(on, off, i, n), (sx, sy, sw, sh)))
         segs.append((sx, sy, sw, sh, on, off))
-    nm = uniq("omRadio"); DEFS[nm] = defn(ch)
-    spec.update(kind="radio", nseg=n, segs=segs, **{"def": nm}); return spec
+    sd = seg_defs(segs, n, "omSeg")
+    spec.update(kind="radio", nseg=n, segs=segs, seg_defs=sd, **{"def": sd[0]}); return spec
 
 # ---------------- background print seats -------------------------------------
 def print_strip(d, b, labels, active, col=DIM, sz=12):
@@ -583,6 +633,8 @@ def main():
         specs = []
         for c in CONTROLS[f"ominous-{page}.png"]:
             s = make_control(page, c, mock, ctx)
+            if s == "skip":
+                continue
             if s is None:
                 paint_print(page, c, bg, mock, active)
             else:
@@ -599,6 +651,23 @@ def main():
                 if s["kind"] == "display" and page == "browse":
                     x, y, w, h = s["bounds"]
                     ImageDraw.Draw(bg).rectangle([x, y + h - 92, x + w, y + h], fill=(16, 16, 18, 255))
+        # dead pictured glyphs out (no decoration): fake scrollbars, FX rack
+        # up/down arrows.  Directory paging is the real DIRECTORY field +
+        # prev/next triggers; FX type is the oval field itself.
+        _dead = []
+        if any(s2["kind"] == "row" and s2["bounds"][0] == 12 for s2 in specs):
+            _dead.append((268, 252, 22, 300))       # browser-column scrollbar
+        if page == "browse":
+            _dead += [(609, 118, 12, 462, (20,20,20)), (784, 118, 12, 462, (20,20,20)), (1239, 308, 12, 276, (20,20,20))]
+        if page == "main-global":
+            ImageDraw.Draw(bg).rectangle([930, 565, 1020, 579], fill=(16, 17, 22, 255))
+            text_c(ImageDraw.Draw(bg), 974, 572, "TRANSPOSE", 10, DIM, True)
+        if page in ("fx", "fx-5-6", "fx-master"):
+            _dead.append((1246, 258, 30, 356))      # rack up/down arrows
+        for _r in _dead:
+            x, y, w, h = _r[:4]
+            ImageDraw.Draw(bg).rectangle([x, y, x + w, y + h],
+                                         fill=(_r[4] if len(_r) > 4 else border_color(mock, x, y, w, h)) + (255,))
         for (x, y, w, h) in CLEAR.get(page, []):
             ImageDraw.Draw(bg).rectangle([x, y, x + w, y + h],
                                          fill=border_color(mock, x, y, w, h) + (255,))
@@ -620,6 +689,14 @@ def main():
         children = []
         for s in specs:
             used_params.add(s["idx"])
+            if s.get("seg_defs"):  # proven radio: one instance per segment
+                for i, ((sx, sy, sw, sh, _on, _off), dn) in enumerate(zip(s["segs"], s["seg_defs"])):
+                    children.append(entry(f"{BYKEY[s['key']]['name']} {i}", dn,
+                                          {"version": 1, "handleName": "Data"},
+                                          (s["bounds"][0] + sx, s["bounds"][1] + sy, sw, sh),
+                                          focus="Yes" if i == 0 else "No",
+                                          remap=[("Data", f"Parameter {s['idx']}")], invalid="Hide"))
+                continue
             children.append(entry(BYKEY[s["key"]]["name"], s["def"],
                                   {"version": 1, "handleName": "Data"}, s["bounds"],
                                   focus=s["focus"], remap=[("Data", f"Parameter {s['idx']}")],
@@ -642,7 +719,7 @@ def main():
             cand[413] = dict(patch[0], _body=True)
         def prio(s):
             if s["idx"] == 413: return -1
-            if page == "browse" and s["idx"] in (414, 415, 450): return 0
+            if (page == "browse" and s["idx"] in (414, 415, 450)) or "transpose" in s["key"]: return 0
             if not s.get("_body"): return 3
             return 1 if s["kind"] in ("knob", "hslider", "vslider") else 2
         chosen = sorted(cand.values(), key=lambda s: (prio(s), reading(s)))[:16]
@@ -692,7 +769,7 @@ def main():
 def render_composite(page, bg, specs):
     im = bg.convert("RGBA").copy()
     for s in specs:
-        x, y, w, h = s["bounds"]; disp, norm = SURF[s["idx"]]
+        x, y, w, h = s["bounds"]; disp, norm = SURF.get(s["idx"], ("0", 0.5))
         p = PARAMS[s["idx"]]; d = ImageDraw.Draw(im)
         k = s["kind"]
         if k == "row":

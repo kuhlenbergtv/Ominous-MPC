@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ominous MPC v1.0.0 universal packager (Dec 10, 2026 finish).
+"""Ominous MPC v1.1.0 universal packager (Dec 10, 2026 finish).
 
 Produces BOTH install forms from one universal folder (Gen 2 arm64 +
 Gen 1 arm32, uid QDRA):
@@ -24,14 +24,14 @@ import argparse, hashlib, json, os, re, shutil, stat, struct, subprocess, sys, t
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FINISH = os.path.dirname(HERE)
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 NAME = "Ominous MPC"
 FOLDER = "AC3 Technologies - VST - Ominous MPC"
 MPC_VST = os.environ.get("MPC_VST", os.path.expanduser("~/workspace/open-mpc-restored/mpc-vst-plugins"))
 ABOUT = ("Ominous MPC by AC3 Technologies — an original 4-layer synthesis instrument: "
          "638 wavetables, sampled and granular soundsources, FM, dual filters (36 models), "
-         "48-slot mod matrix, Orb and Quadzone, arp, stack/live, 36 FX, 1,200 presets in "
-         "13 categories, universal Gen 1 + Gen 2 MPC")
+         "48-slot mod matrix, Orb and Quadzone, arp, stack/live, 36 FX, 1,100 trap presets in "
+         "10 categories, universal Gen 1 + Gen 2 MPC")
 
 def die(m): raise SystemExit("PACKAGE GATE FAIL: " + m)
 
@@ -186,7 +186,7 @@ def main():
         open(os.path.join(root, "SHA256SUMS"), "w").write("\n".join(sums) + "\n")
 
         os.makedirs(a.out, exist_ok=True)
-        tag = "Ominous-MPC-" + VERSION + ("-PLACEHOLDER" if a.allow_placeholder else "")
+        tag = "Ominous-MPC-v" + VERSION + ("-PLACEHOLDER" if a.allow_placeholder else "")
         z_inst = os.path.join(a.out, tag + "-mpc.zip"); z_fold = os.path.join(a.out, tag + "-folder.zip")
         rezip(root, top, z_inst)
         rezip(pdir, FOLDER, z_fold)

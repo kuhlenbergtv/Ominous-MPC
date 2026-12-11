@@ -1,0 +1,484 @@
+uid=0x51445241 version=1100 params=483 programs=1100 name='Ominous MPC' vendor='AC3 Technologies'
+0	L1 Osc Mode		Sample	0.333333343
+1	L1 Wavetable		WT294 Glass	0.459968597
+2	L1 WT Position		0.6	0.624454141
+3	L1 Soundsource		SRC007 Found	0.0431654677
+4	L1 Coarse Tune		0	0.5
+5	L1 Fine Tune	ct	0.5	0.497587442
+6	L1 Osc Level	%	0.9	0.860000014
+7	L1 Granular On		Off	0
+8	L1 Grain Density		0.5	0.5
+9	L1 Grain Size	ms	0.5	0.5
+10	L1 Grain Position	%	0.5	0.5
+11	L1 Grain Spread	%	0.5	0.5
+12	L1 Grain Pitch Jit	%	0.5	0.5
+13	L1 FM Amount	%	0.0	0
+14	L1 FM Ratio		0.5	0.5
+15	L1 Ring Amount	%	0.0	0
+16	L1 Waveshape Amt	%	0.0	0
+17	L1 Waveshape Type		Soft Clip	0
+18	L1 Timbre Shift		0.5	0.5
+19	L1 Freq Shift	Hz	0.5	0.5
+20	L1 Unison Voices		1	0
+21	L1 Unison Detune	ct	0.3	0.318138838
+22	L1 Unison Mix	%	0.5	0.5
+23	L1 Phase Scatter	%	0.3	0.330552757
+24	L1 Harm 1 Interval		0	0.5
+25	L1 Harm 1 Level	%	0.0	0
+26	L1 Harm 1 Detune	ct	0.5	0.5
+27	L1 Harm 2 Interval		0	0.5
+28	L1 Harm 2 Level	%	0.0	0
+29	L1 Harm 2 Detune	ct	0.5	0.5
+30	L1 Harm 3 Interval		0	0.5
+31	L1 Harm 3 Level	%	0.0	0
+32	L1 Harm 3 Detune	ct	0.5	0.5
+33	L1 Harm 4 Interval		0	0.5
+34	L1 Harm 4 Level	%	0.0	0
+35	L1 Harm 4 Detune	ct	0.5	0.5
+36	L1 Glide Time	ms	0.0	0
+37	L1 Glide Curve		Linear	0
+38	L1 Bend Up		2	0.166666672
+39	L1 Bend Down		2	0.166666672
+40	L1 F1 Type		French LP 12	0.742857158
+41	L1 F1 Cutoff	Hz	0.7	0.67669785
+42	L1 F1 Res	%	0.1	0.140000001
+43	L1 F1 Env Amt	%	0.4	0.410000026
+44	L1 F1 Key Track	%	0.6	0.550000012
+45	L1 F2 Type		LP Gentle 6	0
+46	L1 F2 Cutoff	Hz	0.8	0.800000012
+47	L1 F2 Res	%	0.2	0.150000006
+48	L1 Filter Routing		Single	1
+49	L1 Filter Mix	%	0.5	0.5
+50	L1 Filter Saturate	%	0.1	0.0599999987
+51	L1 Amp Attack	ms	0.2	0.2257725
+52	L1 Amp Decay	ms	0.8	0.815017819
+53	L1 Amp Sustain	%	0.3	0.280000001
+54	L1 Amp Release	ms	0.8	0.798281133
+55	L1 Amp Vel Amt	%	0.9	0.850000024
+56	L1 FEnv Attack	ms	0.2	0.187047005
+57	L1 FEnv Decay	ms	0.8	0.759555697
+58	L1 FEnv Sustain	%	0.3	0.349999994
+59	L1 FEnv Release	ms	0.8	0.759555638
+60	L1 Level	%	0.5	0.489635974
+61	L1 Pan		0.5	0.5
+62	L1 Mute		Off	0
+63	L1 Solo		Off	0
+64	L1 Send Verb	%	0.6	0.55250001
+65	L1 Send Delay	%	0.3	0.325500011
+66	L2 Osc Mode		Sample	0.333333343
+67	L2 Wavetable		WT339 Digital	0.53061223
+68	L2 WT Position		0.3	0.273002654
+69	L2 Soundsource		SRC014 Keys	0.0935251787
+70	L2 Coarse Tune		12	0.75
+71	L2 Fine Tune	ct	0.5	0.547323644
+72	L2 Osc Level	%	0.6	0.620000005
+73	L2 Granular On		Off	0
+74	L2 Grain Density		0.5	0.5
+75	L2 Grain Size	ms	0.5	0.5
+76	L2 Grain Position	%	0.5	0.5
+77	L2 Grain Spread	%	0.5	0.5
+78	L2 Grain Pitch Jit	%	0.5	0.5
+79	L2 FM Amount	%	0.0	0
+80	L2 FM Ratio		0.5	0.5
+81	L2 Ring Amount	%	0.0	0
+82	L2 Waveshape Amt	%	0.0	0
+83	L2 Waveshape Type		Soft Clip	0
+84	L2 Timbre Shift		0.5	0.5
+85	L2 Freq Shift	Hz	0.5	0.5
+86	L2 Unison Voices		1	0
+87	L2 Unison Detune	ct	0.4	0.369801998
+88	L2 Unison Mix	%	0.5	0.5
+89	L2 Phase Scatter	%	0.4	0.436847568
+90	L2 Harm 1 Interval		0	0.5
+91	L2 Harm 1 Level	%	0.0	0
+92	L2 Harm 1 Detune	ct	0.5	0.5
+93	L2 Harm 2 Interval		0	0.5
+94	L2 Harm 2 Level	%	0.0	0
+95	L2 Harm 2 Detune	ct	0.5	0.5
+96	L2 Harm 3 Interval		0	0.5
+97	L2 Harm 3 Level	%	0.0	0
+98	L2 Harm 3 Detune	ct	0.5	0.5
+99	L2 Harm 4 Interval		0	0.5
+100	L2 Harm 4 Level	%	0.0	0
+101	L2 Harm 4 Detune	ct	0.5	0.5
+102	L2 Glide Time	ms	0.0	0
+103	L2 Glide Curve		Linear	0
+104	L2 Bend Up		2	0.166666672
+105	L2 Bend Down		2	0.166666672
+106	L2 F1 Type		OB LP 12	0.685714304
+107	L2 F1 Cutoff	Hz	0.7	0.749957919
+108	L2 F1 Res	%	0.1	0.140000001
+109	L2 F1 Env Amt	%	0.4	0.410000026
+110	L2 F1 Key Track	%	0.6	0.550000012
+111	L2 F2 Type		LP Gentle 6	0
+112	L2 F2 Cutoff	Hz	0.8	0.800000012
+113	L2 F2 Res	%	0.2	0.150000006
+114	L2 Filter Routing		Single	1
+115	L2 Filter Mix	%	0.5	0.5
+116	L2 Filter Saturate	%	0.1	0.0599999987
+117	L2 Amp Attack	ms	0.2	0.2257725
+118	L2 Amp Decay	ms	0.8	0.839245379
+119	L2 Amp Sustain	%	0.2	0.224000007
+120	L2 Amp Release	ms	0.8	0.818076432
+121	L2 Amp Vel Amt	%	0.9	0.850000024
+122	L2 FEnv Attack	ms	0.2	0.187047005
+123	L2 FEnv Decay	ms	0.8	0.759555697
+124	L2 FEnv Sustain	%	0.3	0.349999994
+125	L2 FEnv Release	ms	0.8	0.779350936
+126	L2 Level	%	0.3	0.298549473
+127	L2 Pan		0.4	0.356000006
+128	L2 Mute		Off	0
+129	L2 Solo		Off	0
+130	L2 Send Verb	%	0.6	0.55250001
+131	L2 Send Delay	%	0.3	0.325500011
+132	L3 Osc Mode		Sample	0.333333343
+133	L3 Wavetable		WT083 Digital	0.12872842
+134	L3 WT Position		0.3	0.281620473
+135	L3 Soundsource		SRC021 Pluck	0.143884897
+136	L3 Coarse Tune		0	0.5
+137	L3 Fine Tune	ct	0.5	0.450562507
+138	L3 Osc Level	%	0.5	0.5
+139	L3 Granular On		Off	0
+140	L3 Grain Density		0.5	0.5
+141	L3 Grain Size	ms	0.5	0.5
+142	L3 Grain Position	%	0.5	0.5
+143	L3 Grain Spread	%	0.5	0.5
+144	L3 Grain Pitch Jit	%	0.5	0.5
+145	L3 FM Amount	%	0.0	0
+146	L3 FM Ratio		0.5	0.5
+147	L3 Ring Amount	%	0.0	0
+148	L3 Waveshape Amt	%	0.0	0
+149	L3 Waveshape Type		Soft Clip	0
+150	L3 Timbre Shift		0.5	0.5
+151	L3 Freq Shift	Hz	0.5	0.5
+152	L3 Unison Voices		1	0
+153	L3 Unison Detune	ct	0.3	0.295043796
+154	L3 Unison Mix	%	0.5	0.5
+155	L3 Phase Scatter	%	0.6	0.590311706
+156	L3 Harm 1 Interval		0	0.5
+157	L3 Harm 1 Level	%	0.0	0
+158	L3 Harm 1 Detune	ct	0.5	0.5
+159	L3 Harm 2 Interval		0	0.5
+160	L3 Harm 2 Level	%	0.0	0
+161	L3 Harm 2 Detune	ct	0.5	0.5
+162	L3 Harm 3 Interval		0	0.5
+163	L3 Harm 3 Level	%	0.0	0
+164	L3 Harm 3 Detune	ct	0.5	0.5
+165	L3 Harm 4 Interval		0	0.5
+166	L3 Harm 4 Level	%	0.0	0
+167	L3 Harm 4 Detune	ct	0.5	0.5
+168	L3 Glide Time	ms	0.0	0
+169	L3 Glide Curve		Linear	0
+170	L3 Bend Up		2	0.166666672
+171	L3 Bend Down		2	0.166666672
+172	L3 F1 Type		LP Warm 24	0.114285715
+173	L3 F1 Cutoff	Hz	0.6	0.624600172
+174	L3 F1 Res	%	0.1	0.140000001
+175	L3 F1 Env Amt	%	0.4	0.410000026
+176	L3 F1 Key Track	%	0.6	0.550000012
+177	L3 F2 Type		LP Gentle 6	0
+178	L3 F2 Cutoff	Hz	0.8	0.800000012
+179	L3 F2 Res	%	0.2	0.150000006
+180	L3 Filter Routing		Single	1
+181	L3 Filter Mix	%	0.5	0.5
+182	L3 Filter Saturate	%	0.1	0.0599999987
+183	L3 Amp Attack	ms	0.5	0.4757725
+184	L3 Amp Decay	ms	0.9	0.851549864
+185	L3 Amp Sustain	%	0.3	0.307999998
+186	L3 Amp Release	ms	0.8	0.808629334
+187	L3 Amp Vel Amt	%	0.9	0.850000024
+188	L3 FEnv Attack	ms	0.2	0.187047005
+189	L3 FEnv Decay	ms	0.8	0.759555697
+190	L3 FEnv Sustain	%	0.3	0.349999994
+191	L3 FEnv Release	ms	0.8	0.769903839
+192	L3 Level	%	0.2	0.207338989
+193	L3 Pan		0.6	0.643999994
+194	L3 Mute		Off	0
+195	L3 Solo		Off	0
+196	L3 Send Verb	%	0.6	0.55250001
+197	L3 Send Delay	%	0.3	0.325500011
+198	L4 Osc Mode		Wavetable	0
+199	L4 Wavetable		WT001 Formant	0
+200	L4 WT Position		0.5	0.5
+201	L4 Soundsource		SRC001 Strings	0
+202	L4 Coarse Tune		0	0.5
+203	L4 Fine Tune	ct	0.5	0.5
+204	L4 Osc Level	%	0.5	0.5
+205	L4 Granular On		Off	0
+206	L4 Grain Density		0.5	0.5
+207	L4 Grain Size	ms	0.5	0.5
+208	L4 Grain Position	%	0.5	0.5
+209	L4 Grain Spread	%	0.5	0.5
+210	L4 Grain Pitch Jit	%	0.5	0.5
+211	L4 FM Amount	%	0.0	0
+212	L4 FM Ratio		0.5	0.5
+213	L4 Ring Amount	%	0.0	0
+214	L4 Waveshape Amt	%	0.0	0
+215	L4 Waveshape Type		Soft Clip	0
+216	L4 Timbre Shift		0.5	0.5
+217	L4 Freq Shift	Hz	0.5	0.5
+218	L4 Unison Voices		1	0
+219	L4 Unison Detune	ct	0.5	0.5
+220	L4 Unison Mix	%	0.5	0.5
+221	L4 Phase Scatter	%	0.5	0.5
+222	L4 Harm 1 Interval		0	0.5
+223	L4 Harm 1 Level	%	0.0	0
+224	L4 Harm 1 Detune	ct	0.5	0.5
+225	L4 Harm 2 Interval		0	0.5
+226	L4 Harm 2 Level	%	0.0	0
+227	L4 Harm 2 Detune	ct	0.5	0.5
+228	L4 Harm 3 Interval		0	0.5
+229	L4 Harm 3 Level	%	0.0	0
+230	L4 Harm 3 Detune	ct	0.5	0.5
+231	L4 Harm 4 Interval		0	0.5
+232	L4 Harm 4 Level	%	0.0	0
+233	L4 Harm 4 Detune	ct	0.5	0.5
+234	L4 Glide Time	ms	0.0	0
+235	L4 Glide Curve		Linear	0
+236	L4 Bend Up		2	0.166666672
+237	L4 Bend Down		2	0.166666672
+238	L4 F1 Type		LP Gentle 6	0
+239	L4 F1 Cutoff	Hz	0.8	0.800000012
+240	L4 F1 Res	%	0.2	0.150000006
+241	L4 F1 Env Amt	%	0.5	0.5
+242	L4 F1 Key Track	%	0.6	0.550000012
+243	L4 F2 Type		LP Gentle 6	0
+244	L4 F2 Cutoff	Hz	0.8	0.800000012
+245	L4 F2 Res	%	0.2	0.150000006
+246	L4 Filter Routing		Single	1
+247	L4 Filter Mix	%	0.5	0.5
+248	L4 Filter Saturate	%	0.1	0.0599999987
+249	L4 Amp Attack	ms	0.5	0.5
+250	L4 Amp Decay	ms	0.5	0.5
+251	L4 Amp Sustain	%	0.5	0.5
+252	L4 Amp Release	ms	0.5	0.5
+253	L4 Amp Vel Amt	%	0.5	0.5
+254	L4 FEnv Attack	ms	0.5	0.5
+255	L4 FEnv Decay	ms	0.5	0.5
+256	L4 FEnv Sustain	%	0.5	0.5
+257	L4 FEnv Release	ms	0.5	0.5
+258	L4 Level	%	0.5	0.5
+259	L4 Pan		0.5	0.5
+260	L4 Mute		On	1
+261	L4 Solo		Off	0
+262	L4 Send Verb	%	0.5	0.5
+263	L4 Send Delay	%	0.5	0.5
+264	ModEnv 1 Attack	ms	0.5	0.5
+265	ModEnv 1 Decay	ms	0.5	0.5
+266	ModEnv 1 Sustain	%	0.5	0.5
+267	ModEnv 1 Release	ms	0.5	0.5
+268	ModEnv 1 Loop		Off	0
+269	ModEnv 1 Chaos	%	0.5	0.5
+270	ModEnv 1 Amount	%	0.5	0.5
+271	ModEnv 2 Attack	ms	0.5	0.5
+272	ModEnv 2 Decay	ms	0.5	0.5
+273	ModEnv 2 Sustain	%	0.5	0.5
+274	ModEnv 2 Release	ms	0.5	0.5
+275	ModEnv 2 Loop		Off	0
+276	ModEnv 2 Chaos	%	0.5	0.5
+277	ModEnv 2 Amount	%	0.5	0.5
+278	ModEnv 3 Attack	ms	0.5	0.5
+279	ModEnv 3 Decay	ms	0.5	0.5
+280	ModEnv 3 Sustain	%	0.5	0.5
+281	ModEnv 3 Release	ms	0.5	0.5
+282	ModEnv 3 Loop		Off	0
+283	ModEnv 3 Chaos	%	0.5	0.5
+284	ModEnv 3 Amount	%	0.5	0.5
+285	ModEnv 4 Attack	ms	0.5	0.5
+286	ModEnv 4 Decay	ms	0.5	0.5
+287	ModEnv 4 Sustain	%	0.5	0.5
+288	ModEnv 4 Release	ms	0.5	0.5
+289	ModEnv 4 Loop		Off	0
+290	ModEnv 4 Chaos	%	0.5	0.5
+291	ModEnv 4 Amount	%	0.5	0.5
+292	LFO Select		1	0
+293	LFO Shape		Sine	0
+294	LFO Rate	Hz	0.3	0.258999407
+295	LFO Rate Sync		Free	0
+296	LFO Delay	ms	0.1	0.0799999982
+297	LFO Fade	ms	0.2	0.25
+298	LFO Amount	%	0.8	0.800000012
+299	Mod Select		1	0
+300	Mod Source		LFO 1	0
+301	Mod Target		L1 Cutoff 1	0
+302	Mod Amount	%	0.1	0.0599999987
+303	Mod Invert		Off	0
+304	Mod Smooth	ms	0.2	0.25
+305	Orb X		0.5	0.5
+306	Orb Y		0.5	0.5
+307	Orb Depth	%	0.2	0.25
+308	Orb Inertia	%	0.5	0.5
+309	Orb Attractor		Off	0
+310	Orb Attractor Rate		0.5	0.5
+311	Macro Tone	%	0.5	0.5
+312	Macro Ambience	%	0.5	0.5
+313	Macro Filter	%	0.5	0.5
+314	Macro Envelope	%	0.5	0.5
+315	Macro Vibrato	%	0.5	0.5
+316	Macro Unison	%	0.5	0.5
+317	Arp On		Off	0
+318	Arp Mode		Up	0
+319	Arp Rate		Free	0
+320	Arp Octaves		1	0
+321	Arp Swing	%	0.5	0.5
+322	Arp Gate	%	0.5	0.5
+323	Arp Step Select		1	0
+324	Arp Step Vel	%	0.5	0.5
+325	Arp Step Len	%	0.5	0.5
+326	Arp Step Transpose		0	0.5
+327	Arp Step Tie		Off	0
+328	FX 1 Type		Chorus	0
+329	FX 1 Mix	%	0.2	0.1708
+330	FX 1 Param 1		0.4	0.44503513
+331	FX 1 Param 2		0.4	0.371532887
+332	FX 1 Param 3		0.7	0.690946221
+333	FX 1 Param 4		0.7	0.67537415
+334	FX 2 Type		Ping Pong	0.114285715
+335	FX 2 Mix	%	0.2	0.186000004
+336	FX 2 Param 1		0.3	0.309326857
+337	FX 2 Param 2		0.6	0.606563687
+338	FX 2 Param 3		0.6	0.64877063
+339	FX 2 Param 4		0.4	0.431792974
+340	FX 3 Type		Chorus	0
+341	FX 3 Mix	%	0.0	0
+342	FX 3 Param 1		0.5	0.5
+343	FX 3 Param 2		0.5	0.5
+344	FX 3 Param 3		0.5	0.5
+345	FX 3 Param 4		0.5	0.5
+346	FX 4 Type		Chorus	0
+347	FX 4 Mix	%	0.0	0
+348	FX 4 Param 1		0.5	0.5
+349	FX 4 Param 2		0.5	0.5
+350	FX 4 Param 3		0.5	0.5
+351	FX 4 Param 4		0.5	0.5
+352	FX 5 Type		Chorus	0
+353	FX 5 Mix	%	0.0	0
+354	FX 5 Param 1		0.5	0.5
+355	FX 5 Param 2		0.5	0.5
+356	FX 5 Param 3		0.5	0.5
+357	FX 5 Param 4		0.5	0.5
+358	FX 6 Type		Chorus	0
+359	FX 6 Mix	%	0.0	0
+360	FX 6 Param 1		0.5	0.5
+361	FX 6 Param 2		0.5	0.5
+362	FX 6 Param 3		0.5	0.5
+363	FX 6 Param 4		0.5	0.5
+364	MST 1 Type		Chorus	0
+365	MST 1 Mix	%	0.0	0
+366	MST 1 Param 1		0.5	0.5
+367	MST 1 Param 2		0.5	0.5
+368	MST 2 Type		Chorus	0
+369	MST 2 Mix	%	0.0	0
+370	MST 2 Param 1		0.5	0.5
+371	MST 2 Param 2		0.5	0.5
+372	MST 3 Type		Chorus	0
+373	MST 3 Mix	%	0.0	0
+374	MST 3 Param 1		0.5	0.5
+375	MST 3 Param 2		0.5	0.5
+376	MST 4 Type		Chorus	0
+377	MST 4 Mix	%	0.0	0
+378	MST 4 Param 1		0.5	0.5
+379	MST 4 Param 2		0.5	0.5
+380	Send Verb Level	%	0.6	0.620000005
+381	Send Delay Level	%	0.4	0.449999988
+382	Stack 1 Level	%	0.5	0.5
+383	Stack 1 Pan		0.5	0.5
+384	Stack 1 Key Lo		0	0
+385	Stack 1 Key Hi		127	1
+386	Stack 1 Vel Lo		0	0
+387	Stack 1 Vel Hi		127	1
+388	Stack 1 Fade		0.5	0.5
+389	Stack 2 Level	%	0.5	0.5
+390	Stack 2 Pan		0.5	0.5
+391	Stack 2 Key Lo		0	0
+392	Stack 2 Key Hi		127	1
+393	Stack 2 Vel Lo		0	0
+394	Stack 2 Vel Hi		127	1
+395	Stack 2 Fade		0.5	0.5
+396	Stack 3 Level	%	0.5	0.5
+397	Stack 3 Pan		0.5	0.5
+398	Stack 3 Key Lo		0	0
+399	Stack 3 Key Hi		127	1
+400	Stack 3 Vel Lo		0	0
+401	Stack 3 Vel Hi		127	1
+402	Stack 3 Fade		0.5	0.5
+403	Stack 4 Level	%	0.5	0.5
+404	Stack 4 Pan		0.5	0.5
+405	Stack 4 Key Lo		0	0
+406	Stack 4 Key Hi		127	1
+407	Stack 4 Vel Lo		0	0
+408	Stack 4 Vel Hi		127	1
+409	Stack 4 Fade		0.5	0.5
+410	Stack Slot Select		1	0
+411	Stack Patch Step		-1	0
+412	Live Slot		1	0
+413	Now Patch		Atmo Rain Diamonds	0
+414	Now Category		All	0
+415	Now Type		All	0
+416	Master Volume	%	0.6	0.649999976
+417	Master Cutoff	Hz	1.0	1
+418	Master Res	%	0.0	0
+419	VCurve Preset		Linear	0
+420	VCurve Point X		0.5	0.5
+421	VCurve Point Y		0.5	0.5
+422	VCurve Slope		0.5	0.5
+423	VCurve Offset		0.5	0.5
+424	Master Filter Mode		LPF	0
+425	L1 Filt Vel Amt	%	0.5	0.5
+426	L1 Filter Spread		0.5	0.5
+427	L1 Filter Gain	%	0.5	0.5
+428	L1 F1 Power		On	1
+429	L1 F2 Power		Off	0
+430	L1 Key Invert		Off	0
+431	L2 Filt Vel Amt	%	0.5	0.5
+432	L2 Filter Spread		0.5	0.5
+433	L2 Filter Gain	%	0.5	0.5
+434	L2 F1 Power		On	1
+435	L2 F2 Power		Off	0
+436	L2 Key Invert		Off	0
+437	L3 Filt Vel Amt	%	0.5	0.5
+438	L3 Filter Spread		0.5	0.5
+439	L3 Filter Gain	%	0.5	0.5
+440	L3 F1 Power		On	1
+441	L3 F2 Power		Off	0
+442	L3 Key Invert		Off	0
+443	L4 Filt Vel Amt	%	0.5	0.5
+444	L4 Filter Spread		0.5	0.5
+445	L4 Filter Gain	%	0.5	0.5
+446	L4 F1 Power		On	1
+447	L4 F2 Power		Off	0
+448	L4 Key Invert		Off	0
+449	View		Main	0
+450	Browser Directory		1	0
+451	Mutate		Off	0
+452	Clear		Off	0
+453	Prev Patch		Off	0
+454	Next Patch		Off	0
+455	Browser Row 1		Atmo Rain Diamonds	1
+456	Browser Row 2		Atmo Rain Smoke	0
+457	Browser Row 3		Atmo Rain Garden	0
+458	Browser Row 4		Atmo Rain Signal	0
+459	Browser Row 5		Atmo Rain Velvet	0
+460	Browser Row 6		Atmo Rain Orbit	0
+461	Browser Row 7		Atmo Rain Chapel	0
+462	Browser Row 8		Atmo Rain Freeway	0
+463	Browser Row 9		Atmo Rain Lantern	0
+464	Browser Row 10		Atmo Rain Mezzanine	0
+465	Browser Row 11		Atmo Rain Phantom	0
+466	Browser Row 12		Atmo Rain Rooftop	0
+467	Quad Select		1	0
+468	Quad Key Lo		0	0
+469	Quad Key Hi		127	1
+470	Quad Vel Lo		0	0
+471	Quad Vel Hi		127	1
+472	Quad Fade		0.0	0
+473	Quad Fader Lo		0.0	0
+474	Quad Fader Hi		1.0	1
+475	Quad Fader Source		Off	0
+476	L1 Drift	%	0.0	0
+477	L2 Drift	%	0.0	0
+478	L3 Drift	%	0.0	0
+479	L4 Drift	%	0.0	0
+480	Mutation Depth	%	0.5	0.5
+481	Mod Smooth Fall	ms	0.2	0.25
+482	Transpose		0	0.5
